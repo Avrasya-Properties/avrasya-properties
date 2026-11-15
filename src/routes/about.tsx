@@ -211,34 +211,34 @@ export function About() {
     const loc = ap.expertiseItems[idx];
     return loc
       ? {
-          title: loc.title,
-          subtitle: loc.tag,
-          description: loc.desc,
-          slot: item.slot,
-        }
+        title: loc.title,
+        subtitle: loc.tag,
+        description: loc.desc,
+        slot: item.slot,
+      }
       : item;
   });
   const localizedTeam = TEAM_MEMBERS.map((member, idx) => {
     const loc = ap.teamMembers[idx % ap.teamMembers.length];
     return loc
       ? {
-          ...member,
-          role: loc.role,
-          languages: loc.languages,
-        }
+        ...member,
+        role: loc.role,
+        languages: loc.languages,
+      }
       : member;
   });
   const localizedPartners = PARTNERS.map((partner, idx) => {
     const loc = ap.partnerCategories[idx % ap.partnerCategories.length];
     return loc
       ? {
-          ...partner,
-          category: loc.category,
-          description: loc.description,
-        }
+        ...partner,
+        category: loc.category,
+        description: loc.description,
+      }
       : { ...partner, description: "" };
   });
-  const languageLabels = locales.map((l) => l.nativeName);
+  const languageLabels = locales.map((l) => l.nativeLabel);
   const pageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const storySectionRef = useRef<HTMLElement>(null);
