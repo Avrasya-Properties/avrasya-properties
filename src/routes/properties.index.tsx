@@ -20,7 +20,6 @@ import {
   DEFAULT_AMENITY_CATALOG,
   filterProperties,
   LAYOUTS,
-  LOCATIONS,
   PROPERTY_CATEGORIES,
   TYPE_LABEL,
   localizedRecordTypeLabel,
@@ -35,7 +34,13 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { meta } from "@/components/site/TextPage";
 import { useCatalogue } from "@/data/live";
 import { useSiteSettings } from "@/admin/store";
-import { allDistricts, allNeighborhoods, publicRegions } from "@/data/regions";
+import {
+  allDistricts,
+  allNeighborhoods,
+  publicRegions,
+  regionForCity,
+  slugifyRegion,
+} from "@/data/regions";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -84,7 +89,7 @@ export const Route = createFileRoute("/properties/")({
   head: () =>
     meta(
       "Properties · Avrasya Properties",
-      "Verified homes, apartments, and investment packages in Istanbul. Filter by district, price, layout, or $400,000+ citizenship eligibility.",
+      "Verified homes, apartments, and investment packages across Türkiye. Filter by city, district, price, layout, or $400,000+ citizenship eligibility.",
     ),
   component: PropertiesIndex,
 });
@@ -112,24 +117,55 @@ function PropertiesIndex() {
     ? settings.budgetRanges
     : BUDGETS;
 
+  const cityOptions = useMemo(() => {
+    const options = new Map<string, { slug: string; name: string }>();
+    regions.forEach((region) => options.set(region.slug, { slug: region.slug, name: region.name }));
+    catalogue.properties.forEach((property) => {
+      const city = property.city.trim();
+      if (!city) return;
+      const configuredRegion = regionForCity(city, regions);
+      const slug = configuredRegion?.slug ?? slugifyRegion(city);
+      if (!options.has(slug)) {
+        options.set(slug, { slug, name: configuredRegion?.name ?? city });
+      }
+    });
+    return [...options.values()];
+  }, [regions, catalogue.properties]);
+
   const districtOptions = useMemo(() => {
-    const activeRegion = search.region ? regions.find((r) => r.slug === search.region) : undefined;
+    const activeRegion = regions.find((region) => region.slug === search.region);
     const configured = activeRegion
       ? activeRegion.districts
-      : regions.length > 0
-        ? allDistricts(regions)
-        : settings.districts;
-    return [...new Set([...(configured ?? []), ...LOCATIONS])];
-  }, [regions, search.region, settings.districts]);
+      : [...allDistricts(regions), ...(settings.districts ?? [])];
+    const catalogueDistricts = catalogue.properties
+      .filter((property) => {
+        if (!search.region) return true;
+        return activeRegion
+          ? Boolean(regionForCity(property.city, [activeRegion]))
+          : slugifyRegion(property.city) === search.region;
+      })
+      .map((property) => property.location_label?.trim() ?? "")
+      .filter(Boolean);
+    return [...new Set([...configured, ...catalogueDistricts])];
+  }, [regions, search.region, settings.districts, catalogue.properties]);
 
   const neighborhoodOptions = useMemo(() => {
-    const fromRegions = allNeighborhoods(regions, search.loc);
+    const activeRegion = regions.find((region) => region.slug === search.region);
+    const scopedRegions = activeRegion ? [activeRegion] : regions;
+    const fromRegions = allNeighborhoods(scopedRegions, search.loc);
     const fromCatalogue = catalogue.properties
-      .filter((r) => !search.loc || r.location_label === search.loc)
+      .filter((property) => {
+        const cityMatches = !search.region
+          ? true
+          : activeRegion
+            ? Boolean(regionForCity(property.city, [activeRegion]))
+            : slugifyRegion(property.city) === search.region;
+        return cityMatches && (!search.loc || property.location_label === search.loc);
+      })
       .map((r) => String(r.details["neighborhood"] ?? "").trim())
       .filter(Boolean);
     return [...new Set([...fromRegions, ...fromCatalogue])];
-  }, [regions, search.loc, catalogue.properties]);
+  }, [regions, search.region, search.loc, catalogue.properties]);
 
   const projectOptions = useMemo(() => {
     return [
@@ -160,6 +196,20 @@ function PropertiesIndex() {
         if (!value) {
           delete next[key];
         }
+        return next;
+      },
+      replace: true,
+    });
+  };
+
+  const setCity = (city: string) => {
+    void navigate({
+      search: (prev: PropertiesSearch) => {
+        const next: PropertiesSearch = { ...prev, region: city || undefined };
+        delete next.loc;
+        delete next.neighborhood;
+        delete next.side;
+        if (!city) delete next.region;
         return next;
       },
       replace: true,
@@ -325,9 +375,35 @@ function PropertiesIndex() {
         data-framer-name="Filter Bar"
         className="mx-auto w-full max-w-[1312px] px-5 sm:px-8 lg:px-[64px]"
       >
-        <div className="relative flex flex-col items-stretch rounded-[8px] border border-[#DEE0DD] bg-[#F7F6F2] p-[8px] shadow-xs lg:flex-row lg:items-center">
-          {/* Column 1: LOCATION / DISTRICT */}
-          <div className="flex flex-1 flex-col gap-[4px] px-[18px] py-[10px] lg:px-[22px] lg:py-[12px]">
+        <div className="relative grid grid-cols-1 items-stretch rounded-[8px] border border-[#DEE0DD] bg-[#F7F6F2] p-[8px] shadow-xs lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-center">
+          {/* Column 1: CITY */}
+          <div className="flex min-w-0 flex-col gap-[4px] px-[18px] py-[10px] lg:px-[18px] lg:py-[12px]">
+            <label
+              htmlFor="f-city"
+              className="text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.14em] text-[#5C6F73]"
+            >
+              {t.properties.filterRegion}
+            </label>
+            <div className="relative flex items-center">
+              <select
+                id="f-city"
+                value={search.region ?? ""}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-[14px] font-medium text-[#163038] focus:outline-none"
+              >
+                <option value="">{t.properties.allRegions}</option>
+                {cityOptions.map((city) => (
+                  <option key={city.slug} value={city.slug}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-0 h-4 w-4 text-[#5C6F73]" />
+            </div>
+          </div>
+
+          {/* Column 2: DISTRICT */}
+          <div className="flex min-w-0 flex-col gap-[4px] border-t border-[#DEE0DD] px-[18px] py-[10px] lg:border-t-0 lg:border-l lg:px-[18px] lg:py-[12px]">
             <label
               htmlFor="f-district"
               className="text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.14em] text-[#5C6F73]"
@@ -352,7 +428,7 @@ function PropertiesIndex() {
             </div>
           </div>
 
-          {/* Column 2: PROPERTY TYPE */}
+          {/* Column 3: PROPERTY TYPE */}
           <div className="flex flex-1 flex-col gap-[4px] border-t border-[#DEE0DD] px-[18px] py-[10px] lg:border-t-0 lg:border-l lg:px-[22px] lg:py-[12px]">
             <label
               htmlFor="f-record-type"
@@ -378,7 +454,7 @@ function PropertiesIndex() {
             </div>
           </div>
 
-          {/* Column 3: PRICE */}
+          {/* Column 4: PRICE */}
           <div className="relative flex flex-1 flex-col gap-[4px] border-t border-[#DEE0DD] px-[18px] py-[10px] lg:border-t-0 lg:border-l lg:px-[22px] lg:py-[12px]">
             <div className="flex items-center justify-between">
               <label
@@ -406,7 +482,7 @@ function PropertiesIndex() {
             </div>
           </div>
 
-          {/* Column 4: BEDROOMS / LAYOUT */}
+          {/* Column 5: BEDROOMS / LAYOUT */}
           <div className="relative flex flex-1 flex-col gap-[4px] border-t border-[#DEE0DD] px-[18px] py-[10px] lg:border-t-0 lg:border-l lg:px-[22px] lg:py-[12px]">
             <label
               htmlFor="f-bedrooms"
@@ -432,7 +508,7 @@ function PropertiesIndex() {
             </div>
           </div>
 
-          {/* Column 5: Search Button (.framer-tboi5m: bg #163038, rounded 6px) */}
+          {/* Search Button (.framer-tboi5m: bg #163038, rounded 6px) */}
           <button
             type="button"
             onClick={() => {
@@ -446,7 +522,7 @@ function PropertiesIndex() {
           </button>
         </div>
 
-        {/* Secondary Search & Region/Side/Currency Bar */}
+        {/* Secondary Search & Side/Currency Bar */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#DEE0DD] bg-[#F7F6F2] px-4 py-3">
           <div className="relative flex min-w-[240px] flex-1 items-center">
             <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#5C6F73]" />
@@ -472,30 +548,6 @@ function PropertiesIndex() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {regions.length > 1 && (
-              <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="f-region"
-                  className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#5C6F73]"
-                >
-                  {t.properties.filterRegion}
-                </label>
-                <select
-                  id="f-region"
-                  value={search.region ?? ""}
-                  onChange={(e) => setParam("region", e.target.value || undefined)}
-                  className="rounded-full border border-[#DEE0DD] bg-white px-3 py-1 text-[12px] text-[#163038]"
-                >
-                  <option value="">{t.properties.allRegions}</option>
-                  {regions.map((r) => (
-                    <option key={r.slug} value={r.slug}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
             <div className="flex items-center gap-1.5">
               <label
                 htmlFor="f-side"

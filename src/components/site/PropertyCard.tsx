@@ -128,18 +128,18 @@ export function PropertyCard({ r, index }: PropertyCardProps) {
       {/* Top Card Bar: Status / CBI Badges Left + District & Shortlist Toggle Right */}
       <div className="relative z-10 flex items-start justify-between gap-2 p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.12em] text-[#C5A059] backdrop-blur-md transition-colors group-hover:border-[#C5A059]/50">
+          <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.12em] text-[#C5A059] transition-colors group-hover:border-[#C5A059]/50">
             {statusPillLabel}
           </span>
           {qualifiesViaBundle && (
-            <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-[#0E2228]/80 px-2.5 py-1 text-[9.5px] font-medium uppercase leading-none tracking-[0.1em] text-white backdrop-blur-md">
+            <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-[#0E2228]/80 px-2.5 py-1 text-[9.5px] font-medium uppercase leading-none tracking-[0.1em] text-white">
               {t.propertiesExtra.combinableCbi}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full bg-black/35 px-3 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md sm:inline-block">
+          <span className="hidden rounded-full bg-black/35 px-3 py-1 text-[11px] font-medium text-white/85 sm:inline-block">
             {locationStr}
           </span>
           <button
@@ -150,7 +150,7 @@ export function PropertyCard({ r, index }: PropertyCardProps) {
             className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 ${
               saved
                 ? "border-[#C5A059] bg-[#C5A059] text-[#0E2228] shadow-sm"
-                : "border-white/20 bg-black/40 text-white backdrop-blur-md hover:border-[#C5A059] hover:bg-black/65"
+                : "border-white/20 bg-black/40 text-white hover:border-[#C5A059] hover:bg-black/65"
             }`}
           >
             <Heart className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} />
@@ -209,7 +209,7 @@ export function PropertyCard({ r, index }: PropertyCardProps) {
           <Link
             to="/properties/$slug"
             params={{ slug: r.slug }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[12px] font-medium text-white no-underline backdrop-blur-sm transition-all duration-300 hover:border-[#C5A059] hover:bg-[#C5A059] hover:text-[#0E2228]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[12px] font-medium text-white no-underline transition-all duration-300 hover:border-[#C5A059] hover:bg-[#C5A059] hover:text-[#0E2228]"
           >
             <span>{t.propertiesExtra.viewResidence}</span>
             <span aria-hidden="true">&rarr;</span>
@@ -220,7 +220,7 @@ export function PropertyCard({ r, index }: PropertyCardProps) {
             target="_blank"
             rel="noreferrer"
             aria-label={`${t.propertyCard.inquireWhatsApp}: ${r.marketing_title}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3.5 py-2 text-[11.5px] font-medium text-white/85 no-underline backdrop-blur-sm transition-colors hover:border-[#C5A059] hover:text-[#C5A059]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3.5 py-2 text-[11.5px] font-medium text-white/85 no-underline transition-colors hover:border-[#C5A059] hover:text-[#C5A059]"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>WhatsApp</span>

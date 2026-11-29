@@ -148,11 +148,10 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
     if (titleWords?.length) {
       gsap.fromTo(
         titleWords,
-        { opacity: 0, y: 12, filter: "blur(8px)" },
+        { opacity: 0, y: 12 },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 0.45,
           stagger: 0.04,
           ease: "power3.out",
@@ -164,11 +163,10 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
     if (descWords?.length) {
       gsap.fromTo(
         descWords,
-        { opacity: 0, y: 10, filter: "blur(6px)" },
+        { opacity: 0, y: 10 },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 0.42,
           stagger: 0.018,
           ease: "power3.out",
@@ -191,11 +189,10 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           const words = headerRef.current.querySelectorAll("[data-proj-header-word]");
           gsap.fromTo(
             words,
-            { opacity: 0, y: 12, filter: "blur(10px)" },
+            { opacity: 0, y: 12 },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.65,
               stagger: 0.03,
               ease: "power3.out",
@@ -312,7 +309,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
   const renderHeaderWords = (text: string) =>
     text.split(" ").map((word, idx, arr) => (
       <React.Fragment key={idx}>
-        <span data-proj-header-word className="inline-block will-change-[transform,opacity,filter]">
+        <span data-proj-header-word className="inline-block will-change-[transform,opacity]">
           {word}
         </span>
         {idx < arr.length - 1 ? " " : ""}
@@ -322,7 +319,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
   const renderActiveWords = (text: string) =>
     text.split(" ").map((word, idx, arr) => (
       <React.Fragment key={`${activeIndex}-${idx}`}>
-        <span data-proj-word className="inline-block will-change-[transform,opacity,filter]">
+        <span data-proj-word className="inline-block will-change-[transform,opacity]">
           {word}
         </span>
         {idx < arr.length - 1 ? " " : ""}
@@ -459,7 +456,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
             <div
               role="tablist"
               aria-label={t.projectsShowcase.selectResidenceAria}
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-[#0E2228]/65 p-1.5 backdrop-blur-md"
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-[#0E2228]/65 p-1.5"
             >
               {showcaseItems.map((item, idx) => {
                 const isActive = idx === activeIndex;
@@ -489,7 +486,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           {/* Middle-Left Project Badge, Location & Title */}
           <div className="my-auto py-8 lg:pl-[2%]">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center rounded-full border border-white/20 bg-black/35 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#C5A059] backdrop-blur-md">
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-black/35 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#C5A059]">
                 {currentProject.badge}
               </span>
               <span className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-white/80">
@@ -508,7 +505,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
             <Link
               to={currentProject.href}
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-[12px] font-medium uppercase tracking-[0.14em] text-white no-underline backdrop-blur-md transition-all duration-300 hover:border-[#C5A059] hover:bg-[#C5A059] hover:text-[#0E2228]"
+              className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-[12px] font-medium uppercase tracking-[0.14em] text-white no-underline transition-all duration-300 hover:border-[#C5A059] hover:bg-[#C5A059] hover:text-[#0E2228]"
             >
               <span>{t.projectsShowcase.viewDossier}</span>
               <span aria-hidden="true">&rarr;</span>

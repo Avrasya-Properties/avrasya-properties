@@ -258,7 +258,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[60px] items-center gap-1.5 border-b bg-card px-2 sm:gap-3 sm:px-4">
+        <header data-ink-live className="sticky top-0 z-[1001] flex h-[60px] items-center gap-1.5 border-b bg-card px-2 sm:gap-3 sm:px-4">
           <button
             className="flex h-11 w-11 shrink-0 items-center justify-center md:hidden"
             onClick={() => setOpen(true)}

@@ -516,7 +516,7 @@ export function PropertyDetails({ r, preview = false }: { r: PropertyRecord; pre
 
             {/* Image Counter Badge */}
             {images.length > 0 && (
-              <span className="absolute left-3 bottom-3 rounded-xs bg-black/60 backdrop-blur-md px-2.5 py-1 text-xs font-semibold text-white">
+              <span className="absolute left-3 bottom-3 rounded-xs bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
                 {Math.min(activeImg + 1, images.length)} / {images.length}
               </span>
             )}
@@ -525,7 +525,7 @@ export function PropertyDetails({ r, preview = false }: { r: PropertyRecord; pre
             <button
               disabled={!images.length}
               onClick={() => setLightbox(true)}
-              className="absolute right-3 bottom-3 flex min-h-11 items-center gap-1.5 rounded-xs bg-black/60 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/80 transition-colors"
+              className="absolute right-3 bottom-3 flex min-h-11 items-center gap-1.5 rounded-xs bg-black/60 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/80 transition-colors"
             >
               <Maximize2 className="h-3.5 w-3.5" /> {t.propertyDetail.fullscreen}
             </button>
@@ -535,14 +535,14 @@ export function PropertyDetails({ r, preview = false }: { r: PropertyRecord; pre
               <>
                 <button
                   onClick={() => setActiveImg((prev) => (prev > 0 ? prev - 1 : images.length - 1))}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md hover:bg-black/70 transition-colors"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
                   aria-label={t.propertyDetail.previousImage}
                 >
                   <ChevronLeft className="h-5 w-5 rtl-flip" />
                 </button>
                 <button
                   onClick={() => setActiveImg((prev) => (prev < images.length - 1 ? prev + 1 : 0))}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md hover:bg-black/70 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
                   aria-label={t.propertyDetail.nextImage}
                 >
                   <ChevronRight className="h-5 w-5 rtl-flip" />
@@ -1171,7 +1171,7 @@ export function PropertyDetails({ r, preview = false }: { r: PropertyRecord; pre
 
       {/* Mobile Sticky Bar */}
       {!preview && (
-        <div className="property-contact-bar fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border/80 bg-card/95 backdrop-blur-md p-3 lg:hidden shadow-lg">
+        <div className="property-contact-bar fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border/80 bg-card/95 p-3 lg:hidden shadow-lg">
           <a href="#property-enquiry" className="btn btn-primary flex-1 !px-3">
             {t.propertyDetail.bookViewing}
           </a>

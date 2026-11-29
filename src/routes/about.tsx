@@ -257,11 +257,10 @@ export function About() {
         const words = heroRef.current.querySelectorAll("[data-abt-hero-word]");
         gsap.fromTo(
           words,
-          { opacity: 0, y: 14, filter: "blur(10px)" },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.65,
             stagger: 0.03,
             ease: "power3.out",
@@ -315,11 +314,10 @@ export function About() {
 
         gsap.fromTo(
           cards,
-          { opacity: 0, y: 20, filter: "blur(8px)" },
+          { opacity: 0, y: 20 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.7,
             stagger: 0.1,
             ease: "power3.out",
@@ -441,7 +439,7 @@ export function About() {
   const renderHeroWords = (text: string) =>
     text.split(" ").map((word, idx, arr) => (
       <React.Fragment key={idx}>
-        <span data-abt-hero-word className="inline-block will-change-[transform,opacity,filter]">
+        <span data-abt-hero-word className="inline-block will-change-[transform,opacity]">
           {word}
         </span>
         {idx < arr.length - 1 ? " " : ""}
@@ -468,11 +466,11 @@ export function About() {
           }
           aside={
             <div className="flex flex-wrap items-center gap-3 md:justify-end">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90 backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90">
                 <Scale className="h-3.5 w-3.5 text-[#C5A059]" />
                 <span>{t.servicesUi.legalRepHeading}</span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90 backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90">
                 <Globe2 className="h-3.5 w-3.5 text-[#C5A059]" />
                 <span>{ap.officeBadgeText}</span>
               </div>

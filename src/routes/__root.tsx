@@ -25,6 +25,28 @@ import type { SiteSettings } from "@/admin/demo";
 import { DEMO_MODE, SUPABASE_URL } from "@/lib/supabase";
 import { useSmoothScroll, getLenis } from "@/lib/animation/lenis";
 
+function ThemeTransitionMount({ enabled, path }: { enabled: boolean; path: string }) {
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const controllerPromise = window.__avrasyaInkTransitionPromise ??= import("@/lib/theme-ink/inkTransition")
+      .then(({ createInkTransitionController }) => {
+        if (window.__avrasyaInkTransition) return window.__avrasyaInkTransition;
+        const controller = createInkTransitionController();
+        window.__avrasyaInkTransition = controller;
+        return controller;
+      })
+      .catch(() => null);
+    void controllerPromise.then((controller) => controller?.refresh());
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    void window.__avrasyaInkTransitionPromise?.then((controller) => controller?.refresh());
+  }, [enabled, path]);
+
+  return null;
+}
+
 function NotFoundComponent() {
   const { t } = useTranslation();
   return (
@@ -251,12 +273,13 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <HeadContent />
+        <style>{"html{background:#f9f8f5}html[data-theme=dark]{background:#0b161a}"}</style>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k="avrasya_theme_preference";var s=localStorage.getItem(k);var d=s==="dark"||(s!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(d){r.classList.add("dark");r.classList.remove("light");r.setAttribute("data-theme","dark");r.style.colorScheme="dark";}else{r.classList.remove("dark");r.classList.add("light");r.setAttribute("data-theme","light");r.style.colorScheme="light";}}catch(e){}})();`,
+            __html: `(function(){var r=document.documentElement;try{var s=localStorage.getItem("avrasya_theme_preference");var d=s==="dark"||(s!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);r.dataset.theme=d?"dark":"light";r.style.colorScheme=d?"dark":"light";}catch(e){r.dataset.theme="light";}})();`,
           }}
         />
+        <HeadContent />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: escapeJsonLd(jsonLdWebSite) }}
@@ -307,6 +330,7 @@ function RootComponent() {
     return (
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
+          <ThemeTransitionMount enabled path={path} />
           <Outlet />
         </ThemeProvider>
       </QueryClientProvider>
@@ -319,6 +343,7 @@ function RootComponent() {
           <Preloader />
           <div className="star-bg" aria-hidden="true" />
           <MotionRoot />
+          <ThemeTransitionMount enabled={!isAdmin} path={path} />
           {isRouteLoading && (
             <div
               data-route-loading-bar

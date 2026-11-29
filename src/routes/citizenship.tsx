@@ -411,7 +411,7 @@ export function CitizenshipPage() {
             {steps.map((s) => (
               <div
                 key={s.num}
-                className="card-elevate group relative rounded-xs border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all hover:border-brass/50 hover:bg-white/[0.08]"
+                className="card-elevate group relative rounded-xs border border-white/10 bg-white/5 p-6 transition-all hover:border-brass/50 hover:bg-white/[0.08]"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-2xl font-bold text-brass">{s.num}</span>

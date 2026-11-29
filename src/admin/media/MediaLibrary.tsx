@@ -492,7 +492,7 @@ export function MediaLibrary() {
                       </div>
 
                       {/* Category Folder Badge */}
-                      <span className="absolute bottom-1.5 left-1.5 rounded bg-background/80 px-1.5 py-0.5 text-[10px] font-medium backdrop-blur-xs capitalize text-foreground border">
+                      <span className="absolute bottom-1.5 left-1.5 rounded bg-background/80 px-1.5 py-0.5 text-[10px] font-medium capitalize text-foreground border">
                         {asset.folder}
                       </span>
                     </div>

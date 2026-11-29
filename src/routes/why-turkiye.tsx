@@ -309,7 +309,7 @@ export function WhyTurkiye() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-6">
               <GraduationCap className="mb-3 h-6 w-6 text-brass" />
               <h3 className="font-display text-lg font-semibold text-on-dark">{bw.intlSchools}</h3>
               <p className="mt-2 text-sm leading-relaxed text-on-dark-muted">
@@ -317,7 +317,7 @@ export function WhyTurkiye() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-6">
               <HeartHandshake className="mb-3 h-6 w-6 text-brass" />
               <h3 className="font-display text-lg font-semibold text-on-dark">
                 {bw.worldHealthcare}
@@ -327,7 +327,7 @@ export function WhyTurkiye() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-6">
               <Train className="mb-3 h-6 w-6 text-brass" />
               <h3 className="font-display text-lg font-semibold text-on-dark">
                 {bw.modernTransit}

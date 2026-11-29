@@ -8,10 +8,381 @@ export interface PassportCanvasProps {
 }
 
 /**
+ * Creates a rounded-right passport booklet 2D profile shape:
+ * sharp 90° spine corners on the left (-w/2) and rounded outer corners on the right (+w/2).
+ */
+function createRoundedBookShape(w: number, h: number, r: number): THREE.Shape {
+  const hw = w / 2;
+  const hh = h / 2;
+  const radius = Math.min(r, hw * 0.4, hh * 0.4);
+  const shape = new THREE.Shape();
+
+  shape.moveTo(-hw, -hh);
+  shape.lineTo(hw - radius, -hh);
+  shape.absarc(hw - radius, -hh + radius, radius, -Math.PI / 2, 0, false);
+  shape.lineTo(hw, hh - radius);
+  shape.absarc(hw - radius, hh - radius, radius, 0, Math.PI / 2, false);
+  shape.lineTo(-hw, hh);
+  shape.closePath();
+
+  return shape;
+}
+
+/**
+ * Normalizes ExtrudeGeometry UVs into [0..1] across bookWidth x bookHeight
+ * so front cover artwork and bump map align 1:1 with zero distortion.
+ */
+function normalizeBookUVs(geo: THREE.ExtrudeGeometry, w: number, h: number) {
+  const pos = geo.attributes["position"];
+  const uv = geo.attributes["uv"];
+  if (!pos || !uv) return;
+  const hw = w / 2;
+  const hh = h / 2;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    uv.setXY(i, (x + hw) / w, (y + hh) / h);
+  }
+  uv.needsUpdate = true;
+}
+
+/**
+ * Draws a single 3-petal Ottoman stylized tulip (Lale) bud rotated along the vine curve.
+ */
+function drawTulipBud(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angleRad: number,
+  scale: number,
+  strokeColor: string,
+  fillColor?: string,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleRad);
+  ctx.scale(scale, scale);
+
+  // Outer cup & 3-pointed Ottoman tulip crown
+  ctx.beginPath();
+  ctx.moveTo(0, 34);
+  ctx.bezierCurveTo(-24, 30, -34, 8, -28, -26);
+  ctx.lineTo(-14, -12);
+  ctx.lineTo(0, -36);
+  ctx.lineTo(14, -12);
+  ctx.lineTo(28, -26);
+  ctx.bezierCurveTo(34, 8, 24, 30, 0, 34);
+  ctx.closePath();
+
+  if (fillColor) {
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+  }
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 3.2;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // Inner concentric petal ribs
+  ctx.beginPath();
+  ctx.moveTo(0, 27);
+  ctx.bezierCurveTo(-13, 21, -18, 4, -14, -12);
+  ctx.moveTo(0, 27);
+  ctx.bezierCurveTo(13, 21, 18, 4, 14, -12);
+  ctx.moveTo(0, 27);
+  ctx.lineTo(0, -28);
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
+ * Draws the vertical blind-debossed double S-wave stem and alternating 3-petal Ottoman tulip
+ * buds along the right cover margin matching the official biometric Republic of Türkiye passport.
+ */
+function drawTulipVineOrnament(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  mode: "diffuse" | "bump",
+) {
+  // Parametric smooth S-wave x(y) along the right margin (x ≈ 810..955 on 1024px canvas)
+  const sampleX = (y: number) => {
+    const t = y / height;
+    return width * 0.862 + Math.sin(t * Math.PI * 3.15 + 0.35) * 66;
+  };
+
+  const drawDoubleStem = (offsetX: number, strokeStyle: string, lineWidth: number) => {
+    for (const dx of [-5.5, 5.5]) {
+      ctx.beginPath();
+      const steps = 140;
+      for (let i = 0; i <= steps; i++) {
+        const y = (i / steps) * height;
+        const x = sampleX(y) + dx + offsetX;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+  };
+
+  const buds: Array<{ t: number; dx: number; angle: number; scale: number }> = [
+    { t: 0.215, dx: -58, angle: -0.68, scale: 1.18 },
+    { t: 0.375, dx: 56, angle: 0.56, scale: 1.16 },
+    { t: 0.705, dx: 54, angle: 0.54, scale: 1.16 },
+    { t: 0.895, dx: -58, angle: -0.72, scale: 1.18 },
+  ];
+
+  if (mode === "diffuse") {
+    // Subtle lower-right highlight lip simulating blind-deboss depth on grained leatherette
+    drawDoubleStem(1.8, "rgba(180, 50, 80, 0.24)", 3.3);
+    // Deep recessed crimson-burgundy groove (never gold)
+    drawDoubleStem(0, "rgba(28, 0, 8, 0.84)", 3.3);
+
+    for (const bud of buds) {
+      const y = bud.t * height;
+      const x = sampleX(y) + bud.dx;
+      drawTulipBud(
+        ctx,
+        x + 1.6,
+        y + 1.6,
+        bud.angle,
+        bud.scale,
+        "rgba(180, 50, 80, 0.24)",
+      );
+      drawTulipBud(
+        ctx,
+        x,
+        y,
+        bud.angle,
+        bud.scale,
+        "rgba(28, 0, 8, 0.84)",
+        "rgba(34, 0, 10, 0.28)",
+      );
+    }
+  } else {
+    drawDoubleStem(0, "#303030", 3.8);
+    for (const bud of buds) {
+      const y = bud.t * height;
+      const x = sampleX(y) + bud.dx;
+      drawTulipBud(ctx, x, y, bud.angle, bud.scale, "#303030", "#484848");
+    }
+  }
+}
+
+/**
+ * Renders an uppercase string with tall word-initial capitals (except small connector words like "OF")
+ * and smaller uppercase letters ("small-caps" look matching TÜRKİYE CUMHURİYETİ / REPUBLIC OF TÜRKİYE).
+ */
+function drawSmallCapsLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  largePx: number,
+  smallPx: number,
+  letterGap: number,
+  fontStack: string,
+  fillStyle: string | CanvasGradient,
+) {
+  const words = text.split(" ");
+  const items: Array<{ char: string; px: number; isSpace: boolean }> = [];
+
+  words.forEach((word, wIdx) => {
+    const isSmallWord = word.toUpperCase() === "OF";
+    const chars = Array.from(word);
+    chars.forEach((ch, cIdx) => {
+      items.push({
+        char: ch,
+        px: cIdx === 0 && !isSmallWord ? largePx : smallPx,
+        isSpace: false,
+      });
+    });
+    if (wIdx < words.length - 1) {
+      items.push({ char: " ", px: smallPx, isSpace: true });
+    }
+  });
+
+  // Measure total width
+  let totalWidth = 0;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (!item) continue;
+    ctx.font = `700 ${item.px}px ${fontStack}`;
+    const w = item.isSpace ? largePx * 0.36 : ctx.measureText(item.char).width;
+    totalWidth += w + (i < items.length - 1 && !item.isSpace ? letterGap : 0);
+  }
+
+  let cursorX = centerX - totalWidth / 2;
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = fillStyle;
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (!item) continue;
+    ctx.font = `700 ${item.px}px ${fontStack}`;
+    if (item.isSpace) {
+      cursorX += largePx * 0.36;
+    } else {
+      ctx.fillText(item.char, cursorX, y);
+      cursorX += ctx.measureText(item.char).width + letterGap;
+    }
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Draws the centered gold-foil insignia, typography, and biometric emblem onto diffuse or bump map.
+ */
+function drawFrontCoverEmblems(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  fillStyle: string | CanvasGradient,
+  channelCutColor: string,
+  shadowColor: string | null,
+) {
+  const sansStack = "'Montserrat', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+  const cx = width * 0.475;
+
+  ctx.save();
+  if (shadowColor) {
+    ctx.shadowColor = shadowColor;
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+  }
+
+  // 1. Upper-Center Turkish Crescent & Star (Ay-Yıldız) with authentic wide crescent mouth & clear star gap
+  const crestY = height * 0.305;
+  const outerCenterX = cx - 54;
+  const outerR = 148;
+  const innerR = 130;
+  const innerOffsetX = 42;
+
+  ctx.beginPath();
+  ctx.arc(outerCenterX, crestY, outerR, 0, Math.PI * 2, false);
+  ctx.moveTo(outerCenterX + innerOffsetX + innerR, crestY);
+  ctx.arc(outerCenterX + innerOffsetX, crestY, innerR, 0, Math.PI * 2, true);
+  ctx.fillStyle = fillStyle;
+  ctx.fill("evenodd");
+
+  // 5-Pointed Star positioned cleanly outside the crescent opening
+  const starX = cx + 150;
+  const starY = crestY;
+  const starOuterR = 64;
+  const starInnerR = 25.5;
+  const starRot = Math.PI + 0.08;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const aOuter = starRot + (i * 2 * Math.PI) / 5;
+    const aInner = aOuter + Math.PI / 5;
+    const x1 = starX + Math.cos(aOuter) * starOuterR;
+    const y1 = starY + Math.sin(aOuter) * starOuterR;
+    const x2 = starX + Math.cos(aInner) * starInnerR;
+    const y2 = starY + Math.sin(aInner) * starInnerR;
+    if (i === 0) ctx.moveTo(x1, y1);
+    else ctx.lineTo(x1, y1);
+    ctx.lineTo(x2, y2);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+
+  // 2. Middle Small-Caps Bold Sans-Serif Titles
+  drawSmallCapsLine(
+    ctx,
+    "TÜRKİYE CUMHURİYETİ",
+    cx,
+    height * 0.502,
+    62,
+    49,
+    1.6,
+    sansStack,
+    fillStyle,
+  );
+  drawSmallCapsLine(
+    ctx,
+    "REPUBLIC OF TÜRKİYE",
+    cx,
+    height * 0.565,
+    50,
+    39,
+    1.4,
+    sansStack,
+    fillStyle,
+  );
+
+  // 3. Lower Stacked Labels: PASAPORT / PASSPORT
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = fillStyle;
+  ctx.letterSpacing = "2px";
+  ctx.font = `700 40px ${sansStack}`;
+  ctx.fillText("PASAPORT", cx, height * 0.785);
+  ctx.font = `600 34px ${sansStack}`;
+  ctx.fillText("PASSPORT", cx, height * 0.827);
+  ctx.letterSpacing = "0px";
+
+  // 4. Bottom-Center Solid Gold ICAO Biometric e-Passport Symbol
+  const chipW = 112;
+  const chipH = 66;
+  const chipX = cx - chipW / 2;
+  const chipY = height * 0.901 - chipH / 2;
+  const chipCenterY = height * 0.901;
+
+  // Solid gold body rectangle
+  ctx.beginPath();
+  ctx.roundRect(chipX, chipY, chipW, chipH, 4);
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+
+  // Dark horizontal channel & center cutout ring + outer subtle frame notches
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = channelCutColor;
+  ctx.fillRect(chipX, chipCenterY - 4.5, chipW, 9);
+
+  // Inner dark ring
+  ctx.beginPath();
+  ctx.arc(cx, chipCenterY, 21, 0, Math.PI * 2);
+  ctx.fillStyle = channelCutColor;
+  ctx.fill();
+
+  // Inner concentric gold ring & core circle
+  ctx.beginPath();
+  ctx.arc(cx, chipCenterY, 15, 0, Math.PI * 2);
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, chipCenterY, 8.5, 0, Math.PI * 2);
+  ctx.fillStyle = channelCutColor;
+  ctx.fill();
+
+  // Corner frame notches matching official Turkish biometric emblem
+  const notchW = 12;
+  const notchH = 8;
+  ctx.fillStyle = channelCutColor;
+  ctx.fillRect(chipX + 18, chipY + 8, notchW, notchH);
+  ctx.fillRect(chipX + chipW - 18 - notchW, chipY + 8, notchW, notchH);
+  ctx.fillRect(chipX + 18, chipY + chipH - 8 - notchH, notchW, notchH);
+  ctx.fillRect(chipX + chipW - 18 - notchW, chipY + chipH - 8 - notchH, notchW, notchH);
+
+  ctx.restore();
+}
+
+/**
  * Procedural Turkish Passport front cover canvas texture generator.
- * Produces authentic Burgundy leather (#5E0016, Pantone 202 C) background,
- * subtle micro-grain noise, and vector-crisp hot-stamped gold foil typography,
- * Turkish Crescent & Star (Hilal ve Yıldız) insignia, and biometric e-passport chip.
+ * Produces rich crimson-burgundy pebbled leatherette background, right-margin blind-debossed
+ * Ottoman tulip S-vine ornament, hot-stamped gold foil Crescent & Star, small-caps typography,
+ * stacked PASAPORT / PASSPORT labels, and solid gold biometric e-Passport symbol.
  */
 function createPassportCoverTexture(): {
   diffuseTexture: THREE.CanvasTexture;
@@ -25,165 +396,117 @@ function createPassportCoverTexture(): {
   const ctx = canvas.getContext("2d");
 
   const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = 512;
-  bumpCanvas.height = 727;
+  bumpCanvas.width = width;
+  bumpCanvas.height = height;
   const bCtx = bumpCanvas.getContext("2d");
 
   if (ctx) {
-    // 1. Burgundy Leather Base Gradient
+    // 1. Crimson-Burgundy Leatherette Base Gradient (matches official Turkish biometric passport)
     const bgGrad = ctx.createRadialGradient(
-      width * 0.5,
-      height * 0.35,
-      width * 0.1,
+      width * 0.48,
+      height * 0.36,
+      width * 0.08,
       width * 0.5,
       height * 0.5,
-      width * 0.85,
+      width * 0.9,
     );
-    bgGrad.addColorStop(0, "#741026");
-    bgGrad.addColorStop(0.65, "#5E0016");
-    bgGrad.addColorStop(1, "#3E000E");
+    bgGrad.addColorStop(0, "#961434");
+    bgGrad.addColorStop(0.55, "#780d28");
+    bgGrad.addColorStop(1, "#59051a");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Procedural Fine Leather Grain
+    // 2. Fine Pebbled Leatherette Grain (2-pass deterministic pseudo-random grain)
     const imgData = ctx.getImageData(0, 0, width, height);
     const data = imgData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const noise = (Math.random() - 0.5) * 14;
-      const d0 = data[i] ?? 0;
-      const d1 = data[i + 1] ?? 0;
-      const d2 = data[i + 2] ?? 0;
-      data[i] = Math.max(0, Math.min(255, d0 + noise));
-      data[i + 1] = Math.max(0, Math.min(255, d1 + noise * 0.5));
-      data[i + 2] = Math.max(0, Math.min(255, d2 + noise * 0.8));
+    let seed = 1337;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296 - 0.5;
+    };
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const pebble = Math.sin(x * 0.78 + Math.cos(y * 0.65)) * 4.5 + nextRand() * 14;
+        const d0 = data[i] ?? 0;
+        const d1 = data[i + 1] ?? 0;
+        const d2 = data[i + 2] ?? 0;
+        data[i] = Math.max(0, Math.min(255, d0 + pebble));
+        data[i + 1] = Math.max(0, Math.min(255, d1 + pebble * 0.42));
+        data[i + 2] = Math.max(0, Math.min(255, d2 + pebble * 0.58));
+      }
     }
     ctx.putImageData(imgData, 0, 0);
 
-    // Spine stitch / crease accent on left
-    const creaseGrad = ctx.createLinearGradient(0, 0, 50, 0);
-    creaseGrad.addColorStop(0, "rgba(0,0,0,0.6)");
-    creaseGrad.addColorStop(0.4, "rgba(255,255,255,0.08)");
-    creaseGrad.addColorStop(1, "rgba(0,0,0,0)");
+    // 3. Left Spine Hinge Crease Groove
+    const creaseGrad = ctx.createLinearGradient(0, 0, 44, 0);
+    creaseGrad.addColorStop(0, "rgba(24, 0, 6, 0.55)");
+    creaseGrad.addColorStop(0.32, "rgba(24, 0, 6, 0.25)");
+    creaseGrad.addColorStop(0.52, "rgba(185, 65, 92, 0.16)");
+    creaseGrad.addColorStop(0.7, "rgba(24, 0, 6, 0.28)");
+    creaseGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = creaseGrad;
-    ctx.fillRect(0, 0, 50, height);
+    ctx.fillRect(0, 0, 44, height);
 
-    // 3. Hot-Stamped Gold Foil Embellishments (#F5D061 / #ECC755)
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    // 4. Right-Margin Blind-Debossed Ottoman Tulip S-Vine
+    drawTulipVineOrnament(ctx, width, height, "diffuse");
 
-    // Header Arc / Title: TÜRKİYE CUMHURİYETİ
-    ctx.fillStyle = "#F5D061";
-    ctx.shadowColor = "rgba(0,0,0,0.75)";
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 3;
+    // 5. Hot-Stamped Metallic Gold Foil Insignia, Typography & Biometric Symbol
+    const goldGrad = ctx.createLinearGradient(width * 0.18, height * 0.2, width * 0.82, height * 0.92);
+    goldGrad.addColorStop(0, "#fae58c");
+    goldGrad.addColorStop(0.32, "#e8be4a");
+    goldGrad.addColorStop(0.66, "#f7dc76");
+    goldGrad.addColorStop(1, "#d9aa38");
 
-    ctx.font = "bold 56px 'Cinzel', 'Times New Roman', Georgia, serif";
-    ctx.letterSpacing = "10px";
-    ctx.fillText("TÜRKİYE CUMHURİYETİ", width / 2, 190);
-
-    // Subheader: PASAPORT · PASSPORT
-    ctx.font = "500 36px 'Cinzel', 'Times New Roman', Georgia, serif";
-    ctx.letterSpacing = "12px";
-    ctx.fillStyle = "#E8C15A";
-    ctx.fillText("PASAPORT · PASSPORT", width / 2, 265);
-
-    // Center Insignia: Turkish Crescent and Star (Hilal ve Yıldız)
-    const cx = width / 2;
-    const cy = height * 0.51;
-
-    // Outer Crescent & Inner Cutout
-    ctx.beginPath();
-    ctx.arc(cx - 30, cy, 185, 0, Math.PI * 2, false);
-    ctx.arc(cx + 15, cy, 148, 0, Math.PI * 2, true);
-    ctx.closePath();
-    ctx.fillStyle = "#F5D061";
-    ctx.fill();
-
-    // 5-Pointed Star tilted towards crescent
-    const starX = cx + 75;
-    const starY = cy;
-    const outerR = 64;
-    const innerR = 27;
-    const rot = -Math.PI / 10; // -18 degrees tilt
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const aOuter = rot + (i * 2 * Math.PI) / 5;
-      const aInner = aOuter + Math.PI / 5;
-      const x1 = starX + Math.cos(aOuter) * outerR;
-      const y1 = starY + Math.sin(aOuter) * outerR;
-      const x2 = starX + Math.cos(aInner) * innerR;
-      const y2 = starY + Math.sin(aInner) * innerR;
-      if (i === 0) ctx.moveTo(x1, y1);
-      else ctx.lineTo(x1, y1);
-      ctx.lineTo(x2, y2);
-    }
-    ctx.closePath();
-    ctx.fillStyle = "#F5D061";
-    ctx.fill();
-
-    // Subtle insignia text: Law No. 5901 Naturalization
-    ctx.font = "600 24px 'Courier New', monospace";
-    ctx.letterSpacing = "6px";
-    ctx.fillStyle = "rgba(245, 208, 97, 0.75)";
-    ctx.fillText("LAW NO. 5901 NATURALIZATION", width / 2, cy + 260);
-
-    // Bottom Foil: International Biometric e-Passport Symbol
-    const chipY = height - 210;
-    const chipW = 120;
-    const chipH = 75;
-    const chipR = 8;
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = "#F5D061";
-    ctx.fillStyle = "#5E0016";
-
-    // Rounded rectangle
-    ctx.beginPath();
-    ctx.roundRect(cx - chipW / 2, chipY - chipH / 2, chipW, chipH, chipR);
-    ctx.stroke();
-
-    // Center dividing line
-    ctx.beginPath();
-    ctx.moveTo(cx - chipW / 2, chipY);
-    ctx.lineTo(cx + chipW / 2, chipY);
-    ctx.stroke();
-
-    // Center circle
-    ctx.beginPath();
-    ctx.arc(cx, chipY, 20, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Gold borders along cover edges
-    ctx.strokeStyle = "rgba(245, 208, 97, 0.35)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(40, 40, width - 80, height - 80);
+    drawFrontCoverEmblems(ctx, width, height, goldGrad, "#5E0016", "rgba(28, 0, 8, 0.52)");
   }
 
-  // Generate Bump Texture
+  // Synchronized 1:1 1024x1454 Bump Texture (leather grain + recessed tulip vine + raised gold foil)
   if (bCtx) {
     bCtx.fillStyle = "#808080";
-    bCtx.fillRect(0, 0, 512, 727);
-    const bImg = bCtx.getImageData(0, 0, 512, 727);
+    bCtx.fillRect(0, 0, width, height);
+    const bImg = bCtx.getImageData(0, 0, width, height);
     const bData = bImg.data;
-    for (let i = 0; i < bData.length; i += 4) {
-      const n = (Math.random() - 0.5) * 50;
-      const v = Math.max(0, Math.min(255, 128 + n));
-      bData[i] = v;
-      bData[i + 1] = v;
-      bData[i + 2] = v;
+    let seed = 4242;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296 - 0.5;
+    };
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const n = Math.sin(x * 0.78 + Math.cos(y * 0.65)) * 14 + nextRand() * 26;
+        const v = Math.max(0, Math.min(255, 128 + n));
+        bData[i] = v;
+        bData[i + 1] = v;
+        bData[i + 2] = v;
+      }
     }
     bCtx.putImageData(bImg, 0, 0);
+
+    // Spine groove in bump map
+    const bCrease = bCtx.createLinearGradient(16, 0, 34, 0);
+    bCrease.addColorStop(0, "rgba(60, 60, 60, 0)");
+    bCrease.addColorStop(0.5, "rgba(40, 40, 40, 0.85)");
+    bCrease.addColorStop(1, "rgba(60, 60, 60, 0)");
+    bCtx.fillStyle = bCrease;
+    bCtx.fillRect(16, 0, 18, height);
+
+    drawTulipVineOrnament(bCtx, width, height, "bump");
+    drawFrontCoverEmblems(bCtx, width, height, "#d8d8d8", "#707070", null);
   }
 
   const diffuseTexture = new THREE.CanvasTexture(canvas);
   diffuseTexture.colorSpace = THREE.SRGBColorSpace;
+  diffuseTexture.wrapS = THREE.ClampToEdgeWrapping;
+  diffuseTexture.wrapT = THREE.ClampToEdgeWrapping;
   diffuseTexture.generateMipmaps = true;
   diffuseTexture.minFilter = THREE.LinearMipmapLinearFilter;
 
   const bumpTexture = new THREE.CanvasTexture(bumpCanvas);
-  bumpTexture.wrapS = THREE.RepeatWrapping;
-  bumpTexture.wrapT = THREE.RepeatWrapping;
-  bumpTexture.repeat.set(4, 4);
+  bumpTexture.wrapS = THREE.ClampToEdgeWrapping;
+  bumpTexture.wrapT = THREE.ClampToEdgeWrapping;
+  bumpTexture.repeat.set(1, 1);
 
   return { diffuseTexture, bumpTexture };
 }
@@ -191,6 +514,7 @@ function createPassportCoverTexture(): {
 /**
  * Three.js Turkish Passport 3D Model with PBR Burgundy Leather and Gold Foil (Milestone 3).
  * Features:
+ * - Authentic biometric passport proportions with sharp left spine & rounded right outer corners
  * - Sinusoidal floating levitation drift
  * - Interactive 360° click-and-drag rotation
  * - Cursor perspective tracking tilt with dynamic gold glint shimmer point light
@@ -241,10 +565,11 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
     const passportRoot = new THREE.Group();
     scene.add(passportRoot);
 
-    // Dimensions: 1.0 : 1.42 aspect ratio booklet (e.g. 2.1 x 2.98 x 0.12)
+    // Dimensions: 1.0 : 1.42 aspect ratio booklet (2.1 x 2.98 x 0.12)
     const bookWidth = 2.1;
     const bookHeight = 2.98;
     const bookThickness = 0.12;
+    const cornerRadius = 0.12;
 
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
@@ -259,7 +584,7 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
       color: 0xffffff,
       map: diffuseTexture,
       bumpMap: bumpTexture,
-      bumpScale: 0.012,
+      bumpScale: 0.014,
       roughness: 0.62,
       metalness: 0.04,
       clearcoat: 0.25,
@@ -285,44 +610,49 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
     });
     materials.push(paperMaterial);
 
-    // Gold Foil Gilded Trim Material
-    const goldGildedMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf5d061,
-      metalness: 0.95,
-      roughness: 0.22,
-    });
-    materials.push(goldGildedMaterial);
+    // Extruded cover & inner page block shapes (sharp left spine, rounded right outer corners)
+    const coverShape = createRoundedBookShape(bookWidth, bookHeight, cornerRadius);
+    const paperShape = createRoundedBookShape(
+      bookWidth * 0.972,
+      bookHeight * 0.978,
+      cornerRadius * 0.82,
+    );
 
     // 1. Front Cover Mesh (Facing user)
-    const frontCoverGeo = new THREE.BoxGeometry(bookWidth, bookHeight, 0.014);
+    const frontCoverGeo = new THREE.ExtrudeGeometry(coverShape, {
+      depth: 0.014,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
+    frontCoverGeo.translate(0, 0, -0.007);
+    normalizeBookUVs(frontCoverGeo, bookWidth, bookHeight);
     geometries.push(frontCoverGeo);
-    // Face materials: [+X, -X, +Y, -Y, +Z (front cover), -Z]
-    const frontMeshMaterials = [
-      burgundyMaterial,
-      burgundyMaterial,
-      burgundyMaterial,
-      burgundyMaterial,
-      coverMaterial, // Front face has the hot-stamped gold foil
-      burgundyMaterial,
-    ];
+    // ExtrudeGeometry groups: 0 = front/back caps, 1 = side walls
+    const frontMeshMaterials = [coverMaterial, burgundyMaterial];
     const frontCover = new THREE.Mesh(frontCoverGeo, frontMeshMaterials);
     frontCover.position.set(0, 0, bookThickness / 2);
     frontCover.castShadow = true;
     passportRoot.add(frontCover);
 
     // 2. Inner Ivory Paper Block Core
-    const paperCoreGeo = new THREE.BoxGeometry(
-      bookWidth * 0.97,
-      bookHeight * 0.98,
-      bookThickness * 0.9,
-    );
+    const paperCoreGeo = new THREE.ExtrudeGeometry(paperShape, {
+      depth: bookThickness * 0.9,
+      bevelEnabled: false,
+      curveSegments: 20,
+    });
+    paperCoreGeo.translate(0, 0, -(bookThickness * 0.9) / 2);
     geometries.push(paperCoreGeo);
     const paperCore = new THREE.Mesh(paperCoreGeo, paperMaterial);
-    paperCore.position.set(bookWidth * 0.01, 0, 0);
+    paperCore.position.set(bookWidth * 0.008, 0, 0);
     passportRoot.add(paperCore);
 
     // 3. Back Cover Mesh
-    const backCoverGeo = new THREE.BoxGeometry(bookWidth, bookHeight, 0.014);
+    const backCoverGeo = new THREE.ExtrudeGeometry(coverShape, {
+      depth: 0.014,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
+    backCoverGeo.translate(0, 0, -0.007);
     geometries.push(backCoverGeo);
     const backCover = new THREE.Mesh(backCoverGeo, burgundyMaterial);
     backCover.position.set(0, 0, -bookThickness / 2);
@@ -346,24 +676,20 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
     passportRoot.add(spine);
 
     // 5. Lighting Setup
-    // Key directional light (warm white)
-    const keyLight = new THREE.DirectionalLight(0xfffaed, 2.0);
+    const keyLight = new THREE.DirectionalLight(0xfffaed, 2.2);
     keyLight.position.set(3, 4, 4);
     keyLight.castShadow = true;
     scene.add(keyLight);
 
-    // Cool rim light (subtle blue-gray)
     const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.85);
     rimLight.position.set(-4, -2, -2);
     scene.add(rimLight);
 
-    // Warm gold accent light from bottom right
-    const goldAccentLight = new THREE.DirectionalLight(0xf5d061, 1.1);
+    const goldAccentLight = new THREE.DirectionalLight(0xf5d061, 1.15);
     goldAccentLight.position.set(2, -3, 2);
     scene.add(goldAccentLight);
 
-    // Ambient fill
-    const ambientLight = new THREE.AmbientLight(0x2a1b1f, 0.65);
+    const ambientLight = new THREE.AmbientLight(0x3b1822, 0.85);
     scene.add(ambientLight);
 
     // Dynamic Cursor Glint Point Light: Moves with pointer to create specular shimmer on gold foil
@@ -396,8 +722,8 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
     let isDragging = false;
     let prevPointerX = 0;
     let prevPointerY = 0;
-    const targetRotation = { x: 0.1, y: -0.15 };
-    const currentRotation = { x: 0.1, y: -0.15 };
+    const targetRotation = { x: 0.04, y: -0.1 };
+    const currentRotation = { x: 0.04, y: -0.1 };
     const pointerNorm = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -460,8 +786,8 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
 
       // Natural Sinusoidal Floating Levitation Drift + Autonomous 3D Sway (active on mobile & desktop)
       const levitationY = Math.sin(elapsedTime * 1.6) * 0.08;
-      const levitationTilt = Math.sin(elapsedTime * 0.95) * 0.24;
-      const levitationPitch = Math.cos(elapsedTime * 0.75) * 0.06;
+      const levitationTilt = Math.sin(elapsedTime * 0.95) * 0.22;
+      const levitationPitch = Math.cos(elapsedTime * 0.75) * 0.05;
       passportRoot.position.y = levitationY;
 
       if (!isDragging) {

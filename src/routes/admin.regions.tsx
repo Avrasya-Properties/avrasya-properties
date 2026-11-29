@@ -174,7 +174,7 @@ export function AdminRegionsPage() {
 
       {/* Bottom Sticky Action Bar when dirty */}
       {dirty && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between rounded-xl border border-brass/50 bg-secondary/95 p-4 shadow-xl backdrop-blur-md">
+        <div className="sticky bottom-4 z-20 flex items-center justify-between rounded-xl border border-brass/50 bg-secondary/95 p-4 shadow-xl">
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 rounded-full bg-brass animate-pulse" />
             <span className="text-xs font-medium text-foreground">

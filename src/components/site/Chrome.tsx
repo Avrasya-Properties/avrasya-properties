@@ -11,7 +11,6 @@ import { useTheme } from "@/hooks/useTheme";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { Magnetic } from "./Motion";
-import { applyMagneticHover } from "@/lib/animation/magnetic";
 import { useSiteSettings } from "@/admin/store";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import { PageIdentityLineArt } from "./PageIdentityLineArt";
@@ -141,40 +140,12 @@ export function Header() {
     setOpen(false);
   }, [pathname]);
 
-  const navRef = useRef<HTMLElement>(null);
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 96);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Coordinated magnetic physics on desktop navigation links
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const navEl = navRef.current;
-    if (!navEl) return;
-
-    const links = navEl.querySelectorAll<HTMLElement>("[data-nav-link]");
-    if (!links || links.length === 0) return;
-
-    const cleanups: Array<() => void> = [];
-    links.forEach((link) => {
-      cleanups.push(
-        applyMagneticHover(link, {
-          strength: 0.1,
-          innerStrength: 0.16,
-          returnDuration: 0.45,
-          returnEase: "power3.out",
-        }),
-      );
-    });
-
-    return () => {
-      cleanups.forEach((c) => c());
-    };
-  }, [dynamicNavItems]);
 
   // Prevent background scroll and trap keyboard when mobile navigation drawer is open
   useEffect(() => {
@@ -205,7 +176,8 @@ export function Header() {
     <>
       <AnnouncementTicker settings={settings} />
       <header
-        className="sticky top-0 z-50 border-b border-[#DEE0DD] bg-[#F7F6F2]/95 backdrop-blur-md transition-all duration-300"
+        data-ink-live
+        className="sticky top-0 z-[1001] border-b border-[#DEE0DD] bg-[#F7F6F2]/95 transition-all duration-300"
         style={{ fontFamily: "var(--font-sans)" }}
       >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 xl:gap-3">
@@ -221,9 +193,8 @@ export function Header() {
             />
           </Link>
 
-          {/* Center Caldren Pill Navigation with Magnetic Physics */}
+          {/* Primary desktop navigation */}
           <nav
-            ref={navRef}
             aria-label="Primary"
             className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1"
           >
@@ -243,9 +214,7 @@ export function Header() {
                       : "text-[#163038] hover:bg-[#163038]/8"
                   }`}
                 >
-                  <span data-magnetic-inner className="inline-block">
-                    {item.label}
-                  </span>
+                  {item.label}
                 </Link>
               );
             })}
@@ -322,7 +291,7 @@ export function Header() {
       </header>
 
       {/* Full-Screen Accessible Mobile Navigation Drawer Overlay (< xl)
-          Rendered as a sibling of <header> so <header>'s backdrop-blur-md does not
+          Rendered as a sibling of <header> so <header>'s does not
           create a 72px containing block for `position: fixed; inset: 0`. */}
       {open && (
         <div
@@ -577,11 +546,10 @@ export function Footer() {
         const items = ctaBandRef.current.querySelectorAll("[data-cta-item]");
         gsap.fromTo(
           items,
-          { opacity: 0, y: 26, filter: "blur(6px)" },
+          { opacity: 0, y: 26 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.8,
             stagger: 0.1,
             ease: "power3.out",
@@ -732,7 +700,7 @@ export function Footer() {
             <img
               src="/images/footer-terrace-sunset.jpg"
               alt="Avrasya luxury penthouse sunset terrace overlooking the sea"
-              className="h-full w-full object-cover object-center filter brightness-[0.78] contrast-[1.05]"
+              className="h-full w-full object-cover object-center "
               loading="lazy"
             />
             {/* Subtle petrol tint and dark vignette overlay for flawless text legibility */}
@@ -791,7 +759,7 @@ export function Footer() {
               </Link>
               <Link
                 to="/properties"
-                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 backdrop-blur-md px-6 py-3 text-[13.5px] font-medium tracking-[0.02em] text-white transition-all duration-300 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 px-6 py-3 text-[13.5px] font-medium tracking-[0.02em] text-white transition-all duration-300 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
               >
                 <span>{t.heroShowcase.skyCtaSecondary}</span>
               </Link>

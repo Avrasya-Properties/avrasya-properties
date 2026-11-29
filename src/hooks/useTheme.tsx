@@ -1,4 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { SiteTheme } from "@/lib/theme-ink/theme";
+import type { InkPoint } from "@/lib/theme-ink/params";
+import { applyTheme as applyStoredTheme } from "@/lib/theme-ink/theme";
 
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -9,8 +12,9 @@ interface ThemeContextValue {
   theme: ThemePreference;
   resolvedTheme: ResolvedTheme;
   isDark: boolean;
-  setTheme: (theme: ThemePreference) => void;
+  setTheme: (theme: ThemePreference, point?: InkPoint) => void;
   toggleTheme: () => void;
+  toggleThemeAt: (point: InkPoint) => void;
 }
 
 function getSystemTheme(): ResolvedTheme {
@@ -35,25 +39,14 @@ function readStoredTheme(): ThemePreference {
 
 export function applyResolvedThemeToDom(resolved: ResolvedTheme, animateTransition = false) {
   if (typeof document === "undefined") return;
-  const root = document.documentElement;
-
-  if (animateTransition) {
-    root.classList.add("theme-transitioning");
-    window.setTimeout(() => {
-      root.classList.remove("theme-transitioning");
-    }, 450);
+  if (animateTransition && document.documentElement.dataset["theme"] !== resolved) {
+    const root = document.documentElement;
+    root.classList.add("theme-fade");
+    applyStoredTheme(resolved, false);
+    window.setTimeout(() => root.classList.remove("theme-fade"), 470);
+    return;
   }
-
-  if (resolved === "dark") {
-    root.classList.add("dark");
-    root.classList.remove("light");
-  } else {
-    root.classList.remove("dark");
-    root.classList.add("light");
-  }
-
-  root.setAttribute("data-theme", resolved);
-  root.style.colorScheme = resolved;
+  applyStoredTheme(resolved, false);
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -120,9 +113,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const setTheme = useCallback((next: ThemePreference) => {
+  const setTheme = useCallback((next: ThemePreference, point?: InkPoint) => {
     const nextResolved: ResolvedTheme = next === "system" ? getSystemTheme() : next;
-    applyResolvedThemeToDom(nextResolved, true);
+    const controller = typeof window !== "undefined" ? window.__avrasyaInkTransition : undefined;
+    if (controller) {
+      void controller.setTheme(nextResolved as SiteTheme, point);
+    } else {
+      applyResolvedThemeToDom(nextResolved, true);
+    }
     setThemeState(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
@@ -132,11 +130,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const toggleTheme = useCallback(() => {
+  const toggleThemeAt = useCallback((point?: InkPoint) => {
     const currentResolved = theme === "system" ? getSystemTheme() : theme;
     const next: ThemePreference = currentResolved === "dark" ? "light" : "dark";
-    setTheme(next);
+    setTheme(next, point);
   }, [theme, setTheme]);
+  const toggleTheme = useCallback(() => toggleThemeAt(), [toggleThemeAt]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -145,8 +144,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isDark: resolvedTheme === "dark",
       setTheme,
       toggleTheme,
+      toggleThemeAt: (point: InkPoint) => toggleThemeAt(point),
     }),
-    [theme, resolvedTheme, setTheme, toggleTheme],
+    [theme, resolvedTheme, setTheme, toggleTheme, toggleThemeAt],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -165,9 +165,11 @@ export function useTheme(): ThemeContextValue {
     theme: fallbackStored,
     resolvedTheme: fallbackResolved,
     isDark: fallbackResolved === "dark",
-    setTheme: (next: ThemePreference) => {
+    setTheme: (next: ThemePreference, point?: InkPoint) => {
       const nextResolved = next === "system" ? getSystemTheme() : next;
-      applyResolvedThemeToDom(nextResolved, true);
+      const controller = typeof window !== "undefined" ? window.__avrasyaInkTransition : undefined;
+      if (controller) void controller.setTheme(nextResolved, point);
+      else applyResolvedThemeToDom(nextResolved, true);
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
         window.dispatchEvent(new Event("avrasya-theme-change"));
@@ -179,7 +181,23 @@ export function useTheme(): ThemeContextValue {
       const current = readStoredTheme();
       const currentRes = current === "system" ? getSystemTheme() : current;
       const next: ThemePreference = currentRes === "dark" ? "light" : "dark";
-      applyResolvedThemeToDom(next, true);
+      const controller = typeof window !== "undefined" ? window.__avrasyaInkTransition : undefined;
+      if (controller) void controller.setTheme(next);
+      else applyResolvedThemeToDom(next, true);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+        window.dispatchEvent(new Event("avrasya-theme-change"));
+      } catch {
+        /* ignore */
+      }
+    },
+    toggleThemeAt: (point: InkPoint) => {
+      const current = readStoredTheme();
+      const currentRes = current === "system" ? getSystemTheme() : current;
+      const next: ThemePreference = currentRes === "dark" ? "light" : "dark";
+      const controller = typeof window !== "undefined" ? window.__avrasyaInkTransition : undefined;
+      if (controller) void controller.setTheme(next, point);
+      else applyResolvedThemeToDom(next, true);
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
         window.dispatchEvent(new Event("avrasya-theme-change"));

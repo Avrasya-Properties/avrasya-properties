@@ -84,13 +84,10 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   const pulseRingRef = useRef<HTMLSpanElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const birdsRef = useRef<HTMLDivElement>(null);
-  const keepScrollingRef = useRef<HTMLButtonElement>(null);
-  const mouseWheelRef = useRef<SVGPathElement>(null);
   const discoverRef = useRef<HTMLDivElement>(null);
   const towerWrapRef = useRef<HTMLDivElement>(null);
   const skylineRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
-  const pinWrapRef = useRef<HTMLDivElement>(null);
 
   const rawTitle = featuredProperty?.marketing_title?.trim();
   const pinTitle = rawTitle
@@ -197,15 +194,6 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
     }
   };
 
-  const scrollToNextSection = () => {
-    const el = document.getElementById("after-hero-about");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
-    }
-  };
-
   useEffect(() => {
     if (typeof window === "undefined" || navigator.userAgent.includes("jsdom")) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -264,13 +252,10 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         );
       }
 
-      // Desktop side controls (Showreel, Intro, Keep Scrolling, Discover) staggered entrance
-      const fadeTargets = [
-        showreelRef.current,
-        introRef.current,
-        keepScrollingRef.current,
-        discoverRef.current,
-      ].filter(Boolean);
+      // Desktop side controls (Showreel, Intro, Discover) staggered entrance
+      const fadeTargets = [showreelRef.current, introRef.current, discoverRef.current].filter(
+        Boolean,
+      );
       gsap.set(fadeTargets, { y: 16, opacity: 0 });
       tl.to(
         fadeTargets,
@@ -299,37 +284,12 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         );
       }
 
-      // Featured Pin tag slides out smoothly from building
-      if (pinWrapRef.current) {
-        gsap.set(pinWrapRef.current, { x: -16, opacity: 0 });
-        tl.to(
-          pinWrapRef.current,
-          {
-            x: 0,
-            opacity: 1,
-            duration: 1.1,
-            ease: "power3.out",
-          },
-          1.3,
-        );
-      }
-
-      // 2. Continuous loops (Showreel halo pulse + Mouse wheel indicator bob)
+      // 2. Continuous Showreel halo pulse
       if (pulseRingRef.current) {
         gsap.to(pulseRingRef.current, {
           scale: 1.2,
           opacity: 0.35,
           duration: 1.6,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-      }
-
-      if (mouseWheelRef.current) {
-        gsap.to(mouseWheelRef.current, {
-          y: 3.5,
-          duration: 0.85,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
@@ -346,7 +306,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         if (towerWrapRef.current) {
           gsap.to(towerWrapRef.current, {
             y: 0,
-            scale: 1.03,
+            scale: isMobile ? 1.08 : 1.12,
             transformOrigin: "50% 100%",
             ease: "none",
             scrollTrigger: {
@@ -393,9 +353,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
           mobileCtaRef.current,
           showreelRef.current,
           introRef.current,
-          keepScrollingRef.current,
           discoverRef.current,
-          pinWrapRef.current,
         ].filter(Boolean);
 
         if (sideNodes.length) {
@@ -565,7 +523,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   setModalOpen(true);
                 }}
                 aria-haspopup="dialog"
-                className="group inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/95 py-1 pr-3 pl-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#163038] shadow-xs backdrop-blur-md transition-all active:scale-[0.98]"
+                className="group inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/95 py-1 pr-3 pl-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#163038] shadow-xs transition-all active:scale-[0.98]"
               >
                 <span className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#163038] text-white">
                   <img
@@ -597,7 +555,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   setModalMode("viewing");
                   setModalOpen(true);
                 }}
-                className="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/90 px-3 py-1 text-left shadow-xs backdrop-blur-md transition-all hover:border-[#C5A059]"
+                className="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/90 px-3 py-1 text-left shadow-xs transition-all hover:border-[#C5A059]"
               >
                 <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-75" />
@@ -722,89 +680,13 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
               </svg>
             </div>
 
-            {/* 4. Keep Scrolling Mouse Indicator (Frosted Pill in Upper-Right Margin) */}
-            <button
-              ref={keepScrollingRef}
-              type="button"
-              onClick={scrollToNextSection}
-              aria-label={t.heroShowcase.keepScrolling}
-              data-framer-name="Keep Scrolling"
-              className="inline-flex cursor-pointer items-center gap-[8px] rounded-full border border-[#DEE0DD]/80 bg-white/90 px-3.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#163038] shadow-xs backdrop-blur-md transition-all hover:border-[#C5A059] hover:bg-white lg:absolute lg:top-[108px] lg:right-[48px] xl:right-[76px] 2xl:right-[104px] lg:z-[12]"
-            >
-              <span>{t.heroShowcase.keepScrolling}</span>
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path
-                  d="M10 18.3333C13.4417 18.3333 16.25 15.525 16.25 12.0833V7.91667C16.25 4.475 13.4417 1.66667 10 1.66667C6.55833 1.66667 3.75 4.475 3.75 7.91667V12.0833C3.75 15.525 6.55833 18.3333 10 18.3333Z"
-                  stroke="#163038"
-                  strokeOpacity="0.8"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M10 5V1.66667"
-                  stroke="#163038"
-                  strokeOpacity="0.8"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  ref={mouseWheelRef}
-                  d="M10 9.16667C9.30833 9.16667 8.75 8.60833 8.75 7.91667V6.25C8.75 5.55833 9.30833 5 10 5C10.6833 5 11.25 5.55833 11.25 6.25V7.91667C11.25 8.60833 10.6833 9.16667 10 9.16667Z"
-                  stroke="#163038"
-                  strokeOpacity="0.8"
-                  strokeWidth="1.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            {/* 5. Featured Interactive Pin Callout */}
-            <div
-              ref={pinWrapRef}
-              data-framer-name="Pin Wrap"
-              className="pointer-events-auto flex items-center lg:absolute lg:top-[160px] lg:right-[48px] xl:right-[76px] 2xl:right-[104px] lg:z-[12]"
-            >
-              <div data-framer-name="Featured Pin" className="flex items-center group">
-                <span className="relative flex h-[14px] w-[14px] items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-75" />
-                  <span className="relative inline-flex h-[8px] w-[8px] rounded-full bg-[#2DD4BF] shadow-[0_0_12px_#2DD4BF]" />
-                </span>
-                <span
-                  data-framer-name="Line"
-                  className="block h-[1px] w-[32px] xl:w-[44px] shrink-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, #2DD4BF 0%, rgba(197, 160, 89, 0.6) 60%, rgba(22, 48, 56, 0.2) 100%)",
-                  }}
-                />
-                <Link
-                  to="/properties"
-                  data-framer-name="Tag"
-                  className="flex flex-col gap-[1px] rounded-[9px] border border-[#DEE0DD] bg-white/95 px-3 py-1.5 shadow-[0_6px_16px_rgba(22,48,56,0.10)] backdrop-blur-md transition-all duration-300 hover:border-[#C5A059] hover:shadow-md no-underline max-w-[215px]"
-                >
-                  <span className="text-[10px] font-semibold uppercase leading-[1.3] tracking-[0.14em] text-[#163038] truncate">
-                    {pinTitle}
-                  </span>
-                  <span className="text-[11px] font-normal leading-[1.3] text-[#5C6F73] truncate">
-                    {pinSubtitle}
-                  </span>
-                  <span className="text-[9px] font-medium uppercase tracking-[0.1em] text-[#10785F]">
-                    {t.heroShowcase.tapuBadge}
-                  </span>
-                </Link>
-              </div>
-            </div>
-
-            {/* 6. Hidden Semantic Discover Link (left overlay text removed over hero trees) */}
+            {/* Hidden Semantic Discover Link (left overlay text removed over hero trees) */}
             <div ref={discoverRef} data-framer-name="Discover" className="sr-only pointer-events-none">
               <Link to="/about">{t.heroShowcase.discoverCta}</Link>
             </div>
           </div>
 
-          {/* Central Grounded Luxury Building Asset — Stable Edge-to-Edge Presentation & Gentle Scroll Parallax */}
+          {/* Central Building Asset — scrolls over the headline for a grounded hero reveal */}
           <div
             ref={towerWrapRef}
             data-framer-name="Building Presentation"

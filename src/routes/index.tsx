@@ -128,12 +128,12 @@ function HomeCollection({
       {/* IMAGE 2 – AFTER HERO SECTION (Bildora About Us + 3D Cylinder Ring + 4 Metrics) */}
       <BildoraAboutSection propertyCount={properties.length} districtCount={LOCATIONS.length} />
 
+      {/* RESIDENCE PERMIT INVESTMENT OPTIONS ($150,000 for 3 Years | $200,000 for 5 Years) */}
+      <ResidencePermitOptionsSection variant="homepage" />
+
       <ManagedPage slug="home" secondary>
         {null}
       </ManagedPage>
-
-      {/* RESIDENCE PERMIT INVESTMENT OPTIONS ($150,000 for 3 Years | $200,000 for 5 Years) */}
-      <ResidencePermitOptionsSection variant="homepage" />
 
       {/* HIGHLIGHTED SERVICE SECTION (Transferred from Services Page: Turkish Citizenship in Just 4 steps) */}
       <ServicesProcessTimeline

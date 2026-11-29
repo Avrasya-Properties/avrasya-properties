@@ -300,7 +300,7 @@ export function RegionShowcase({
                 <Link
                   to="/properties"
                   search={{ region: current.region.slug }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm transition-all hover:bg-white hover:text-[#163038]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-white hover:text-[#163038]"
                 >
                   <span>
                     {t.regionsShowcase.explorePropertiesIn} {current.displayName}

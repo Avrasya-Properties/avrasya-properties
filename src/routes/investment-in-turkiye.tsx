@@ -232,7 +232,7 @@ export function InvestmentPlaybook() {
             {PHASES.map((p) => (
               <div
                 key={p.stage}
-                className="rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm"
+                className="rounded-xl border border-white/10 bg-white/5 p-6"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-2xl font-bold text-brass">{p.stage}</span>

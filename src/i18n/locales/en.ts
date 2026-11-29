@@ -193,8 +193,8 @@ export const en: AppTranslations = {
       "Browse handpicked apartments, villas, and multi-unit investment packages across Türkiye with verified title deeds, realistic yield estimates, and full legal transparency.",
     searchPlaceholder: "Search by title, neighborhood, or reference...",
     allDistricts: "All Districts",
-    allRegions: "All Regions",
-    filterRegion: "Region",
+    allRegions: "All Cities",
+    filterRegion: "Cities",
     regionViewListings: "View listings in this region",
     regionDistrictsTitle: "Districts we cover",
     regionEmpty:
@@ -1427,7 +1427,7 @@ export const en: AppTranslations = {
     countIntroPrefix: "Every verified offer in our collection",
     residenceCountSuffix:
       "residences in Türkiye with verified titles and clear investment economics.",
-    labelLocation: "LOCATION",
+    labelLocation: "DISTRICTS",
     labelPropertyType: "PROPERTY TYPE",
     labelPrice: "PRICE",
     labelBedrooms: "BEDROOMS",

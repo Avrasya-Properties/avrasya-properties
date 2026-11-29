@@ -196,8 +196,8 @@ export function CmsLivePreview({
                           <div
                             className={`absolute inset-0 ${
                               c.background_overlay === "light"
-                                ? "bg-white/80 backdrop-blur-xs"
-                                : "bg-[#163038]/85 backdrop-blur-xs"
+                                ? "bg-white/80"
+                                : "bg-[#163038]/85"
                             }`}
                           />
                         )}
@@ -257,7 +257,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm transition-transform hover:-translate-y-0.5 ${
+                                  className={`rounded-xl border p-5 transition-transform hover:-translate-y-0.5 ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"
@@ -280,7 +280,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm flex flex-col justify-between ${
+                                  className={`rounded-xl border p-5 flex flex-col justify-between ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"
@@ -321,7 +321,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm flex items-start gap-3.5 ${
+                                  className={`rounded-xl border p-5 flex items-start gap-3.5 ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"

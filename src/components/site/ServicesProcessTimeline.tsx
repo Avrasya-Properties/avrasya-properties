@@ -306,7 +306,7 @@ export function ServicesProcessTimeline({
         </div>
 
         {/* Lawyer Review & Legal Disclaimer Callout */}
-        <div className="mt-8 sm:mt-10 rounded-xs border border-[#C5A059]/30 bg-white/80 dark:bg-[#132227]/90 p-6 sm:p-8 shadow-xs backdrop-blur-xs">
+        <div className="mt-8 sm:mt-10 rounded-xs border border-[#C5A059]/30 bg-white/80 dark:bg-[#132227]/90 p-6 sm:p-8 shadow-xs">
           <div className="flex items-start gap-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C5A059]/15 text-[#C5A059]">
               <Scale className="h-5 w-5" />
