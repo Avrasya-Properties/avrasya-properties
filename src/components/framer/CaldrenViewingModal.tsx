@@ -36,6 +36,8 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<"viewing" | "showreel">(mode);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [viewingType, setViewingType] = useState("Private In-Person");
   const [formData, setFormData] = useState({
@@ -46,9 +48,42 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
     notes: "",
   });
 
+  const showreelSlides = [
+    {
+      src: resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.towerSkyline),
+      alt: PLACEHOLDER_IMAGES.hero.towerSkyline.alt,
+      caption: propertyTitle,
+    },
+    {
+      src: "/images/properties/bosphorus-terrace.jpg",
+      alt: "Bosphorus panoramic waterfront terrace in Istanbul",
+      caption: "Bosphorus Horizon Suites · Beşiktaş",
+    },
+    {
+      src: "/images/properties/hero-main.jpg",
+      alt: "Modern Istanbul luxury residential architecture",
+      caption: "City Skyline & Waterfront Residences",
+    },
+    {
+      src: "/images/properties/maslak-tower.jpg",
+      alt: "Maslak modern residential tower in Istanbul",
+      caption: "Maslak Executive Towers · Sarıyer",
+    },
+  ];
+
   useEffect(() => {
     setActiveTab(mode);
+    setIsPlaying(false);
+    setSlideIndex(0);
   }, [mode, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isPlaying || activeTab !== "showreel") return;
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % showreelSlides.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [isOpen, isPlaying, activeTab, showreelSlides.length]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,29 +163,63 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
 
         {activeTab === "showreel" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="relative flex min-h-[360px] flex-col justify-between bg-[#0e0e0c] p-8 text-white lg:col-span-8">
+            <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-[#0e0e0c] p-8 text-white lg:col-span-8">
               <img
-                src={resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.towerSkyline)}
-                alt={PLACEHOLDER_IMAGES.hero.towerSkyline.alt}
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                src={showreelSlides[slideIndex]!.src}
+                alt={showreelSlides[slideIndex]!.alt}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
+                  isPlaying ? "scale-105 opacity-95" : "scale-100 opacity-80"
+                }`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e0c] via-[#0e0e0c]/30 to-transparent" />
               <div className="relative z-10 flex items-center justify-between">
                 <span className="rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-sm">
                   {t.viewingModal.cinemaBadge}
                 </span>
-                <span className="text-[11px] tracking-[0.12em] text-white/70">02:14 · 4K HDR</span>
+                <span className="text-[11px] tracking-[0.12em] text-white/75">
+                  {isPlaying
+                    ? `0${slideIndex + 1} / 0${showreelSlides.length} · LIVE PREVIEW`
+                    : "02:14 · 4K HDR"}
+                </span>
               </div>
 
               <div className="relative z-10 my-auto flex flex-col items-center justify-center py-10 text-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-2xl backdrop-blur-md">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                    <polygon points="8 5 19 12 8 19 8 5" />
-                  </svg>
-                </div>
-                <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-white/80">
-                  {t.viewingModal.cinemaTitle}
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((prev) => !prev)}
+                  aria-label={isPlaying ? "Pause showreel" : "Play showreel"}
+                  aria-pressed={isPlaying}
+                  className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/20 text-white shadow-2xl backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-[#C5A059] hover:bg-[#C5A059]"
+                >
+                  {isPlaying ? (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="8 5 19 12 8 19 8 5" />
+                    </svg>
+                  )}
+                </button>
+                <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-white/85">
+                  {isPlaying ? showreelSlides[slideIndex]!.caption : t.viewingModal.cinemaTitle}
                 </p>
+                {isPlaying && (
+                  <div className="mt-3 flex items-center gap-1.5">
+                    {showreelSlides.map((slide, idx) => (
+                      <button
+                        key={slide.caption + idx}
+                        type="button"
+                        onClick={() => setSlideIndex(idx)}
+                        aria-label={`View slide ${idx + 1}`}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          idx === slideIndex ? "w-6 bg-[#C5A059]" : "w-1.5 bg-white/45"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="relative z-10">

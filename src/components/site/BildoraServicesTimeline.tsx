@@ -26,92 +26,92 @@ export interface TimelineServiceItem {
 export const AVRASYA_SERVICES_TIMELINE: TimelineServiceItem[] = [
   {
     number: "01",
-    tag: "01 — Quality First",
-    title: "Guest Arrival",
+    tag: "01 — Property Selection",
+    title: "Property Selection & Shortlisting",
     description:
-      "Arrive, enjoy a refreshing drink, and settle in comfortably with friends and loved ones as the celebration begins.",
+      "We help you find residential and investment properties across Istanbul and coastal Türkiye based on your budget, location preference, and goals.",
     deliverables: [
-      "Personal requirement & yield profiling",
-      "Neighborhood & micro-location benchmarking",
-      "Shortlist of verified on- and off-market residences",
+      "Personal requirement & budget consultation",
+      "Neighborhood & price comparison",
+      "Shortlist of verified residences and private viewings",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Explore Properties",
+    cta_link: "/properties",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[0]!,
   },
   {
     number: "02",
-    tag: "02 — Reliability",
-    title: "Reliable Partnership",
+    tag: "02 — Investment Guidance",
+    title: "Investment & Market Guidance",
     description:
-      "From conversation to delivery, we ensure clear communication, reliable service, and promises kept.",
+      "Clear comparisons of purchase costs, rental potential, and district fundamentals so you can make an informed decision.",
     deliverables: [
       "Chauffeured private site & residence tours",
-      "Developer track-record & build-quality audit",
+      "Developer track-record & build-quality review",
       "Live remote video walkthroughs for international buyers",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Open Calculator",
+    cta_link: "/calculator",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[1]!,
   },
   {
     number: "03",
-    tag: "03 — Precision",
-    title: "Every Detail Matters",
+    tag: "03 — Legal & Due Diligence",
+    title: "Legal & Title Deed Verification",
     description:
-      "Thoughtful planning and precise execution ensure quality at every stage of construction.",
+      "Independent legal checks confirm clean title deed (Tapu) status, municipal permits (İskan), and official SPK valuation before you commit.",
     deliverables: [
-      "Land Registry (Tapu) encumbrance & lien clearance by in-house attorney",
+      "Land Registry (Tapu) encumbrance & lien check by attorney",
       "SPK-licensed market valuation report",
-      "Purchase contract drafting & escrow structuring",
+      "Purchase contract review & payment protection",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Speak With Legal Desk",
+    cta_link: "/contact",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[2]!,
   },
   {
     number: "04",
-    tag: "04 — Integrity",
-    title: "Built on Integrity",
+    tag: "04 — Title Deed Transfer",
+    title: "Banking, DAB & Title Deed Transfer",
     description:
-      "Strong projects begin with honest relationships, clear communication, and doing things right.",
+      "We coordinate your Turkish tax number, bank account setup, Central Bank currency exchange certificate (DAB), and Land Registry transfer.",
     deliverables: [
       "Tax ID, bank account & DAB currency certificate setup",
       "Sworn translator & Power of Attorney coordination",
       "Official Title Deed (Tapu) registration in your name",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Learn More",
+    cta_link: "/contact",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[3]!,
   },
   {
     number: "05",
-    tag: "05 — Modern Standards",
-    title: "Citizenship & Legal Filing",
+    tag: "05 — Residency & Citizenship",
+    title: "Residence Permit ($150k / $200k) & Citizenship ($400k) Guidance",
     description:
-      "We combine proven regulatory procedures, skilled legal counsel, and end-to-end family dossier management for Turkish Citizenship.",
+      "Application guidance for the $150,000 (3-Year) and $200,000 (5-Year) Residence Permit Investment Options (via qualifying real estate or eligible bank deposit) as well as the $400,000 Turkish Citizenship by Investment route.",
     deliverables: [
-      "Certificate of Conformity ($400,000+ USD threshold)",
-      "Permanent residency & biometric appointment handling",
-      "Full citizenship filing for principal, spouse & children",
+      "$150,000 (3-Year) & $200,000 (5-Year) Residence Permit Options",
+      "Turkish Citizenship by Investment ($400,000+ USD threshold)",
+      "Family dossier preparation & biometric appointment support",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Explore Options",
+    cta_link: "/citizenship",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[4]!,
   },
   {
     number: "06",
-    tag: "06 — Client Focus",
-    title: "Turnkey Asset Stewardship",
+    tag: "06 — After-Sales Support",
+    title: "Property Management & After-Sales Support",
     description:
-      "Your long-term return comes first. We coordinate bespoke interiors, utility connections, tenant placement, and ongoing management.",
+      "Ongoing assistance after purchase including utility setup, furnishing, tenant placement, rental management, and future resale support.",
     deliverables: [
       "Snagging inspection, key handover & utility setup",
-      "Architect-led furnishing & interior design packages",
-      "Corporate tenant placement & yield reporting",
+      "Furnishing & interior preparation",
+      "Tenant placement, leasing & resale support",
     ],
-    cta_label: "Explore Advisory",
-    cta_link: "/services",
+    cta_label: "Contact Our Team",
+    cta_link: "/contact",
     slot: PLACEHOLDER_IMAGES.servicesTimeline[5]!,
   },
 ];
@@ -326,7 +326,7 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
       ref={sectionRef}
       data-framer-name="Values"
       className="relative z-[2] w-full overflow-hidden bg-[#F9F8F5] pt-[36px] pb-[48px] sm:pt-[48px] sm:pb-[64px] lg:pt-[56px] lg:pb-[88px]"
-      style={{ fontFamily: '"Inter", sans-serif' }}
+      style={{ fontFamily: "var(--font-sans)" }}
     >
       <div
         data-framer-name="Container"
@@ -462,7 +462,7 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
                 <div className="hidden w-full flex-row items-start justify-center md:flex">
                   {/* Left Column */}
                   <div className="flex flex-1 flex-col">
-                    {isLeft ? contentCard : <div className="h-[222px] w-full" aria-hidden="true" />}
+                    {isLeft ? contentCard : <div className="h-[96px] w-full" aria-hidden="true" />}
                   </div>
 
                   {/* Center Progressbar Wrapper */}
@@ -479,7 +479,7 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
                     {/* Vertical Spine Track */}
                     <div
                       data-framer-name="Progress bar"
-                      className="relative h-[412px] w-[3px] overflow-hidden bg-[#C5A059]/20"
+                      className="relative h-[280px] w-[3px] overflow-hidden bg-[#C5A059]/20"
                     >
                       <div
                         data-tl-fill
@@ -494,7 +494,7 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
                     {!isLeft ? (
                       contentCard
                     ) : (
-                      <div className="h-[222px] w-full" aria-hidden="true" />
+                      <div className="h-[96px] w-full" aria-hidden="true" />
                     )}
                   </div>
                 </div>

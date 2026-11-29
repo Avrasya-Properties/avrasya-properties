@@ -30,7 +30,6 @@ import {
 } from "@/data/properties";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { PropertyListRow } from "@/components/site/PropertyListRow";
-import { CaldrenSkyCtaSection } from "@/components/site/CaldrenSkyCtaSection";
 import { useCurrency, useShortlist } from "@/hooks/usePreferences";
 import { useLanguage } from "@/hooks/useLanguage";
 import { meta } from "@/components/site/TextPage";
@@ -247,6 +246,34 @@ function PropertiesIndex() {
 
   const currentBudgetLabel =
     budgets.find((b) => b.id === search.budget)?.label ?? t.properties.allBudgets;
+
+  const PAGE_SIZE = 9;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [
+    search.loc,
+    search.region,
+    search.side,
+    search.type,
+    search.layout,
+    search.budget,
+    search.cbiOnly,
+    search.q,
+    search.sort,
+    search.neighborhood,
+    search.category,
+    search.completionStatus,
+    search.project,
+    search.minPrice,
+    search.maxPrice,
+    search.minArea,
+    search.maxArea,
+  ]);
+
+  const visibleList = list.slice(0, visibleCount);
+  const hasMoreProperties = list.length > visibleCount;
 
   const formattedCount = String(list.length).padStart(2, "0");
 
@@ -848,11 +875,38 @@ function PropertiesIndex() {
             </div>
           </div>
         ) : search.view === "list" ? (
-          <div className="flex flex-col gap-5">
-            {list.map((r) => (
-              <PropertyListRow key={r.slug} r={r} />
-            ))}
-          </div>
+          <>
+            <div className="flex flex-col gap-5">
+              {visibleList.map((r) => (
+                <PropertyListRow key={r.slug} r={r} />
+              ))}
+            </div>
+            {list.length > PAGE_SIZE && (
+              <div className="mt-10 flex flex-col items-center justify-center gap-3 border-t border-[#DEE0DD] pt-8 text-center">
+                <p className="text-xs font-medium text-[#5C6F73]">
+                  Showing {visibleList.length} of {list.length} properties
+                </p>
+                {hasMoreProperties && (
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="inline-flex h-11 items-center justify-center rounded-full bg-[#163038] px-7 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#0E2228]"
+                    >
+                      Load More Properties ({list.length - visibleList.length} remaining)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(list.length)}
+                      className="inline-flex h-11 items-center justify-center rounded-full border border-[#DEE0DD] bg-white px-5 text-xs font-medium text-[#163038] transition-colors hover:border-[#163038]"
+                    >
+                      Show All ({list.length})
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         ) : search.view === "map" ? (
           <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
             <div className="relative min-h-[520px] overflow-hidden rounded-[8px] border border-[#DEE0DD] bg-[#163038] p-6 text-white flex flex-col justify-between">
@@ -912,21 +966,49 @@ function PropertiesIndex() {
             </div>
           </div>
         ) : (
-          <div
-            ref={gridRef}
-            className="grid grid-cols-1 gap-x-[28px] gap-y-[32px] md:grid-cols-2 lg:grid-cols-3 lg:gap-y-[40px]"
-          >
-            {list.map((r, index) => (
-              <div key={r.slug} data-prop-card-item>
-                <PropertyCard r={r} index={index} />
+          <>
+            <div
+              ref={gridRef}
+              className="grid grid-cols-1 gap-x-[28px] gap-y-[32px] md:grid-cols-2 lg:grid-cols-3 lg:gap-y-[40px]"
+            >
+              {visibleList.map((r, index) => (
+                <div key={r.slug} data-prop-card-item>
+                  <PropertyCard r={r} index={index} />
+                </div>
+              ))}
+            </div>
+
+            {list.length > PAGE_SIZE && (
+              <div
+                data-properties-pagination
+                className="mt-12 flex flex-col items-center justify-center gap-3.5 border-t border-[#DEE0DD] pt-8 text-center"
+              >
+                <p className="text-xs font-medium text-[#5C6F73]">
+                  Showing {visibleList.length} of {list.length} properties
+                </p>
+                {hasMoreProperties && (
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="inline-flex h-11 items-center justify-center rounded-full bg-[#163038] px-7 text-xs font-semibold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#0E2228]"
+                    >
+                      Load More Properties ({list.length - visibleList.length} remaining)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(list.length)}
+                      className="inline-flex h-11 items-center justify-center rounded-full border border-[#DEE0DD] bg-white px-5 text-xs font-medium text-[#163038] transition-colors hover:border-[#163038]"
+                    >
+                      Show All ({list.length})
+                    </button>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </section>
-
-      {/* 5. Caldren Night-Sky Starfield Final CTA (.framer-ddjg80) */}
-      <CaldrenSkyCtaSection />
     </div>
   );
 }

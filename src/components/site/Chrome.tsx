@@ -15,6 +15,7 @@ import { applyMagneticHover } from "@/lib/animation/magnetic";
 import { useSiteSettings } from "@/admin/store";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import { PageIdentityLineArt } from "./PageIdentityLineArt";
+import { AnnouncementTicker } from "./AnnouncementTicker";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -115,12 +116,18 @@ export function Header() {
   const ctaConfig = useMemo(() => {
     const rawCta = settings.headerCta;
     if (rawCta) {
+      const trimmed = rawCta.label?.trim() || "";
+      const localizedLabel =
+        locale !== "en"
+          ? !trimmed || trimmed === "Contact"
+            ? t.nav.contact
+            : trimmed === "Book Consultation"
+              ? t.nav.bookConsultation
+              : rawCta.label
+          : rawCta.label;
       return {
         ...rawCta,
-        label:
-          locale !== "en" && (!rawCta.label || rawCta.label.trim() === "Contact")
-            ? t.nav.contact
-            : rawCta.label,
+        label: localizedLabel,
       };
     }
     return {
@@ -196,30 +203,30 @@ export function Header() {
 
   return (
     <>
-      {settings.announcementActive && settings.announcementText && (
-        <div className="bg-[#163038] px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
-          <div className="container-site flex items-center justify-center gap-2">
-            <span className="inline-block size-1.5 shrink-0 rounded-full bg-[#C5A059]" />
-            <span>{settings.announcementText}</span>
-          </div>
-        </div>
-      )}
+      <AnnouncementTicker settings={settings} />
       <header
         className="sticky top-0 z-50 border-b border-[#DEE0DD] bg-[#F7F6F2]/95 backdrop-blur-md transition-all duration-300"
-        style={{ fontFamily: '"Geist", "Inter", sans-serif' }}
+        style={{ fontFamily: "var(--font-sans)" }}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1312px] items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 xl:gap-3">
           {/* Original Avrasya Logo Left */}
           <Link
             to="/"
             aria-label="Avrasya Properties — Home"
-            className="inline-flex min-h-11 items-center no-underline"
+            className="inline-flex min-h-11 shrink-0 items-center no-underline"
           >
-            <Logo className="h-8 max-w-[148px] sm:h-10 sm:max-w-none md:h-11" variant="auto" />
+            <Logo
+              className="h-8 max-w-[132px] sm:h-9 xl:max-w-[148px] 2xl:h-10 2xl:max-w-none"
+              variant="auto"
+            />
           </Link>
 
           {/* Center Caldren Pill Navigation with Magnetic Physics */}
-          <nav ref={navRef} aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+          <nav
+            ref={navRef}
+            aria-label="Primary"
+            className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1"
+          >
             {dynamicNavItems.map((item) => {
               const active =
                 item.to === "/"
@@ -230,7 +237,7 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   data-nav-link
-                  className={`group relative overflow-hidden rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap no-underline transition-colors duration-250 ease-out ${
+                  className={`group relative overflow-hidden rounded-full px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap no-underline transition-colors duration-250 ease-out 2xl:px-3 2xl:text-[13px] ${
                     active
                       ? "bg-[#163038] text-white shadow-xs"
                       : "text-[#163038] hover:bg-[#163038]/8"
@@ -245,7 +252,7 @@ export function Header() {
           </nav>
 
           {/* Right Utilities & Contact Pill */}
-          <div className="hidden items-center gap-2.5 xl:flex">
+          <div className="hidden shrink-0 items-center gap-1.5 xl:flex 2xl:gap-2">
             <ThemeToggle variant="navbar" />
             <LanguageSwitcher variant="navbar" />
 
@@ -254,14 +261,14 @@ export function Header() {
                 aria-label={t.nav.displayCurrency}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="cursor-pointer appearance-none rounded-full border border-[#163038]/15 bg-transparent py-1.5 pr-6 pl-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#163038] transition-colors hover:border-[#163038] focus:outline-none"
+                className="cursor-pointer appearance-none rounded-full border border-[#163038]/15 bg-transparent py-1.5 pe-5 ps-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#163038] transition-colors hover:border-[#163038] focus:outline-none"
               >
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
                 <option value="TRY">TRY (₺)</option>
               </select>
-              <span className="pointer-events-none absolute right-2.5 text-[8px] text-[#5C6F73]">
+              <span className="pointer-events-none absolute end-2 text-[8px] text-[#5C6F73]">
                 ▼
               </span>
             </div>
@@ -270,10 +277,10 @@ export function Header() {
               to="/properties"
               search={{ savedOnly: true }}
               title={t.nav.viewShortlist}
-              className="relative flex items-center gap-1.5 rounded-full border border-[#163038]/15 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#163038] no-underline transition-colors hover:border-[#163038]"
+              className="relative flex items-center gap-1 rounded-full border border-[#163038]/15 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] whitespace-nowrap text-[#163038] no-underline transition-colors hover:border-[#163038]"
             >
               <Heart
-                className={`h-3.5 w-3.5 ${
+                className={`h-3.5 w-3.5 shrink-0 ${
                   shortlistCount > 0 ? "fill-[#C5A059] text-[#C5A059]" : ""
                 }`}
               />
@@ -286,10 +293,12 @@ export function Header() {
             {ctaConfig.is_visible !== false && (
               <Link
                 to={ctaConfig.href || "/contact"}
-                className="inline-flex items-center gap-2 rounded-full border border-[#163038] bg-[#163038] px-4 py-2 text-[12.5px] font-medium whitespace-nowrap text-white no-underline shadow-xs transition-colors hover:bg-[#10785F]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#163038] bg-[#163038] px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap text-white no-underline shadow-xs transition-colors hover:bg-[#10785F]"
               >
                 <span>{ctaConfig.label || t.nav.contact}</span>
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="rtl:rotate-180">
+                  →
+                </span>
               </Link>
             )}
           </div>
@@ -498,7 +507,10 @@ export function Footer() {
         "/properties": { expected: ["Properties", "Offers & Projects"], value: t.nav.properties },
         "/locations": { expected: ["Locations"], value: t.chrome.navLocations },
         "/citizenship": { expected: ["Citizenship"], value: t.nav.citizenship },
-        "/why-turkiye": { expected: ["Why Türkiye", "Why Turkey"], value: t.nav.whyTurkiye },
+        "/why-turkiye": {
+          expected: ["Why Türkiye", "Why Turkey", "Locations"],
+          value: t.nav.whyTurkiye,
+        },
         "/contact": { expected: ["Contact"], value: t.nav.contact },
         "/calculator": { expected: ["Calculator"], value: t.nav.calculator },
       };
@@ -534,8 +546,8 @@ export function Footer() {
         links: [
           { label: t.nav.home, href: "/" },
           { label: t.nav.about, href: "/about" },
-          { label: t.nav.services, href: "/services" },
           { label: t.nav.properties, href: "/properties" },
+          { label: t.nav.services, href: "/services" },
         ],
       },
       {
@@ -544,7 +556,6 @@ export function Footer() {
           { label: t.chrome.navLocations, href: "/locations" },
           { label: t.nav.citizenship, href: "/citizenship" },
           { label: t.nav.whyTurkiye || "Why Türkiye", href: "/why-turkiye" },
-          { label: t.nav.contact, href: "/contact" },
           { label: t.nav.calculator, href: "/calculator" },
         ],
       },
@@ -626,122 +637,200 @@ export function Footer() {
     return () => ctx.revert();
   }, [locale]);
 
+  const currentPathname = useRouterState({
+    select: (s) => s.location?.pathname ?? "/",
+  });
+  const hidePreFooterCta = currentPathname.startsWith("/contact");
+
+  const routeCtaCopy = (() => {
+    if (locale !== "en") {
+      return {
+        line1: t.heroShowcase.skyCtaTitleLine1,
+        line2: t.heroShowcase.skyCtaTitleItalicLine2,
+        subtitle: t.heroShowcase.skyCtaSubtitle,
+      };
+    }
+    if (currentPathname.startsWith("/properties")) {
+      return {
+        line1: "Need Help Choosing",
+        line2: "a Property?",
+        subtitle:
+          "Tell us your budget, preferred location, and residency or investment goals, and our Istanbul team will prepare a tailored property shortlist.",
+      };
+    }
+    if (currentPathname.startsWith("/locations")) {
+      return {
+        line1: "Explore Properties in",
+        line2: "Your Preferred Location.",
+        subtitle:
+          "Compare vetted residences across Istanbul, Bodrum, Antalya, and Sakarya with guidance from our local team.",
+      };
+    }
+    if (currentPathname.startsWith("/services")) {
+      return {
+        line1: "Let Us Guide You",
+        line2: "Through the Process.",
+        subtitle:
+          "From property selection and legal checks to residence permit or citizenship applications, our team coordinates every step.",
+      };
+    }
+    if (currentPathname.startsWith("/citizenship")) {
+      return {
+        line1: "Discuss Your Citizenship",
+        line2: "& Residency Options.",
+        subtitle:
+          "Speak with our legal and property team about the $400,000 citizenship route or the $150,000 and $200,000 residence permit options.",
+      };
+    }
+    if (currentPathname.startsWith("/why-turkiye")) {
+      return {
+        line1: "Explore Property",
+        line2: "Opportunities in Türkiye.",
+        subtitle:
+          "Discover carefully reviewed homes and investment properties across Istanbul and coastal Türkiye.",
+      };
+    }
+    if (currentPathname.startsWith("/calculator")) {
+      return {
+        line1: "Discuss Your",
+        line2: "Investment Plan.",
+        subtitle:
+          "Request a tailored breakdown of purchase costs, rental yield expectations, and qualifying properties for your budget.",
+      };
+    }
+    if (currentPathname.startsWith("/about")) {
+      return {
+        line1: "Meet Our",
+        line2: "Advisory Team.",
+        subtitle:
+          "Schedule a conversation with our Istanbul office for straightforward guidance on buying property in Türkiye.",
+      };
+    }
+    return {
+      line1: t.heroShowcase.skyCtaTitleLine1,
+      line2: t.heroShowcase.skyCtaTitleItalicLine2,
+      subtitle: t.heroShowcase.skyCtaSubtitle,
+    };
+  })();
+
   return (
     <footer
       ref={footerRef}
       data-framer-name="Footer"
       className="relative z-[2] w-full overflow-hidden bg-[#163038] text-white"
-      style={{ fontFamily: '"Inter", sans-serif' }}
+      style={{ fontFamily: "var(--font-sans)" }}
     >
-      {/* Upper Architectural Pre-Footer CTA Band (Image 1 + Sunset Terrace Background Image 2) */}
-      <div
-        ref={ctaBandRef}
-        data-framer-name="Footer CTA Band"
-        className="relative w-full overflow-hidden border-b border-white/10 py-20 sm:py-28 lg:py-36 text-white"
-      >
-        {/* Background Sunset Penthouse Terrace Image with Multi-layered Luxury Gradient Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/images/footer-terrace-sunset.jpg"
-            alt="Avrasya luxury penthouse sunset terrace overlooking the sea"
-            className="h-full w-full object-cover object-center filter brightness-[0.78] contrast-[1.05]"
-            loading="lazy"
-          />
-          {/* Subtle petrol tint and dark vignette overlay for flawless text legibility */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(22, 48, 56, 0.72) 0%, rgba(22, 48, 56, 0.58) 45%, rgba(22, 48, 56, 0.88) 88%, #163038 100%)",
-            }}
-          />
-        </div>
-
-        {/* Content Container (Matching Image 1: Gold Pill + Big Display Title + Subtitle + Appropriate Buttons) */}
-        <div className="container-site relative z-10 mx-auto flex max-w-[840px] flex-col items-center px-4 text-center sm:px-6">
-          {/* Gold Pill Badge */}
-          <div
-            data-cta-item
-            className="inline-flex items-center justify-center rounded-[99px] bg-[#C5A059] px-4 py-1.5 shadow-md"
-          >
-            <span className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-white">
-              {t.projectsShowcase.eyebrow}
-            </span>
+      {/* Upper Architectural Pre-Footer CTA Band (Route-aware, suppressed on /contact) */}
+      {!hidePreFooterCta && (
+        <div
+          ref={ctaBandRef}
+          data-framer-name="Footer CTA Band"
+          className="relative w-full overflow-hidden border-b border-white/10 py-14 sm:py-18 lg:py-22 text-white"
+        >
+          {/* Background Sunset Penthouse Terrace Image with Multi-layered Luxury Gradient Overlay */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/images/footer-terrace-sunset.jpg"
+              alt="Avrasya luxury penthouse sunset terrace overlooking the sea"
+              className="h-full w-full object-cover object-center filter brightness-[0.78] contrast-[1.05]"
+              loading="lazy"
+            />
+            {/* Subtle petrol tint and dark vignette overlay for flawless text legibility */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(22, 48, 56, 0.72) 0%, rgba(22, 48, 56, 0.58) 45%, rgba(22, 48, 56, 0.88) 88%, #163038 100%)",
+              }}
+            />
           </div>
 
-          {/* Heading */}
-          <h2
-            data-cta-item
-            className="mt-6 text-[32px] sm:text-[48px] lg:text-[56px] font-normal leading-[1.08] tracking-[-0.02em] text-white"
-            style={{ fontFamily: '"Cormorant Garamond", "Instrument Serif", Georgia, serif' }}
-          >
-            {t.heroShowcase.skyCtaTitleLine1}{" "}
-            <span className="italic">{t.heroShowcase.skyCtaTitleItalicLine2}</span>
-          </h2>
-
-          {/* Subtitle */}
-          <p
-            data-cta-item
-            className="mt-5 max-w-2xl text-[14px] sm:text-[16px] leading-[1.65] text-white/85"
-          >
-            {t.heroShowcase.skyCtaSubtitle}
-          </p>
-
-          {/* Call to Action Buttons */}
-          <div
-            data-cta-item
-            className="mt-8 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4"
-          >
-            <Link
-              to="/properties"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-[13.5px] font-medium tracking-[0.03em] text-[#163038] shadow-lg transition-all duration-300 ease-out hover:bg-[#C5A059] hover:text-white hover:-translate-y-0.5 hover:shadow-xl no-underline"
+          {/* Content Container */}
+          <div className="container-site relative z-10 mx-auto flex max-w-[840px] flex-col items-center px-4 text-center sm:px-6">
+            {/* Gold Pill Badge */}
+            <div
+              data-cta-item
+              className="inline-flex items-center justify-center rounded-[99px] bg-[#C5A059] px-4 py-1.5 shadow-md"
             >
-              <span>{t.heroShowcase.skyCtaPrimary}</span>
-              <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">
-                →
+              <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white">
+                {t.projectsShowcase.eyebrow}
               </span>
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 backdrop-blur-md px-6 py-3.5 text-[13.5px] font-medium tracking-[0.03em] text-white transition-all duration-300 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
+            </div>
+
+            {/* Heading */}
+            <h2
+              data-cta-item
+              className="mt-5 text-[28px] sm:text-[40px] lg:text-[48px] font-normal leading-[1.1] tracking-[-0.02em] text-white"
+              style={{ fontFamily: '"Cormorant Garamond", "Instrument Serif", Georgia, serif' }}
             >
-              <span>{t.heroShowcase.skyCtaSecondary}</span>
-            </Link>
+              {routeCtaCopy.line1}{" "}
+              <span className="italic">{routeCtaCopy.line2}</span>
+            </h2>
+
+            {/* Subtitle */}
+            <p
+              data-cta-item
+              className="mt-4 max-w-2xl text-[14px] sm:text-[15.5px] leading-[1.6] text-white/85"
+            >
+              {routeCtaCopy.subtitle}
+            </p>
+
+            {/* Call to Action Buttons */}
+            <div
+              data-cta-item
+              className="mt-7 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4"
+            >
+              <Link
+                to="/contact"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-[13.5px] font-medium tracking-[0.02em] text-[#163038] shadow-lg transition-all duration-300 ease-out hover:bg-[#C5A059] hover:text-white hover:-translate-y-0.5 hover:shadow-xl no-underline"
+              >
+                <span>{t.heroShowcase.skyCtaPrimary}</span>
+                <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+              <Link
+                to="/properties"
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 backdrop-blur-md px-6 py-3 text-[13.5px] font-medium tracking-[0.02em] text-white transition-all duration-300 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
+              >
+                <span>{t.heroShowcase.skyCtaSecondary}</span>
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Main Dark Footer Content on #163038 (.framer-1g1y0a9: max-w 1160px, gap 60px) */}
-      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-[50px] px-5 pt-12 pb-8 sm:px-8 lg:gap-[60px] lg:pt-16">
+      {/* Main Dark Footer Content on #163038 (.framer-1g1y0a9: max-w 1160px) */}
+      <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-[36px] px-5 pt-10 pb-6 sm:px-8 lg:gap-[44px] lg:pt-12">
         {/* Top 4-Column Row (.framer-1f27c7d) */}
         <div
           ref={topColumnsRef}
           data-framer-name="Top Content"
-          className="flex flex-col justify-between gap-12 lg:flex-row lg:items-start lg:gap-10"
+          className="flex flex-col justify-between gap-10 lg:flex-row lg:items-start lg:gap-10"
         >
           {/* Left Column: White Avrasya Logo + Tagline (no symbol box, no border) */}
-          <div data-ftr-col className="flex w-full max-w-[247px] flex-col items-start gap-[20px]">
-            <Logo className="h-12 sm:h-14 w-auto opacity-95" variant="light" />
-            <p className="text-[15px] font-normal leading-[1.45] text-white whitespace-pre-line">
+          <div data-ftr-col className="flex w-full max-w-[260px] flex-col items-start gap-[16px]">
+            <Logo className="h-11 sm:h-12 w-auto opacity-95" variant="light" />
+            <p className="text-[14.5px] font-normal leading-[1.5] text-white/85 whitespace-pre-line">
               {footerNote}
             </p>
           </div>
 
           {/* Right Columns: Dynamic Navigation Columns + Contact Info Column (.framer-vchq4r) */}
-          <div className="grid flex-1 grid-cols-1 gap-10 sm:grid-cols-3 lg:max-w-[760px] lg:gap-12">
+          <div className="grid flex-1 grid-cols-1 gap-8 sm:grid-cols-3 lg:max-w-[760px] lg:gap-10">
             {footerColumns.map(
               (
                 col: { title: string; links: Array<{ label: string; href: string }> },
                 cIdx: number,
               ) => (
-                <div key={cIdx} data-ftr-col className="flex flex-col items-start gap-[28px]">
-                  <p className="text-[18px] font-medium leading-[1.4] text-white">{col.title}</p>
-                  <ul className="flex flex-col gap-[16px] text-[15px] text-white">
+                <div key={cIdx} data-ftr-col className="flex flex-col items-start gap-[18px]">
+                  <p className="text-[16.5px] font-medium leading-[1.4] text-white">{col.title}</p>
+                  <ul className="flex flex-col gap-[12px] text-[14.5px] text-white">
                     {col.links.map((link: { label: string; href: string }, lIdx: number) => (
                       <li key={lIdx}>
                         <Link
                           to={link.href}
-                          className="text-white/85 no-underline transition-colors hover:text-[#C5A059]"
+                          className="text-white/80 no-underline transition-colors hover:text-[#C5A059]"
                         >
                           {link.label}
                         </Link>
@@ -753,16 +842,16 @@ export function Footer() {
             )}
 
             {/* Contact Info Column (.framer-6niz2k) */}
-            <div data-ftr-col className="flex flex-col items-start gap-[28px]">
-              <p className="text-[18px] font-medium leading-[1.4] text-white">
+            <div data-ftr-col className="flex flex-col items-start gap-[18px]">
+              <p className="text-[16.5px] font-medium leading-[1.4] text-white">
                 {t.chrome.contactInfoTitle}
               </p>
 
-              <div className="flex flex-col gap-[16px]">
+              <div className="flex flex-col gap-[12px]">
                 {/* Email */}
                 <a
                   href={`mailto:${footerEmail}`}
-                  className="flex items-center gap-[12px] text-[15px] text-white no-underline transition-opacity hover:opacity-80"
+                  className="flex items-center gap-[12px] text-[14.5px] text-white no-underline transition-opacity hover:opacity-80"
                 >
                   <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] bg-[#30312e] text-white">
                     <svg
@@ -777,13 +866,13 @@ export function Footer() {
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
                   </span>
-                  <span className="truncate">{footerEmail}</span>
+                  <span className="break-all">{footerEmail}</span>
                 </a>
 
                 {/* Phone */}
                 <a
                   href={`tel:${footerPhone.replace(/\s+/g, "")}`}
-                  className="flex items-center gap-[12px] text-[15px] text-white no-underline transition-opacity hover:opacity-80"
+                  className="flex items-center gap-[12px] text-[14.5px] text-white no-underline transition-opacity hover:opacity-80"
                 >
                   <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] bg-[#30312e] text-white">
                     <svg
@@ -800,9 +889,9 @@ export function Footer() {
                   <span>{footerPhone}</span>
                 </a>
 
-                {/* Address */}
-                <div className="flex items-center gap-[12px] text-[15px] text-white">
-                  <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] bg-[#30312e] text-white">
+                {/* Address (untruncated so full headquarters address is readable) */}
+                <div className="flex items-start gap-[12px] text-[14px] text-white">
+                  <span className="mt-0.5 flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[10px] bg-[#30312e] text-white">
                     <svg
                       width="15"
                       height="15"
@@ -815,18 +904,18 @@ export function Footer() {
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                   </span>
-                  <span className="line-clamp-2">{footerAddress}</span>
+                  <span className="leading-[1.5]">{footerAddress}</span>
                 </div>
               </div>
 
               {/* 4 Social Buttons Row (.framer-1n5e99r) */}
-              <div className="flex items-center gap-[16px]">
+              <div className="flex items-center gap-[12px]">
                 <a
                   href={contact.whatsapp}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="WhatsApp"
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
                 >
                   <MessageSquare className="h-4 w-4" />
                 </a>
@@ -835,7 +924,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Facebook"
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
                 >
                   <svg
                     width="15"
@@ -853,7 +942,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
                 >
                   <svg
                     width="15"
@@ -873,7 +962,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
+                  className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-white/10 text-white transition-colors hover:bg-[#C5A059]"
                 >
                   <svg
                     width="15"
@@ -893,29 +982,29 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Giant Full-Width Brand Wordmark + Copyright Bar (.framer-1v522g2) */}
+        {/* Bottom Compact Brand Wordmark + Copyright Bar (.framer-1v522g2) */}
         <div
           ref={bottomWordmarkRef}
           data-framer-name="Bottom Content"
-          className="flex w-full flex-col gap-[24px]"
+          className="flex w-full flex-col gap-[16px]"
         >
-          {/* Edge-to-Edge Gold Wordmark SVG matching Bildora's 3.986 aspect ratio */}
+          {/* Compact Gold Wordmark SVG */}
           <div className="w-full overflow-hidden select-none opacity-90">
             <svg
-              viewBox="0 0 1160 250"
-              className="block h-auto w-full"
+              viewBox="0 0 1160 180"
+              className="block h-auto max-h-[110px] sm:max-h-[145px] w-full mx-auto"
               role="img"
               aria-label="Avrasya"
             >
               <text
                 x="50%"
-                y="212"
+                y="148"
                 textAnchor="middle"
                 fill="#C5A059"
                 fontFamily="Inter, Geist, sans-serif"
                 fontWeight="700"
-                fontSize="240"
-                letterSpacing="-8"
+                fontSize="182"
+                letterSpacing="-6"
               >
                 Avrasya
               </text>
@@ -923,9 +1012,9 @@ export function Footer() {
           </div>
 
           {/* Copyright & Legal Links Row (.framer-10b9k1l) */}
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-[24px] text-[13px] text-white sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-[18px] text-[12.5px] text-white sm:flex-row sm:items-center">
             <p>{copyrightText}</p>
-            <div className="flex flex-wrap items-center gap-5 text-[13px] text-white/80">
+            <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-white/80">
               <Link to="/privacy-policy" className="text-white/80 no-underline hover:text-white">
                 {t.footer.privacyPolicy}
               </Link>

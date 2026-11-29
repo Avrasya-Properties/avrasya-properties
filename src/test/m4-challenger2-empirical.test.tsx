@@ -36,9 +36,9 @@ vi.mock("@/admin/store", () => ({
   useSiteSettings: () => ({
     companyName: "Avrasya Properties",
     websiteDesign: {
-      aboutHeading: "Architectural Distinction & Enduring Heritage",
+      aboutHeading: "Your property journey in Türkiye, guided with confidence.",
       aboutDescription:
-        "Every Avrasya residence represents an uncompromising synthesis of architectural mastery, micro-location precision, and sovereign longevity.",
+        "We help international buyers discover the right properties in Istanbul and across Türkiye, offering local expertise, clear advice, and personal guidance at every step.",
       aboutStatement:
         "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time.",
     },
@@ -137,12 +137,12 @@ describe("Challenger 2 Empirical Verification: Milestone M4", () => {
       // Badge pill must be fully visible and unblurred
       const badge = container.querySelector("[data-framer-name='Section Tag']");
       expect(badge).not.toBeNull();
-      expect(badge?.textContent).toContain("About Us");
+      expect(badge?.textContent).toContain("REAL ESTATE & INVESTMENT ADVISORY");
 
       // Heading and description must be in DOM
       const heading = container.querySelector("[data-about-heading]");
       expect(heading).not.toBeNull();
-      expect(heading?.textContent).toContain("Architectural Distinction");
+      expect(heading?.textContent).toContain("Your property journey in Türkiye");
 
       const desc = container.querySelector("[data-about-description]");
       expect(desc).not.toBeNull();

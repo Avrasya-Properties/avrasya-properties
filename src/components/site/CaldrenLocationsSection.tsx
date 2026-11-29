@@ -140,7 +140,7 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
   const dynamicRegionsList = useMemo(() => {
     const raw =
       propRegions || (effectiveSettings?.regions ? publicRegions(effectiveSettings.regions) : []);
-    if (!raw || raw.length === 0) {
+    if (!raw || raw.length === 0 || (!propRegions && raw.length < 2)) {
       return REGIONS_DATA.map((item) => {
         const loc = t.regionsShowcase.locationCards[item.slug];
         return {
@@ -308,24 +308,24 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
   const displayImageSrc = activeRegion.imageSrc || resolvePlaceholderSrc(fallbackSlot);
 
   const formattedPrice = useMemo(() => {
-    return convertUsdPrice(regionFeaturedProperty.priceUsd, currency);
+    return convertUsdPrice(regionFeaturedProperty.priceUsd, currency, t.common.priceOnRequest);
   }, [regionFeaturedProperty.priceUsd, currency]);
 
   return (
     <section
       ref={sectionRef}
       data-framer-name="Locations Section"
-      className="relative z-[2] w-full overflow-hidden bg-[#F9F8F5] py-16 sm:py-24 lg:py-28"
+      className="relative z-[2] w-full overflow-hidden bg-[#F9F8F5] pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pt-[96px] lg:pb-28"
       style={{ fontFamily: '"Geist", "Inter", sans-serif' }}
     >
       <div className="mx-auto w-full max-w-[1312px] px-5 sm:px-8 lg:px-[64px]">
-        {/* 1. Header (Reference Image 3: "Four cities, one standard.") */}
+        {/* 1. Header matching Properties Page Design System */}
         <div
           ref={headerRef}
-          className="flex flex-col items-start justify-between gap-6 pb-10 lg:flex-row lg:items-end lg:pb-14"
+          className="flex w-full flex-col items-start justify-between gap-8 pb-10 lg:flex-row lg:items-end lg:pb-[56px]"
         >
-          <div data-loc-anim className="max-w-[700px]">
-            <h2 className="m-0 text-[42px] font-normal leading-[1.04] tracking-[-0.04em] text-[#163038] sm:text-[64px] lg:text-[84px]">
+          <div data-loc-anim className="max-w-[780px]">
+            <h1 className="m-0 text-[52px] font-normal leading-[1.03] tracking-[-0.04em] text-[#163038] sm:text-[76px] lg:text-[112px]">
               <span>{resolvedTitle}</span>
               <br />
               <span
@@ -336,11 +336,22 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
               >
                 {t.regionsShowcase.oneStandard}
               </span>
-            </h2>
+            </h1>
           </div>
 
-          <div data-loc-anim className="w-full max-w-[420px] pb-1">
-            <p className="m-0 text-[14px] sm:text-[15px] font-normal leading-[1.6] text-[#5C6F73]">
+          <div data-loc-anim className="flex w-full max-w-[320px] flex-col items-start gap-[10px]">
+            <div
+              data-locations-count
+              className="text-[48px] font-normal leading-none tracking-[-0.04em] text-[#163038] tabular-nums sm:text-[64px]"
+            >
+              {dynamicRegionsList.length}
+            </div>
+            <p className="m-0 text-[15px] font-normal leading-[1.45] tracking-[-0.01em] text-[#5C6F73]">
+              {locale === "en"
+                ? "locations across Türkiye to explore."
+                : t.regionsShowcase.residencesLabel}
+            </p>
+            <p className="m-0 pt-1 text-[15px] font-normal leading-[1.45] tracking-[-0.01em] text-[#5C6F73]">
               {resolvedSubtitle}
             </p>
           </div>
@@ -472,33 +483,38 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
             </div>
 
             {/* 3-Column Metrics Row */}
-            <div className="grid grid-cols-3 gap-4 border-y border-[#DEE0DD] py-6">
-              <div>
-                <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#163038]">
-                  {activeRegion.avgPriceM2}
-                </p>
-                <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
-                  {t.regionsShowcase.avgPriceM2}
-                </p>
-              </div>
+            <div>
+              <div className="grid grid-cols-3 gap-4 border-y border-[#DEE0DD] py-6">
+                <div>
+                  <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#163038]">
+                    {activeRegion.avgPriceM2}
+                  </p>
+                  <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
+                    {t.regionsShowcase.avgPriceM2}
+                  </p>
+                </div>
 
-              <div>
-                <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#10785F]">
-                  {activeRegion.priceGrowthYoY}
-                </p>
-                <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
-                  {t.regionsShowcase.priceGrowthYoY}
-                </p>
-              </div>
+                <div>
+                  <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#10785F]">
+                    {activeRegion.priceGrowthYoY}
+                  </p>
+                  <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
+                    {t.regionsShowcase.priceGrowthYoY}
+                  </p>
+                </div>
 
-              <div>
-                <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#163038]">
-                  {regionFeaturedProperty.count}
-                </p>
-                <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
-                  {t.regionsShowcase.residencesLabel}
-                </p>
+                <div>
+                  <p className="text-[24px] sm:text-[30px] font-medium tracking-tight text-[#163038]">
+                    {regionFeaturedProperty.count}
+                  </p>
+                  <p className="mt-1 text-[11.5px] uppercase tracking-[0.08em] text-[#5C6F73]">
+                    {t.regionsShowcase.residencesLabel}
+                  </p>
+                </div>
               </div>
+              <p className="mt-2 text-[11px] leading-snug text-[#5C6F73]/85">
+                * Market figures shown are indicative historical averages and not guaranteed future returns.
+              </p>
             </div>
 
             {/* Featured Property Micro-Card (Exact matching Caldren layout) */}
@@ -522,7 +538,7 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
                   <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#C5A059]">
                     {t.regionsShowcase.featuredPropertyLabel}
                   </span>
-                  <h4 className="truncate text-[14px] font-semibold text-[#163038] group-hover:text-[#10785F] transition-colors">
+                  <h4 className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#163038] group-hover:text-[#10785F] transition-colors">
                     {regionFeaturedProperty.title}
                   </h4>
                   <span className="text-[11px] text-[#5C6F73]">

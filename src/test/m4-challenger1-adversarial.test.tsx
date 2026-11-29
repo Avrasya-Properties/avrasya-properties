@@ -35,9 +35,9 @@ vi.mock("@/admin/store", () => ({
   useSiteSettings: () => ({
     companyName: "Avrasya Properties",
     websiteDesign: {
-      aboutHeading: "Architectural Distinction & Enduring Heritage",
+      aboutHeading: "Your property journey in Türkiye, guided with confidence.",
       aboutDescription:
-        "Every Avrasya residence represents an uncompromising synthesis of architectural mastery, micro-location precision, and sovereign longevity across the Istanbul skyline.",
+        "We help international buyers discover the right properties in Istanbul and across Türkiye, offering local expertise, clear advice, and personal guidance at every step.",
       aboutStatement:
         "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time.",
     },
@@ -550,9 +550,9 @@ describe("Challenger 1 Adversarial Suite: Milestone M4 (Visual Storytelling, Sec
       expect(pinnedTriggers.length).toBe(0);
 
       // Verify content is still fully rendered and accessible
-      expect(screen.getByText("About Us")).toBeDefined();
+      expect(screen.getByText("REAL ESTATE & INVESTMENT ADVISORY")).toBeDefined();
       expect(screen.getByText("Our Values")).toBeDefined();
-      expect(screen.getByText("Our Projects")).toBeDefined();
+      expect(screen.getByText("PROPERTY COLLECTION")).toBeDefined();
       expect(screen.getByText("Partners & References")).toBeDefined();
 
       // Verify complete teardown after unmount

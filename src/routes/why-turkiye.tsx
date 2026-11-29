@@ -278,10 +278,23 @@ export function WhyTurkiye() {
                     </div>
                   ))}
                 </div>
+
+                <div className="mt-5 border-t border-border/60 pt-4">
+                  <Link
+                    to="/properties"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#163038] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white no-underline transition-colors hover:bg-[#10785F]"
+                  >
+                    <span>{t.heroShowcase.exploreProperties}</span>
+                    <span>&rarr;</span>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
         </div>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          {bw.indicativeDisclaimer}
+        </p>
       </section>
 
       {/* Global Lifestyle & Family Integration */}
@@ -290,7 +303,7 @@ export function WhyTurkiye() {
           <div className="mb-12 max-w-2xl">
             <p className="eyebrow text-brass">{bw.lifeInIstanbul}</p>
             <h2 className="font-display text-3xl font-semibold text-on-dark md:text-4xl">
-              {t.whyTurkiye.districtsTitle}
+              {bw.intlSchools} · {bw.worldHealthcare}
             </h2>
             <p className="mt-3 text-on-dark-muted">{t.whyTurkiye.districtsSubtitle}</p>
           </div>

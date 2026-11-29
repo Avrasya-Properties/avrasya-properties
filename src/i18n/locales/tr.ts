@@ -1795,12 +1795,13 @@ export const tr: AppTranslations = {
   },
   enquiryExtra: {
     servicesList: [
-      "Genel danışmanlık",
-      "Yatırım amaçlı alım",
-      "Yatırım yoluyla Türk vatandaşlığı",
-      "Hukuki ve tapu incelemesi",
-      "Yeniden satış, teslim ve kiralama yönetimi",
-      "Bölge ve semt rehberliği",
+      "Mülk Satın Alma",
+      "Gayrimenkul Yatırımı",
+      "Yatırım Yoluyla Türk Vatandaşlığı ($400.000+)",
+      "İkamet İzni Seçenekleri ($150k / $200k)",
+      "Mülk Yönetimi",
+      "Mülk Satışı",
+      "Diğer",
     ],
     topicPills: [
       {
@@ -1832,10 +1833,11 @@ export const tr: AppTranslations = {
     ],
     requirementTags: [
       "Boğaz Manzarası",
+      "3 Yıllık İkamet İzni ($150k+)",
+      "5 Yıllık İkamet İzni ($200k+)",
       "Vatandaşlığa Uygun ($400k+)",
       "Oturuma Hazır",
-      "Geliştirici Taksit Planı",
-      "Yüksek Kira Getirisi",
+      "Taksit Planı",
     ],
     targetRegionLabel: "Türkiye'de Hedef Bölge / Şehir",
     regionsList: ["İstanbul", "Antalya", "Bodrum", "İzmir", "Ankara", "Fethiye"],

@@ -147,7 +147,7 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
               <input
                 id="price-slider"
                 type="range"
-                min={200000}
+                min={150000}
                 max={2000000}
                 step={25000}
                 value={priceUsd}
@@ -160,7 +160,7 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
                 <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground self-center mr-1">
                   {t.calculatorExtra.presetsLabel}
                 </span>
-                {[325000, 400000, 495000, 750000, 1200000].map((preset) => (
+                {[150000, 200000, 325000, 400000, 495000, 750000, 1200000].map((preset) => (
                   <button
                     key={preset}
                     onClick={() => setPriceUsd(preset)}
@@ -171,6 +171,12 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
                     }`}
                   >
                     ${preset >= 1000000 ? `${(preset / 1000000).toFixed(1)}M` : `${preset / 1000}K`}
+                    {preset === 150000 && (
+                      <span className="ml-1 text-[9px] text-brass">3-Yr RP</span>
+                    )}
+                    {preset === 200000 && (
+                      <span className="ml-1 text-[9px] text-brass">5-Yr RP</span>
+                    )}
                     {preset === 400000 && (
                       <span className="ml-1 text-[9px] text-brass">
                         {t.calculatorExtra.cbiBadge}
@@ -285,7 +291,7 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
                 />
               </div>
 
-              <div className="mt-3 text-xs leading-relaxed">
+              <div className="mt-3 text-xs leading-relaxed space-y-1.5">
                 {isCbiQualified ? (
                   <p className="text-emerald-900 font-medium">{t.calculator.cbiExceeds}</p>
                 ) : (
@@ -293,6 +299,19 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
                     {t.calculator.cbiShortfall}: ${cbiDeficitUsd.toLocaleString("en-US")} USD
                   </p>
                 )}
+                <div className="border-t border-border/50 pt-2 text-[11px] text-muted-foreground">
+                  <strong>Residence Permit Investment Options (Separate from Citizenship):</strong>{" "}
+                  {priceUsd >= 200000
+                    ? "Meets $200,000 USD threshold (5-Year Residence Permit Option) and $150,000 USD threshold (3-Year Residence Permit Option)."
+                    : priceUsd >= 150000
+                      ? "Meets $150,000 USD threshold (3-Year Residence Permit Option). Add $" +
+                        (200000 - priceUsd).toLocaleString("en-US") +
+                        " USD for the 5-Year Option."
+                      : "Minimum $150,000 USD required for the 3-Year Residence Permit Option ($200,000 USD for 5 Years)."}{" "}
+                  <span className="opacity-80">
+                    Eligibility and approval are subject to Turkish laws and regulations.
+                  </span>
+                </div>
               </div>
             </div>
           </div>

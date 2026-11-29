@@ -211,31 +211,31 @@ export function About() {
     const loc = ap.expertiseItems[idx];
     return loc
       ? {
-          title: loc.title,
-          subtitle: loc.tag,
-          description: loc.desc,
-          slot: item.slot,
-        }
+        title: loc.title,
+        subtitle: loc.tag,
+        description: loc.desc,
+        slot: item.slot,
+      }
       : item;
   });
   const localizedTeam = TEAM_MEMBERS.map((member, idx) => {
     const loc = ap.teamMembers[idx % ap.teamMembers.length];
     return loc
       ? {
-          ...member,
-          role: loc.role,
-          languages: loc.languages,
-        }
+        ...member,
+        role: loc.role,
+        languages: loc.languages,
+      }
       : member;
   });
   const localizedPartners = PARTNERS.map((partner, idx) => {
     const loc = ap.partnerCategories[idx % ap.partnerCategories.length];
     return loc
       ? {
-          ...partner,
-          category: loc.category,
-          description: loc.description,
-        }
+        ...partner,
+        category: loc.category,
+        description: loc.description,
+      }
       : { ...partner, description: "" };
   });
   const languageLabels = locales.map((l) => l.nativeName);
@@ -460,7 +460,7 @@ export function About() {
           title={
             locale === "en" ? (
               <>
-                Building More Than Structures. <em>Building Trust.</em>
+                Building More Than Structures. <em>Real Estate Guidance in Türkiye.</em>
               </>
             ) : (
               ap.heroTitle
@@ -684,6 +684,9 @@ export function About() {
             </h2>
             <p className="m-0 max-w-[580px] text-[15px] leading-[1.6] text-muted-foreground">
               {ap.teamSubtitle}
+            </p>
+            <p className="m-0 max-w-[620px] text-xs text-muted-foreground/80">
+              Our Istanbul advisory, legal, and client-relations desks support buyers in 7 languages. Direct advisor credentials are provided upon consultation.
             </p>
           </div>
 

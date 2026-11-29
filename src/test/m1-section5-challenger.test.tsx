@@ -513,7 +513,7 @@ describe("Milestone M1 Challenger Adversarial Verification Suite", () => {
         renderWithProviders(<CaldrenLocationsSection properties={[]} regions={[]} />);
       }).not.toThrow();
 
-      expect(screen.getByText("Four regions,")).toBeInTheDocument();
+      expect(screen.getByText("Explore Türkiye.")).toBeInTheDocument();
     });
   });
 

@@ -145,11 +145,10 @@ export function InvestmentPlaybook() {
               <button
                 key={s.id}
                 onClick={() => setActiveStrategy(s.id)}
-                className={`w-full rounded-xl border p-5 text-left transition-all ${
-                  activeStrategy === s.id
-                    ? "border-brass bg-card shadow-sm ring-1 ring-brass"
-                    : "border-border bg-card/50 hover:bg-card"
-                }`}
+                className={`w-full rounded-xl border p-5 text-left transition-all ${activeStrategy === s.id
+                  ? "border-brass bg-card shadow-sm ring-1 ring-brass"
+                  : "border-border bg-card/50 hover:bg-card"
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-lg font-bold text-foreground">{s.title}</h3>
