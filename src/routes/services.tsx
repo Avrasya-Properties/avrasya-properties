@@ -2,8 +2,9 @@ import { useServices, useFaqs } from "@/data/live";
 import { ManagedPage } from "@/components/site/ManagedPage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, HelpCircle } from "lucide-react";
-import { CtaBand, PageIntro } from "@/components/site/Chrome";
+import { PageIntro } from "@/components/site/Chrome";
 import { BildoraServicesTimeline } from "@/components/site/BildoraServicesTimeline";
+import { ResidencePermitOptionsSection } from "@/components/site/ResidencePermitOptionsSection";
 import { meta } from "@/components/site/TextPage";
 import { useTranslation } from "@/hooks/useLanguage";
 
@@ -68,6 +69,9 @@ export function ServicesPage() {
         showCtaFooter={true}
         services={[]}
       />
+
+      {/* Residence Permit Investment Guidance ($150,000 for 3 Years | $200,000 for 5 Years) */}
+      <ResidencePermitOptionsSection variant="compact" />
 
       {/* Managed Services Section (Supplementary CMS listings from Supabase) */}
       {managedServices.length > 0 && (
@@ -140,8 +144,6 @@ export function ServicesPage() {
           {t.cta.scheduleMeeting}
         </Link>
       </div>
-
-      <CtaBand />
     </>
   );
 }

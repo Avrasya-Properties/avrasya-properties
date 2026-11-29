@@ -106,7 +106,15 @@ export function validateEnquiry(
     if (digits < 7 || digits > 18) bad.push("phone");
   }
   const message = v.message.trim();
-  if (message.length < 5 || message.length > 4000) bad.push("message");
+  if (!demo && (message.length < 5 || message.length > 4000)) bad.push("message");
+  if (demo) {
+    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim());
+    const hasPhone = v.phone.replace(/\D/g, "").length >= 7;
+    if (!hasEmail && !hasPhone) {
+      bad.push(v.phone.trim() ? "phone" : "email");
+    }
+    if (message.length > 4000) bad.push("message");
+  }
   if (!demo && !consent) bad.push("consent");
   return bad;
 }
@@ -232,7 +240,7 @@ export function Enquiry({
       const resolvedSlug = propertySlug || property?.slug;
 
       const combinedMessage = [
-        v.message.trim(),
+        v.message.trim() || `Consultation request regarding: ${v.topic}`,
         selectedRegion && selectedRegionIdx !== 0 ? `Preferred Destination: ${selectedRegion}` : "",
         preferredMethod ? `Preferred Contact: ${preferredMethod}` : "",
       ]
@@ -461,45 +469,43 @@ export function Enquiry({
           {fieldError("name")}
         </div>
 
-        {/* Step 2: Contact Information */}
-        {!DEMO_MODE && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor={`${id}-email`} className={label}>
-                {t.enquiry.email} *
-              </label>
-              <input
-                {...fieldProps("email")}
-                className="field"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                value={v.email}
-                onChange={set("email")}
-                maxLength={254}
-                placeholder={t.enquiry.emailPlaceholder}
-              />
-              {fieldError("email")}
-            </div>
-            <div>
-              <label htmlFor={`${id}-phone`} className={label}>
-                {t.enquiry.phone} *
-              </label>
-              <input
-                {...fieldProps("phone")}
-                className="field"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                value={v.phone}
-                onChange={set("phone")}
-                maxLength={40}
-                placeholder={t.enquiry.phonePlaceholder}
-              />
-              {fieldError("phone")}
-            </div>
+        {/* Step 2: Contact Information (Always visible; in demo mode either Email or Phone/WhatsApp is accepted) */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-email`} className={label}>
+              {t.enquiry.email} {DEMO_MODE ? "" : "*"}
+            </label>
+            <input
+              {...fieldProps("email")}
+              className="field"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={v.email}
+              onChange={set("email")}
+              maxLength={254}
+              placeholder={t.enquiry.emailPlaceholder}
+            />
+            {fieldError("email")}
           </div>
-        )}
+          <div>
+            <label htmlFor={`${id}-phone`} className={label}>
+              {t.enquiry.phone} *
+            </label>
+            <input
+              {...fieldProps("phone")}
+              className="field"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={v.phone}
+              onChange={set("phone")}
+              maxLength={40}
+              placeholder={t.enquiry.phonePlaceholder}
+            />
+            {fieldError("phone")}
+          </div>
+        </div>
 
         {/* Step 3: Interactive Advisory Topic / Intent */}
         <div>

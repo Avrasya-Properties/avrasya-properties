@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Impeccable — Easy Step-by-Step User Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 14mm 17mm 14mm;
+    @bottom-left {
+      content: "Impeccable User Guide · Avrasya Properties";
+      font-size: 7.5pt;
+      color: #64748b;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    @bottom-right {
+      content: "Page " counter(page);
+      font-size: 7.5pt;
+      color: #64748b;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  :root {
+    --ink: #1e293b;
+    --ink-strong: #0f172a;
+    --teal-dark: #0f252b;
+    --teal-deep: #091a1e;
+    --brass: #b88934;
+    --brass-light: #d4a34b;
+    --brass-bg: #fdfaf3;
+    --cream: #faf9f5;
+    --border: #e2e8f0;
+    --muted: #64748b;
+    --soft-bg: #f8fafc;
+    --code-bg: #1e293b;
+    --code-text: #f1f5f9;
+    --green-bg: #f0fdf4;
+    --green-border: #86efac;
+    --green-text: #166534;
+    --blue-bg: #eff6ff;
+    --blue-border: #93c5fd;
+    --blue-text: #1e40af;
+    --amber-bg: #fffbeb;
+    --amber-border: #fcd34d;
+    --amber-text: #92400e;
+    --rose-bg: #fff1f2;
+    --rose-border: #fda4af;
+    --rose-text: #9f1239;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Cover Page */
+  .cover {
+    page-break-after: always;
+    background: linear-gradient(150deg, var(--teal-deep) 0%, var(--teal-dark) 60%, #15363f 100%);
+    color: #ffffff;
+    height: 100vh;
+    padding: 26mm 22mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    bottom: -90px;
+    right: -90px;
+    width: 340px;
+    height: 340px;
+    border: 1px solid rgba(184, 137, 52, 0.28);
+    border-radius: 50%;
+  }
+  .cover-pill {
+    display: inline-block;
+    background: rgba(184, 137, 52, 0.2);
+    border: 1px solid var(--brass);
+    color: var(--brass-light);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .cover-title {
+    font-size: 27pt;
+    font-weight: 800;
+    line-height: 1.18;
+    margin: 18px 0 12px 0;
+    letter-spacing: -0.4px;
+  }
+  .cover-title span { color: var(--brass-light); }
+  .cover-sub {
+    font-size: 12.5pt;
+    line-height: 1.5;
+    color: #cbd5e1;
+    max-width: 90%;
+    font-weight: 300;
+  }
+  .cover-highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .cover-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .cover-box-title {
+    color: var(--brass-light);
+    font-weight: 700;
+    font-size: 9.5pt;
+    margin-bottom: 4px;
+  }
+  .cover-box-desc {
+    color: #cbd5e1;
+    font-size: 8.3pt;
+    line-height: 1.4;
+  }
+  .cover-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #94a3b8;
+  }
+  .cover-footer strong { color: #ffffff; }
+
+  /* Headings */
+  h1.section-title {
+    font-size: 16pt;
+    font-weight: 800;
+    color: var(--teal-dark);
+    border-bottom: 2px solid var(--brass);
+    padding-bottom: 5px;
+    margin: 20px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h2.sub-title {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: var(--ink-strong);
+    margin: 15px 0 6px 0;
+    border-left: 3.5px solid var(--brass);
+    padding-left: 9px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin: 10px 0 4px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; }
+  ul, ol { margin: 4px 0 10px 0; padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 8.5pt;
+  }
+
+  .page-break { page-break-after: always; }
+  .avoid-break { page-break-inside: avoid; }
+
+  /* Friendly Boxes */
+  .box {
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 8.8pt;
+    border: 1px solid transparent;
+    page-break-inside: avoid;
+  }
+  .box-friendly {
+    background: var(--brass-bg);
+    border-color: #ead7ad;
+    border-left: 4px solid var(--brass);
+  }
+  .box-tip {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    border-left: 4px solid #16a34a;
+  }
+  .box-tech {
+    background: var(--soft-bg);
+    border-color: var(--border);
+    border-left: 4px solid #475569;
+  }
+  .box-warn {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+    border-left: 4px solid #d97706;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 9pt;
+    margin-bottom: 4px;
+    display: block;
+    color: var(--ink-strong);
+  }
+
+  /* Prompt & Output Cards */
+  .prompt-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 10px 0 14px 0;
+    page-break-inside: avoid;
+    background: #ffffff;
+  }
+  .prompt-card-top {
+    background: var(--teal-dark);
+    color: #ffffff;
+    padding: 7px 12px;
+    font-size: 8.5pt;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prompt-card-top span.badge {
+    background: rgba(184, 137, 52, 0.25);
+    color: var(--brass-light);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 7.5pt;
+    font-weight: 600;
+  }
+  .prompt-card-body {
+    padding: 10px 12px;
+  }
+  .you-type {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    font-family: Consolas, monospace;
+    font-size: 8.8pt;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  .you-type-label {
+    font-family: "Segoe UI", sans-serif;
+    font-size: 7.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #3b82f6;
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 700;
+  }
+  .ai-does {
+    font-size: 8.6pt;
+    color: #334155;
+  }
+
+  /* Terminal Box */
+  .terminal {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 8pt;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .term-head {
+    color: #94a3b8;
+    font-size: 7.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .term-cmd { color: #38bdf8; }
+  .term-out { color: #cbd5e1; }
+
+  /* Step Flow */
+  .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+  .step-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--brass);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 9.5pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-heading {
+    font-weight: 700;
+    font-size: 10pt;
+    color: var(--teal-dark);
+    margin-bottom: 3px;
+  }
+
+  /* Tables */
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 8.4pt;
+  }
+  table.clean-table th {
+    background: var(--teal-dark);
+    color: #ffffff;
+    text-align: left;
+    padding: 7px 9px;
+    font-weight: 600;
+  }
+  table.clean-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.clean-table tr:nth-child(even) {
+    background: var(--soft-bg);
+  }
+  table.clean-table tr {
+    page-break-inside: avoid;
+  }
+
+  /* Visual Mockup Comparison */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .card-slop {
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #334155;
+  }
+  .card-craft {
+    background: #091a1e;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid rgba(184, 137, 52, 0.5);
+  }
+
+  /* Scorecard */
+  .scorecard {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #ffffff;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .score-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8.3pt;
+    margin-bottom: 5px;
+  }
+  .bar-wrap {
+    width: 150px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 4px; }
+
+  /* TOC */
+  .toc {
+    background: var(--soft-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0 18px 0;
+  }
+  .toc-title {
+    font-weight: 800;
+    font-size: 11pt;
+    color: var(--teal-dark);
+    margin-bottom: 8px;
+  }
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 18px;
+    font-size: 8.8pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <div>
+    <div class="cover-pill">User-Friendly Handbook &amp; Prompt Guide</div>
+    <div class="cover-title">Using <span>Impeccable</span><br>with Ease</div>
+    <div class="cover-sub">A simple, step-by-step guide to getting agency-quality design, clean layouts, and reliable frontend code from your AI assistant—without needing to be a design expert.</div>
+
+    <div class="cover-highlights">
+      <div class="cover-box">
+        <div class="cover-box-title">1. Plain-English Directions</div>
+        <div class="cover-box-desc">Know exactly what to type, when to use each command, and what the AI will ask you back.</div>
+      </div>
+      <div class="cover-box">
+        <div class="cover-box-title">2. Copy-Paste Prompts</div>
+        <div class="cover-box-desc">Ready-to-use prompt templates tailored specifically for Avrasya Properties.</div>
+      </div>
+      <div class="cover-box">
+        <div class="cover-box-title">3. Visual Examples &amp; Outputs</div>
+        <div class="cover-box-desc">See real scorecards, before/after mockups, and terminal outputs so there are no surprises.</div>
+      </div>
+      <div class="cover-box">
+        <div class="cover-box-title">4. Technical Details Where Needed</div>
+        <div class="cover-box-desc">Includes exact file paths, Git rules, and optional CLI commands in clearly labeled boxes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="cover-box" style="margin-bottom: 18px; border-color: rgba(184, 137, 52, 0.45);">
+      <div class="cover-box-title">Your Project Is Already Initialized</div>
+      <div class="cover-box-desc">
+        <strong>Project:</strong> Avrasya Properties (<code>E:\Antigravity Projects\AVRSYA</code>)<br>
+        <strong>Saved Settings:</strong> Web platform · Comp-First workflow · <code>PRODUCT.md</code> ready
+      </div>
+    </div>
+    <div class="cover-footer">
+      <div>Prepared for: <strong>Avrasya Properties Team</strong></div>
+      <div>Compatible with: <strong>Antigravity · Claude Code · Cursor</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS & INTRO -->
+<div class="toc">
+  <div class="toc-title">What’s Inside This Guide</div>
+  <ul class="toc-list">
+    <li><strong>1.</strong> What Impeccable Actually Is (Plain English)</li>
+    <li><strong>2.</strong> Before You Start: Opening the Right Folder</li>
+    <li><strong>3.</strong> The Golden 5-Step Workflow</li>
+    <li><strong>4.</strong> "What Should I Type?" — Prompts by Goal</li>
+    <li><strong>5.</strong> All 24 Commands Explained Simply</li>
+    <li><strong>6.</strong> Real Avrasya Examples &amp; Expected Outputs</li>
+    <li><strong>7.</strong> Before &amp; After: Generic AI vs. Impeccable</li>
+    <li><strong>8.</strong> Troubleshooting, Git &amp; Technical Reference</li>
+  </ul>
+</div>
+
+<h1 class="section-title">1. What Impeccable Actually Is (In Plain English)</h1>
+
+<p>If you ask a normal AI to "build a luxury real estate website," it usually produces something that looks like every other AI website: generic fonts, purple-blue gradients, boxes inside boxes, and bland placeholder text. Designers call this <strong>"AI Slop."</strong></p>
+
+<p><strong>Impeccable</strong> is an upgrade installed inside your AI assistant. Think of it as hiring a <strong>Senior Art Director</strong> who sits next to the AI developer. Before the AI writes code, Impeccable makes sure it understands your business, your brand colors, your users, and strict visual quality rules.</p>
+
+<div class="box box-friendly">
+  <span class="box-title">How Impeccable Remembers Your Brand</span>
+  Impeccable uses two simple text files in your project folder so you don't have to repeat yourself in every new chat:
+  <ul style="margin-bottom: 0;">
+    <li><strong><code>PRODUCT.md</code> (The Business Truth):</strong> Who your customers are, what Avrasya sells (Turkish citizenship properties), and your core rules. <em>(Already created for you!)</em></li>
+    <li><strong><code>DESIGN.md</code> (The Visual Rulebook):</strong> Your exact colors (like dark teal and warm brass), fonts, button styles, and spacing.</li>
+  </ul>
+</div>
+
+<h1 class="section-title">2. Before You Start: How to Open &amp; Access It</h1>
+
+<p>You don't need to install anything else or open special software. You use Impeccable right inside your normal AI chat window.</p>
+
+<div class="step">
+  <div class="step-circle">1</div>
+  <div class="step-body">
+    <div class="step-heading">Open Your Project Folder as the Active Workspace</div>
+    <p>Always make sure your AI IDE (Antigravity / Cursor / VS Code) has <code>E:\Antigravity Projects\AVRSYA</code> (or the <code>avrasya-properties</code> subfolder) open. That way, when you type a command, the AI automatically finds your <code>PRODUCT.md</code> and code files.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-circle">2</div>
+  <div class="step-body">
+    <div class="step-heading">Type a Slash Command in Chat</div>
+    <p>Just type <code>/impeccable</code> followed by what you want to do, and press Enter. You can also add a file name or describe what you want in plain English right after the command.</p>
+  </div>
+</div>
+
+<div class="box box-tip">
+  <span class="box-title">Not Sure What to Run? Just Type <code>/impeccable</code> by Itself!</span>
+  If you type <code>/impeccable</code> with nothing after it, the AI will inspect your project, check what's missing or recently changed, and recommend the top 2–3 best next steps for you to pick from.
+</div>
+
+<div class="page-break"></div>
+
+<h1 class="section-title">3. The Golden 5-Step Workflow</h1>
+
+<p>Whenever you are building a new page or improving an existing one, follow this simple 5-step loop:</p>
+
+<div class="step">
+  <div class="step-circle">1</div>
+  <div class="step-body">
+    <div class="step-heading">Document Your Current Look (Do This Once)</div>
+    <p>Since <code>avrasya-properties</code> already has code and styling, ask Impeccable to scan it and write your visual rulebook (<code>DESIGN.md</code>).</p>
+    <div class="you-type"><span class="you-type-label">Type in Chat</span>/impeccable document</div>
+    <p><strong>What happens:</strong> The AI reads your CSS and components, extracts your colors, fonts, and spacing, and saves <code>DESIGN.md</code>. Future chats will now match your existing brand automatically.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-circle">2</div>
+  <div class="step-body">
+    <div class="step-heading">Plan Before Coding (<code>shape</code>)</div>
+    <p>Before building a new page or big feature, ask Impeccable to plan the user experience first. It will ask you 2–3 quick multiple-choice or short questions.</p>
+    <div class="you-type"><span class="you-type-label">Type in Chat</span>/impeccable shape citizenship-calculator</div>
+    <p><strong>What happens:</strong> You align on who uses it, what happens on error, and what the layout should achieve—before any code is written.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-circle">3</div>
+  <div class="step-body">
+    <div class="step-heading">See a Visual Mockup First ("Comp-First")</div>
+    <p>During setup, you chose <strong>Comp-First</strong> mode. This means for public landing pages and showcases, Impeccable will generate a visual design/image preview first so you can approve the look before it spends time coding it.</p>
+    <div class="box box-tech" style="margin: 6px 0;">
+      <span class="box-title">Technical Note: How Comp-First vs. Code-First Works</span>
+      Your preference is saved in <code>.impeccable/config.json</code> as <code>"buildPath": "comp"</code>. Public marketing pages use Comp-First; Admin dashboards automatically use Code-First for speed and data precision.
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-circle">4</div>
+  <div class="step-body">
+    <div class="step-heading">Get a Design Director Review (<code>critique</code> &amp; <code>audit</code>)</div>
+    <p>Once a page or component is built, ask Impeccable to grade it and find hidden bugs (like hard-to-read text, broken mobile views, or missing keyboard accessibility).</p>
+    <div class="you-type"><span class="you-type-label">Type in Chat</span>/impeccable critique src/components/site/CaldrenViewingModal.tsx</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-circle">5</div>
+  <div class="step-body">
+    <div class="step-heading">Polish &amp; Finalize (<code>polish</code>)</div>
+    <p>Tell Impeccable to fix everything it found in Step 4 and add the finishing touches (smooth button clicks, clean spacing, sharp contrast).</p>
+    <div class="you-type"><span class="you-type-label">Type in Chat</span>/impeccable polish src/components/site/CaldrenViewingModal.tsx</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<h1 class="section-title">4. "What Should I Type?" — Prompts by Situation</h1>
+
+<p>You don't need to memorize all commands. Just find what you're feeling about a page right now and copy-paste the matching prompt:</p>
+
+<table class="clean-table">
+  <thead>
+    <tr>
+      <th style="width: 30%;">If you are thinking...</th>
+      <th style="width: 36%;">Copy &amp; Paste This Prompt</th>
+      <th>What the AI Will Do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>"I want to build a brand new page or feature."</strong></td>
+      <td><code>/impeccable shape [page-name]</code><br><em>e.g.</em> <code>/impeccable shape istanbul-villas</code></td>
+      <td>Asks a few quick questions, plans the layout &amp; user flow, then builds it cleanly.</td>
+    </tr>
+    <tr>
+      <td><strong>"This page looks boring or generic."</strong></td>
+      <td><code>/impeccable bolder [file-or-page]</code></td>
+      <td>Increases headline contrast, adds stronger visual hierarchy, and makes the page memorable.</td>
+    </tr>
+    <tr>
+      <td><strong>"This page feels cluttered, loud, or overwhelming."</strong></td>
+      <td><code>/impeccable quieter [file-or-page]</code></td>
+      <td>Tones down bright colors, removes competing badges, and gives the layout breathing room.</td>
+    </tr>
+    <tr>
+      <td><strong>"There is too much stuff on screen. Simplify it."</strong></td>
+      <td><code>/impeccable distill [file-or-page]</code></td>
+      <td>Strips away unnecessary text, extra boxes, and clutter down to what actually matters.</td>
+    </tr>
+    <tr>
+      <td><strong>"The text is hard to read or looks messy."</strong></td>
+      <td><code>/impeccable typeset [file-or-page]</code></td>
+      <td>Fixes font sizes, line spacing, and paragraph widths so reading feels effortless.</td>
+    </tr>
+    <tr>
+      <td><strong>"The spacing and alignment feel slightly off."</strong></td>
+      <td><code>/impeccable layout [file-or-page]</code></td>
+      <td>Aligns everything to a clean grid and fixes uneven margins and padding.</td>
+    </tr>
+    <tr>
+      <td><strong>"The wording / buttons / errors sound robotic."</strong></td>
+      <td><code>/impeccable clarify [file-or-page]</code></td>
+      <td>Rewrites labels, headings, and error messages into clear, trustworthy human language.</td>
+    </tr>
+    <tr>
+      <td><strong>"It looks good on desktop, but broken on phones."</strong></td>
+      <td><code>/impeccable adapt [file-or-page]</code></td>
+      <td>Reorganizes columns, buttons, and text sizes to work cleanly on mobile and tablet screens.</td>
+    </tr>
+    <tr>
+      <td><strong>"It feels static. Add smooth animations."</strong></td>
+      <td><code>/impeccable animate [file-or-page]</code></td>
+      <td>Adds smooth scroll reveals, hover effects, and natural transitions without slowing down the site.</td>
+    </tr>
+    <tr>
+      <td><strong>"Make sure nothing breaks with real users."</strong></td>
+      <td><code>/impeccable harden [file-or-page]</code></td>
+      <td>Adds loading states, empty-state messages, error handling, and protection against extra-long text.</td>
+    </tr>
+    <tr>
+      <td><strong>"Do a final check before I publish this."</strong></td>
+      <td><code>/impeccable polish [file-or-page]</code></td>
+      <td>Performs a full finishing pass on hover states, focus rings, borders, and tiny visual details.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box box-tip">
+  <span class="box-title">Pro Tip: You Can Add Extra Instructions After Any Command!</span>
+  For example: <code>/impeccable bolder src/routes/about.tsx — Make the hero feel like an architectural magazine, keep our dark teal and brass colors.</code>
+</div>
+
+<div class="page-break"></div>
+
+<h1 class="section-title">5. Complete Command Directory (All 24 Commands)</h1>
+
+<p>Here is every single command available in Impeccable, grouped by what it helps you accomplish.</p>
+
+<h2 class="sub-title">Setup &amp; Design System</h2>
+<table class="clean-table">
+  <thead>
+    <tr><th style="width: 24%;">Command</th><th style="width: 34%;">When to Use</th><th>What It Produces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/impeccable init</code></td><td>Starting a project for the first time.</td><td>Creates <code>PRODUCT.md</code> and <code>.impeccable/config.json</code>.</td></tr>
+    <tr><td><code>/impeccable document</code></td><td>You already have a website and want Impeccable to learn its style.</td><td>Scans your code and generates <code>DESIGN.md</code>.</td></tr>
+    <tr><td><code>/impeccable extract [target]</code></td><td>You made a great component and want to reuse its style everywhere.</td><td>Pulls colors, sizes, and styles into reusable design tokens.</td></tr>
+    <tr><td><code>/impeccable shape [feature]</code></td><td>Planning a new page or feature before coding.</td><td>Runs a short interview and writes a clear UX/UI plan.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sub-title">Checking Quality &amp; Finding Problems</h2>
+<table class="clean-table">
+  <thead>
+    <tr><th style="width: 24%;">Command</th><th style="width: 34%;">When to Use</th><th>What It Produces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/impeccable critique [target]</code></td><td>You want an honest design review of a page.</td><td>A 1–10 scorecard + prioritized list of visual improvements.</td></tr>
+    <tr><td><code>/impeccable audit [target]</code></td><td>You want a technical checkup (accessibility, speed, mobile).</td><td>List of contrast, keyboard, ARIA, and responsive bugs + fixes.</td></tr>
+    <tr><td><code>/impeccable doctor</code></td><td>Things feel out of sync between your docs and your code.</td><td>Finds and repairs stale config or mismatched design docs.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sub-title">Refining &amp; Fixing Interfaces</h2>
+<table class="clean-table">
+  <thead>
+    <tr><th style="width: 24%;">Command</th><th style="width: 34%;">When to Use</th><th>What It Produces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/impeccable polish [target]</code></td><td>Final quality pass before shipping.</td><td>Refines micro-spacing, borders, hover/active states, and alignment.</td></tr>
+    <tr><td><code>/impeccable bolder [target]</code></td><td>Design feels too safe, flat, or forgettable.</td><td>Stronger contrast, bolder headings, richer visual presence.</td></tr>
+    <tr><td><code>/impeccable quieter [target]</code></td><td>Design feels noisy, flashy, or exhausting to look at.</td><td>Calmer palette, fewer competing elements, cleaner hierarchy.</td></tr>
+    <tr><td><code>/impeccable distill [target]</code></td><td>Too many buttons, cards, or explanations on screen.</td><td>Simplified layout focused only on the core user action.</td></tr>
+    <tr><td><code>/impeccable harden [target]</code></td><td>Preparing a feature for real-world edge cases.</td><td>Loading skeletons, error messages, empty states, overflow fixes.</td></tr>
+    <tr><td><code>/impeccable onboard [target]</code></td><td>New users don't know what to do on first visit.</td><td>Welcoming empty states, helpful hints, and clear first steps.</td></tr>
+    <tr><td><code>/impeccable clarify [target]</code></td><td>Text, labels, or error messages are confusing.</td><td>Clearer, friendlier, action-oriented UX copy.</td></tr>
+    <tr><td><code>/impeccable adapt [target]</code></td><td>Layout breaks on phones, tablets, or huge monitors.</td><td>Responsive rules so every screen size looks intentional.</td></tr>
+    <tr><td><code>/impeccable optimize [target]</code></td><td>Page feels laggy, jumps while loading, or has heavy images.</td><td>Faster rendering, smoother animations, reduced layout shift.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sub-title">Visual &amp; Motion Upgrades</h2>
+<table class="clean-table">
+  <thead>
+    <tr><th style="width: 24%;">Command</th><th style="width: 34%;">When to Use</th><th>What It Produces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/impeccable animate [target]</code></td><td>Adding smooth motion and transitions.</td><td>Purposeful entrance animations, hover physics, scroll choreography.</td></tr>
+    <tr><td><code>/impeccable colorize [target]</code></td><td>UI is all gray/white and needs strategic brand color.</td><td>Applies your brand palette with proper contrast and semantic meaning.</td></tr>
+    <tr><td><code>/impeccable typeset [target]</code></td><td>Fixing font pairings, sizes, and reading rhythm.</td><td>Balanced type hierarchy and comfortable line lengths.</td></tr>
+    <tr><td><code>/impeccable layout [target]</code></td><td>Fixing spacing, grid structure, and visual balance.</td><td>Consistent spacing rhythm and cleaner section proportions.</td></tr>
+    <tr><td><code>/impeccable delight [target]</code></td><td>Adding memorable, high-craft brand touches.</td><td>Subtle micro-interactions (e.g., celebratory booking confirmation).</td></tr>
+    <tr><td><code>/impeccable overdrive [target]</code></td><td>Hero sections or showcases that need maximum "wow" factor.</td><td>Ambitious visual effects, 3D tilt, and editorial presentation.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sub-title">Live Browser Iteration</h2>
+<table class="clean-table">
+  <thead>
+    <tr><th style="width: 24%;">Command</th><th style="width: 34%;">When to Use</th><th>What It Produces</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>/impeccable live</code></td><td>You want to click elements in your running browser and tweak them visually.</td><td>Launches an interactive picker overlay on your local dev server.</td></tr>
+    <tr><td><code>/impeccable generate [n] [action] [el]</code></td><td>You want 3–4 design alternatives of one specific button, card, or hero.</td><td>Generates multiple variations side-by-side in the browser to pick from.</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h1 class="section-title">6. Real Avrasya Examples &amp; What Outputs Look Like</h1>
+
+<p>Here is what happens in practice when you run these commands on your Avrasya Properties project.</p>
+
+<div class="prompt-card">
+  <div class="prompt-card-top">
+    <span>Example 1: Reviewing the VIP Viewing Modal</span>
+    <span class="badge">Critique &rarr; Polish</span>
+  </div>
+  <div class="prompt-card-body">
+    <div class="you-type"><span class="you-type-label">Step A — You Type</span>/impeccable critique avrasya-properties/src/components/site/CaldrenViewingModal.tsx</div>
+    <div class="ai-does">
+      <p><strong>What the AI replies with:</strong> A clear scorecard out of 10 and a prioritized checklist:</p>
+      <div class="scorecard">
+        <div class="score-line">
+          <span><strong>Visual Hierarchy</strong> (Is the main CTA obvious?)</span>
+          <div class="bar-wrap"><div class="bar-fill" style="width: 85%; background: #16a34a;"></div></div>
+          <strong>8.5 / 10</strong>
+        </div>
+        <div class="score-line">
+          <span><strong>Typography &amp; Spacing</strong> (Is it easy to scan?)</span>
+          <div class="bar-wrap"><div class="bar-fill" style="width: 80%; background: var(--brass);"></div></div>
+          <strong>8.0 / 10</strong>
+        </div>
+        <div class="score-line">
+          <span><strong>Interactive Polish</strong> (Hover, click &amp; focus feel)</span>
+          <div class="bar-wrap"><div class="bar-fill" style="width: 65%; background: #d97706;"></div></div>
+          <strong>6.5 / 10</strong>
+        </div>
+        <div class="score-line" style="margin-bottom: 0;">
+          <span><strong>Accessibility</strong> (Keyboard &amp; screen readers)</span>
+          <div class="bar-wrap"><div class="bar-fill" style="width: 70%; background: #d97706;"></div></div>
+          <strong>7.0 / 10</strong>
+        </div>
+      </div>
+      <p style="margin-top: 6px;"><strong>Findings:</strong> 1) Time slot buttons don't show a clear focus outline for keyboard users. 2) Submit button needs subtle press feedback. 3) Close ("X") button is missing a screen-reader label.</p>
+    </div>
+    <div class="you-type" style="margin-top: 8px;"><span class="you-type-label">Step B — You Follow Up</span>/impeccable polish avrasya-properties/src/components/site/CaldrenViewingModal.tsx</div>
+    <div class="ai-does"><strong>Result:</strong> The AI edits the file directly, fixes all 3 issues, and confirms the component is ready.</div>
+  </div>
+</div>
+
+<div class="prompt-card">
+  <div class="prompt-card-top">
+    <span>Example 2: Creating a New Citizenship Page (Comp-First)</span>
+    <span class="badge">Shape &rarr; Build</span>
+  </div>
+  <div class="prompt-card-body">
+    <div class="you-type"><span class="you-type-label">You Type</span>/impeccable shape citizenship-by-investment-landing</div>
+    <div class="ai-does">
+      <p><strong>What the AI asks you (example):</strong></p>
+      <ul style="margin-bottom: 6px;">
+        <li><em>"Who is the main visitor?"</em> &rarr; You reply: "Foreign investors looking for a $400k+ qualifying property."</li>
+        <li><em>"What is the #1 action they should take?"</em> &rarr; You reply: "Book a private consultation or request the legal eligibility PDF."</li>
+      </ul>
+      <p style="margin-bottom: 0;"><strong>What happens next:</strong> Because your project is set to <strong>Comp-First</strong>, the AI generates a visual mockup first for your approval, then builds the React + Tailwind + GSAP page once you say "Looks great, build it."</p>
+    </div>
+  </div>
+</div>
+
+<h1 class="section-title">7. Visual Comparison: Generic AI vs. Impeccable</h1>
+
+<p>Here is the exact visual difference Impeccable creates on a property listing card:</p>
+
+<div class="grid-2">
+  <div class="card-slop">
+    <div style="font-size: 7.5pt; color: #f87171; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">✕ Without Impeccable ("AI Slop")</div>
+    <div style="background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 12px;">
+      <span style="background: linear-gradient(90deg, #6366f1, #a855f7); color: #fff; font-size: 6.8pt; font-weight: 700; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 6px;">FEATURED</span>
+      <div style="font-size: 11pt; font-weight: 700; margin-bottom: 4px;">Luxury Villa in Antalya</div>
+      <div style="font-size: 7.8pt; color: #94a3b8; margin-bottom: 10px;">Modern villa with sea view and great amenities in Turkey.</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 8px;">
+        <strong style="font-size: 10pt;">$650,000</strong>
+        <span style="background: #6366f1; color: #fff; font-size: 7.5pt; font-weight: 600; padding: 4px 10px; border-radius: 4px;">View Details</span>
+      </div>
+    </div>
+    <div style="font-size: 7.5pt; color: #94a3b8; margin-top: 8px;">Looks generic, uses default purple gradients, vague copy, no citizenship context.</div>
+  </div>
+
+  <div class="card-craft">
+    <div style="font-size: 7.5pt; color: var(--brass-light); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">✓ With Impeccable Craft</div>
+    <div style="background: #0f252b; border: 1px solid rgba(184, 137, 52, 0.35); border-radius: 6px; padding: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 6.8pt; color: var(--brass-light); font-weight: 600; letter-spacing: 1px;">ANTALYA · KONYAALTI</span>
+        <span style="background: rgba(184, 137, 52, 0.16); border: 1px solid var(--brass); color: #fef08a; font-size: 6.4pt; font-weight: 600; padding: 1px 6px; border-radius: 3px;">CITIZENSHIP ELIGIBLE</span>
+      </div>
+      <div style="font-family: Georgia, serif; font-size: 11.5pt; margin-bottom: 4px;">The Azure Horizon Residence</div>
+      <div style="font-size: 7.8pt; color: #cbd5e1; margin-bottom: 10px;">450 m² Gross · 4 En-suite Beds · Verified Title Deed &amp; Legal Due Diligence</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px;">
+        <div>
+          <span style="font-size: 6.2pt; color: #94a3b8; display: block; text-transform: uppercase;">Qualifying Price</span>
+          <strong style="font-size: 10pt;">$650,000 USD</strong>
+        </div>
+        <span style="background: #b88934; color: #fff; font-size: 7.2pt; font-weight: 600; padding: 5px 10px; border-radius: 4px; letter-spacing: 0.4px;">BOOK VIP VIEWING</span>
+      </div>
+    </div>
+    <div style="font-size: 7.5pt; color: #cbd5e1; margin-top: 8px;">Matches Avrasya's teal &amp; brass palette, editorial serif title, exact legal/gross m² data.</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<h1 class="section-title">8. Troubleshooting, Git &amp; Technical Reference</h1>
+
+<h2 class="sub-title">Common Questions &amp; Troubleshooting</h2>
+
+<div class="box box-warn">
+  <span class="box-title">"The AI didn't follow our colors or forgot what Avrasya does."</span>
+  Make sure you opened the <code>E:\Antigravity Projects\AVRSYA</code> (or <code>avrasya-properties</code>) folder as your workspace. If it still feels off, run <code>/impeccable doctor</code> in chat—it checks if your <code>PRODUCT.md</code> or <code>DESIGN.md</code> is out of date and repairs it.
+</div>
+
+<div class="box box-friendly">
+  <span class="box-title">"I want to switch between Comp-First (mockups first) and Code-First (build directly)."</span>
+  You don't need to edit files manually—whenever Impeccable starts a new surface, you can simply tell it in plain English: <em>"Build this code-first, skip the image comp"</em> or <em>"Show me a visual comp first."</em>
+</div>
+
+<h2 class="sub-title">Technical Corner (For Developers &amp; Git Commits)</h2>
+
+<div class="box box-tech">
+  <span class="box-title">1. Files to Save (Commit) in Git</span>
+  Keep these files in your Git repository so every team member and future AI session shares the same product &amp; design rules:
+  <ul>
+    <li><code>PRODUCT.md</code> — Your business &amp; product truth</li>
+    <li><code>DESIGN.md</code> — Your visual design system (created when you run <code>/impeccable document</code>)</li>
+    <li><code>.impeccable/config.json</code> — Your workflow defaults (<code>"buildPath": "comp"</code>)</li>
+    <li><code>.impeccable/surfaces/</code> — Plans created by <code>/impeccable shape</code></li>
+  </ul>
+  <em>Do not add a blanket <code>.impeccable/</code> line to <code>.gitignore</code>; temporary folders inside it ignore themselves automatically.</em>
+</div>
+
+<div class="box box-tech">
+  <span class="box-title">2. Optional Terminal Commands (Automated Quality Check)</span>
+  If you ever want to run Impeccable's built-in code scanner from Windows PowerShell to catch off-brand font sizes, unapproved colors, or accessibility issues:
+  <div class="terminal" style="margin-bottom: 4px;">
+    <div class="term-head">Windows PowerShell</div>
+    <div class="term-cmd">cd "E:\Antigravity Projects\AVRSYA\avrasya-properties"</div>
+    <div class="term-cmd">&amp; "C:\Users\Acer\.gemini\skills\impeccable\scripts\impeccable.cmd" detect --json src/components/site/Chrome.tsx</div>
+    <div class="term-out"># Outputs a JSON list of any font, color, or anti-pattern warnings in that file.</div>
+  </div>
+  <div class="terminal" style="margin-bottom: 0;">
+    <div class="term-head">Check Project Readiness Signals</div>
+    <div class="term-cmd">&amp; "C:\Users\Acer\.gemini\skills\impeccable\scripts\impeccable.cmd" signals</div>
+    <div class="term-out"># Shows whether PRODUCT.md, DESIGN.md, git changes, and dev server are detected.</div>
+  </div>
+</div>
+
+</body>
+</html>

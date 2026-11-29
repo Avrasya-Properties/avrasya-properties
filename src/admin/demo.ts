@@ -279,17 +279,17 @@ export const DEFAULT_FOOTER_SETTINGS: FooterSettings = {
       title: "Quick Links",
       links: [
         { label: "Home", href: "/" },
-        { label: "About Us", href: "/about" },
-        { label: "Services", href: "/services" },
+        { label: "About", href: "/about" },
         { label: "Properties", href: "/properties" },
+        { label: "Services", href: "/services" },
       ],
     },
     {
       title: "Explore",
       links: [
-        { label: "Locations", href: "/why-turkiye" },
+        { label: "Locations", href: "/locations" },
         { label: "Citizenship", href: "/citizenship" },
-        { label: "Contact", href: "/contact" },
+        { label: "Why Türkiye", href: "/why-turkiye" },
         { label: "Calculator", href: "/calculator" },
       ],
     },
@@ -350,6 +350,162 @@ export const DEFAULT_PARTNERS: PartnerItem[] = [
   },
 ];
 
+export interface AnnouncementItem {
+  id: string;
+  text: string;
+  href?: string | undefined;
+  enabled: boolean;
+  order: number;
+}
+
+export const DEFAULT_ANNOUNCEMENTS: AnnouncementItem[] = [
+  {
+    id: "ann-1",
+    text: "NEW RESIDENCE PERMIT OPTIONS — $150,000 FOR 3 YEARS | $200,000 FOR 5 YEARS",
+    href: "/citizenship#residence-permit-options",
+    enabled: true,
+    order: 1,
+  },
+  {
+    id: "ann-2",
+    text: "TURKISH CITIZENSHIP BY INVESTMENT — QUALIFYING INVESTMENT FROM $400,000",
+    href: "/citizenship",
+    enabled: true,
+    order: 2,
+  },
+  {
+    id: "ann-3",
+    text: "EXPLORE OUR LATEST PROPERTY OPPORTUNITIES IN ISTANBUL",
+    href: "/properties",
+    enabled: true,
+    order: 3,
+  },
+  {
+    id: "ann-4",
+    text: "BOOK A PRIVATE CONSULTATION WITH OUR ADVISORY TEAM",
+    href: "/contact",
+    enabled: true,
+    order: 4,
+  },
+];
+
+/**
+ * Splits a `"|"`-separated announcement string into clean, trimmed, deduplicated headlines.
+ * Preserves the internal `"|"` separator when joining two adjacent dollar/year residence-permit tier clauses
+ * such as `"$150,000 FOR 3 YEARS | $200,000 FOR 5 YEARS"`.
+ */
+export function parsePipeSeparatedAnnouncements(raw: string): string[] {
+  if (!raw || typeof raw !== "string") return [];
+  const pieces = raw.split("|").map((s) => s.trim());
+  const merged: string[] = [];
+  for (const part of pieces) {
+    if (!part) continue;
+    const prev = merged[merged.length - 1];
+    if (
+      prev &&
+      /\$\d[\d,]*\s+FOR\s+\d+\s+YEARS$/i.test(prev) &&
+      /^\$\d[\d,]*\s+FOR\s+\d+\s+YEARS/i.test(part)
+    ) {
+      merged[merged.length - 1] = `${prev} | ${part}`;
+    } else {
+      merged.push(part);
+    }
+  }
+  const seen = new Set<string>();
+  const deduped: string[] = [];
+  for (const item of merged) {
+    const key = item.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      deduped.push(item);
+    }
+  }
+  return deduped;
+}
+
+export function serializeAnnouncementsToText(items: AnnouncementItem[]): string {
+  return [...items]
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .filter((item) => item.enabled !== false && item.text.trim().length > 0)
+    .map((item) => item.text.trim())
+    .join(" | ");
+}
+
+export function resolveAnnouncementsList(
+  settings?: Partial<SiteSettings> | null,
+): AnnouncementItem[] {
+  let parsedFromDesign: AnnouncementItem[] = [];
+  const rawDesignJson = settings?.websiteDesign?.["announcements"];
+  if (typeof rawDesignJson === "string" && rawDesignJson.trim()) {
+    try {
+      const candidate: unknown = JSON.parse(rawDesignJson);
+      if (Array.isArray(candidate)) {
+        parsedFromDesign = candidate
+          .filter(
+            (x): x is AnnouncementItem =>
+              Boolean(x) && typeof x === "object" && typeof (x as AnnouncementItem).text === "string",
+          )
+          .map((item, idx) => ({
+            id: typeof item.id === "string" && item.id.trim() ? item.id.trim() : `ann-${idx + 1}`,
+            text: item.text.trim(),
+            href: typeof item.href === "string" && item.href.trim() ? item.href.trim() : undefined,
+            enabled: item.enabled !== false,
+            order: typeof item.order === "number" ? item.order : idx + 1,
+          }))
+          .filter((item) => item.text.length > 0)
+          .sort((a, b) => a.order - b.order);
+      }
+    } catch {
+      /* intentionally ignored */
+    }
+  }
+
+  const rawText = typeof settings?.announcementText === "string" ? settings.announcementText.trim() : "";
+  if (parsedFromDesign.length > 0) {
+    const serialized = serializeAnnouncementsToText(parsedFromDesign);
+    if (!rawText || rawText === serialized) {
+      return parsedFromDesign;
+    }
+    const existingByText = new Map<string, AnnouncementItem>();
+    for (const item of [...DEFAULT_ANNOUNCEMENTS, ...parsedFromDesign]) {
+      existingByText.set(item.text.trim().toLowerCase(), item);
+    }
+    const parsedLines = parsePipeSeparatedAnnouncements(rawText);
+    if (parsedLines.length > 0) {
+      return parsedLines.map((line, idx) => {
+        const match = existingByText.get(line.toLowerCase());
+        return {
+          id: match?.id ?? `ann-custom-${idx + 1}`,
+          text: line,
+          href: match?.href,
+          enabled: true,
+          order: idx + 1,
+        };
+      });
+    }
+    return parsedFromDesign;
+  }
+
+  if (rawText) {
+    const existingByText = new Map<string, AnnouncementItem>();
+    for (const item of DEFAULT_ANNOUNCEMENTS) {
+      existingByText.set(item.text.trim().toLowerCase(), item);
+    }
+    return parsePipeSeparatedAnnouncements(rawText).map((line, idx) => {
+      const match = existingByText.get(line.toLowerCase());
+      return {
+        id: match?.id ?? `ann-custom-${idx + 1}`,
+        text: line,
+        href: match?.href,
+        enabled: true,
+        order: idx + 1,
+      };
+    });
+  }
+
+  return DEFAULT_ANNOUNCEMENTS.map((item) => ({ ...item }));
+}
+
 export type SiteSettings = {
   websiteDesign?: Record<string, string> | undefined;
   navigationItems?: NavigationItem[] | undefined;
@@ -398,6 +554,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     footer: JSON.stringify(DEFAULT_FOOTER_SETTINGS),
     footerNote: DEFAULT_FOOTER_SETTINGS.note || "",
     partners: JSON.stringify(DEFAULT_PARTNERS),
+    announcements: JSON.stringify(DEFAULT_ANNOUNCEMENTS),
     header_cta: JSON.stringify({
       label: "Book Consultation",
       href: "/contact",
@@ -422,9 +579,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsapp: "https://wa.me/905459248042",
   address: "Mecidiyeköy Mah., Hark Sk. No: 6 A, 34387 Şişli/İstanbul",
   advisoryHours: "Mon – Fri: 09:30 – 18:30 TRT | Sat: By Private Appointment",
-  heroHeadline: "Curated Offers & Developments in Istanbul.",
+  heroHeadline: "Find your place in Istanbul. Invest in what comes next.",
   heroSubtitle:
-    "Source-backed investment opportunities across central and Asian-side Istanbul. Every property is subject to preliminary title deed, zoning, and legal clearance before acquisition.",
+    "Discover exceptional homes and investment opportunities across Türkiye, with trusted guidance at every step.",
   eyebrowText: "Istanbul Portfolio Collection",
   cbiThresholdUsd: 400000,
   preloaderOpacity: 0.5,
@@ -432,8 +589,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   exchangeRateTry: 49.17,
   exchangeRateGbp: 0.756,
   enableFrankfurterSync: true,
-  announcementText: "",
-  announcementActive: false,
+  announcementText: serializeAnnouncementsToText(DEFAULT_ANNOUNCEMENTS),
+  announcementActive: true,
   districts: [
     "Maslak",
     "Şişli",

@@ -28,6 +28,8 @@ import {
   ExternalLink,
   ListOrdered,
   Handshake,
+  Megaphone,
+  Link2,
 } from "lucide-react";
 import { PageHead, btnGhost, btnPrimary, field } from "@/admin/Shell";
 import { SecuritySettings } from "@/admin/SecuritySettings";
@@ -43,6 +45,10 @@ import {
   DEFAULT_NAVIGATION_ITEMS,
   DEFAULT_FOOTER_SETTINGS,
   DEFAULT_PARTNERS,
+  DEFAULT_ANNOUNCEMENTS,
+  parsePipeSeparatedAnnouncements,
+  resolveAnnouncementsList,
+  serializeAnnouncementsToText,
   exportBackup,
   importBackup,
   resetData,
@@ -57,6 +63,7 @@ import {
   type FooterSettings,
   type HeaderCtaSettings,
   type PartnerItem,
+  type AnnouncementItem,
 } from "@/admin/store";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -92,6 +99,9 @@ export function AdminSettingsPage() {
   const [newPartnerName, setNewPartnerName] = useState("");
   const [newPartnerLogo, setNewPartnerLogo] = useState("");
   const [newPartnerWebsite, setNewPartnerWebsite] = useState("");
+  const [newAnnouncementText, setNewAnnouncementText] = useState("");
+  const [newAnnouncementHref, setNewAnnouncementHref] = useState("");
+  const [bulkAnnouncementInput, setBulkAnnouncementInput] = useState("");
 
   const isAdmin = can(user, "admin");
   const editable = can(user, "publish");
@@ -245,6 +255,121 @@ export function AdminSettingsPage() {
       currentCols[colIndex] = { ...col, links };
       setFooterSettings({ columns: currentCols });
     }
+  };
+
+  // Announcement Ticker Handlers
+  const announcements = resolveAnnouncementsList(form);
+  const setAnnouncements = (items: AnnouncementItem[]) => {
+    const normalized = items.map((item, idx) => ({ ...item, order: idx + 1 }));
+    setDirty(true);
+    setForm((prev) => ({
+      ...prev,
+      announcementText: serializeAnnouncementsToText(normalized),
+      websiteDesign: {
+        ...prev.websiteDesign,
+        announcements: JSON.stringify(normalized),
+      },
+    }));
+  };
+
+  const handleAddAnnouncement = () => {
+    const trimmed = newAnnouncementText.trim();
+    if (!trimmed) {
+      toast.error("Please enter an announcement headline.");
+      return;
+    }
+    if (announcements.some((a) => a.text.trim().toLowerCase() === trimmed.toLowerCase())) {
+      toast.error("This announcement is already in the list.");
+      return;
+    }
+    const next: AnnouncementItem[] = [
+      ...announcements,
+      {
+        id: `ann-${Date.now()}`,
+        text: trimmed,
+        href: newAnnouncementHref.trim() || undefined,
+        enabled: true,
+        order: announcements.length + 1,
+      },
+    ];
+    setAnnouncements(next);
+    setNewAnnouncementText("");
+    setNewAnnouncementHref("");
+    toast.success("Announcement added to ticker.");
+  };
+
+  const handleBulkImportAnnouncements = () => {
+    const parsed = parsePipeSeparatedAnnouncements(bulkAnnouncementInput);
+    if (parsed.length === 0) {
+      toast.error("Enter announcements separated by the | character.");
+      return;
+    }
+    const existingKeys = new Set(announcements.map((a) => a.text.trim().toLowerCase()));
+    const added: AnnouncementItem[] = [];
+    parsed.forEach((line, idx) => {
+      if (!existingKeys.has(line.toLowerCase())) {
+        existingKeys.add(line.toLowerCase());
+        added.push({
+          id: `ann-${Date.now()}-${idx}`,
+          text: line,
+          enabled: true,
+          order: announcements.length + added.length + 1,
+        });
+      }
+    });
+    if (added.length === 0) {
+      toast.info("All parsed announcements already exist.");
+      return;
+    }
+    setAnnouncements([...announcements, ...added]);
+    setBulkAnnouncementInput("");
+    toast.success(`Added ${added.length} announcement${added.length > 1 ? "s" : ""} to ticker.`);
+  };
+
+  const handleUpdateAnnouncement = (index: number, patch: Partial<AnnouncementItem>) => {
+    const next = announcements.map((item, i) => (i === index ? { ...item, ...patch } : item));
+    setAnnouncements(next);
+  };
+
+  const handleRemoveAnnouncement = (index: number) => {
+    const next = announcements.filter((_, i) => i !== index);
+    setAnnouncements(next);
+  };
+
+  const handleMoveAnnouncement = (index: number, direction: "up" | "down") => {
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= announcements.length) return;
+    const cloned = [...announcements];
+    const [moved] = cloned.splice(index, 1);
+    if (!moved) return;
+    cloned.splice(target, 0, moved);
+    setAnnouncements(cloned);
+  };
+
+  const handleSyncFromPipeField = (raw: string) => {
+    const parsed = parsePipeSeparatedAnnouncements(raw);
+    const existingByText = new Map(
+      [...DEFAULT_ANNOUNCEMENTS, ...announcements].map((a) => [a.text.trim().toLowerCase(), a]),
+    );
+    const nextItems: AnnouncementItem[] = parsed.map((line, idx) => {
+      const existing = existingByText.get(line.toLowerCase());
+      return {
+        id: existing?.id ?? `ann-${Date.now()}-${idx}`,
+        text: line,
+        href: existing?.href,
+        enabled: true,
+        order: idx + 1,
+      };
+    });
+    setDirty(true);
+    setForm((prev) => ({
+      ...prev,
+      announcementText: raw,
+      websiteDesign: {
+        ...prev.websiteDesign,
+        announcements: JSON.stringify(nextItems),
+      },
+    }));
   };
 
   // Partners & References Handlers
@@ -743,11 +868,32 @@ export function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border bg-card p-6">
-              <h2 className="text-base font-semibold text-foreground mb-4">Website announcement</h2>
-              <div className="space-y-4">
+            <div className="rounded-xl border bg-card p-6 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                    <Megaphone className="h-4 w-4 text-brass" />
+                    <span>Announcement Ticker Management ({announcements.length})</span>
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Configure the continuously scrolling top announcement bar. Enter multiple items separated by{" "}
+                    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">|</code> or manage each item individually.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAnnouncements(DEFAULT_ANNOUNCEMENTS)}
+                  className="text-xs text-brass hover:underline flex items-center gap-1 self-start sm:self-auto"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset to defaults</span>
+                </button>
+              </div>
+
+              <div className="space-y-5">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
+                    id="cms-announcementActive"
                     type="checkbox"
                     checked={form.announcementActive}
                     onChange={(e) => setField("announcementActive", e.target.checked)}
@@ -757,21 +903,199 @@ export function AdminSettingsPage() {
                     Enable site-wide top announcement bar
                   </span>
                 </label>
+
                 {form.announcementActive && (
-                  <div>
-                    <label
-                      htmlFor="cms-announcementText"
-                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1"
-                    >
-                      Announcement Banner Text
-                    </label>
-                    <input
-                      id="cms-announcementText"
-                      className={field}
-                      placeholder="e.g. Q4 2026 Istanbul Central Bank Currency Briefing Now Available"
-                      value={form.announcementText}
-                      onChange={(e) => setField("announcementText", e.target.value)}
-                    />
+                  <div className="space-y-5 border-t border-border/60 pt-4">
+                    {/* Pipe-separated Quick Sync Textarea */}
+                    <div>
+                      <label
+                        htmlFor="cms-announcementText"
+                        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1"
+                      >
+                        Quick Pipe-Separated Feed (<span className="font-mono">|</span> splits into items)
+                      </label>
+                      <textarea
+                        id="cms-announcementText"
+                        rows={2}
+                        className={field}
+                        placeholder="New residence permit options available | Explore our latest Istanbul properties | Book a private consultation"
+                        value={form.announcementText}
+                        onChange={(e) => handleSyncFromPipeField(e.target.value)}
+                      />
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        Separate multiple headlines with{" "}
+                        <span className="font-mono font-semibold text-foreground">|</span> — spaces are trimmed automatically and duplicate items are removed.
+                      </p>
+                    </div>
+
+                    {/* Split & Append Pipe-Separated Batch */}
+                    <div className="rounded-lg border border-dashed border-border bg-muted/25 p-3.5 space-y-2">
+                      <label
+                        htmlFor="cms-bulk-announcement"
+                        className="text-xs font-semibold text-foreground block"
+                      >
+                        Quick-Add Multiple Announcements (separated by <span className="font-mono">|</span>)
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          id="cms-bulk-announcement"
+                          className={`${field} flex-1`}
+                          placeholder="New residence permit options available | Explore our latest Istanbul properties | Book a private consultation"
+                          value={bulkAnnouncementInput}
+                          onChange={(e) => setBulkAnnouncementInput(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleBulkImportAnnouncements}
+                          className={btnGhost}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Split &amp; Add</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Individual Announcement List */}
+                    <div className="space-y-2.5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Active &amp; Scheduled Ticker Items
+                      </p>
+                      {announcements.length === 0 ? (
+                        <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground text-center">
+                          No announcements configured yet. Add one below or paste pipe-separated headlines above.
+                        </p>
+                      ) : (
+                        announcements.map((item, idx) => (
+                          <div
+                            key={item.id}
+                            data-admin-announcement-row={item.id}
+                            className={`flex flex-col gap-2.5 rounded-lg border p-3 transition-colors ${
+                              item.enabled !== false
+                                ? "bg-card border-border"
+                                : "bg-muted/40 border-border/50 opacity-70"
+                            }`}
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#163038]/10 text-[11px] font-mono font-semibold text-foreground">
+                                {idx + 1}
+                              </span>
+                              <input
+                                type="text"
+                                aria-label={`Announcement ${idx + 1} text`}
+                                className={`${field} flex-1 text-xs`}
+                                value={item.text}
+                                onChange={(e) =>
+                                  handleUpdateAnnouncement(idx, { text: e.target.value })
+                                }
+                              />
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  title={
+                                    item.enabled !== false
+                                      ? "Disable announcement"
+                                      : "Enable announcement"
+                                  }
+                                  aria-label={
+                                    item.enabled !== false
+                                      ? `Disable announcement ${idx + 1}`
+                                      : `Enable announcement ${idx + 1}`
+                                  }
+                                  onClick={() =>
+                                    handleUpdateAnnouncement(idx, {
+                                      enabled: item.enabled === false,
+                                    })
+                                  }
+                                  className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                >
+                                  {item.enabled !== false ? (
+                                    <Eye className="h-3.5 w-3.5 text-emerald-600" />
+                                  ) : (
+                                    <EyeOff className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Move up"
+                                  aria-label={`Move announcement ${idx + 1} up`}
+                                  disabled={idx === 0}
+                                  onClick={() => handleMoveAnnouncement(idx, "up")}
+                                  className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Move down"
+                                  aria-label={`Move announcement ${idx + 1} down`}
+                                  disabled={idx === announcements.length - 1}
+                                  onClick={() => handleMoveAnnouncement(idx, "down")}
+                                  className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Delete announcement"
+                                  aria-label={`Delete announcement ${idx + 1}`}
+                                  onClick={() => handleRemoveAnnouncement(idx)}
+                                  className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 sm:pl-8">
+                              <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                              <input
+                                type="text"
+                                aria-label={`Announcement ${idx + 1} link`}
+                                className={`${field} text-xs`}
+                                placeholder="Optional link URL (e.g. /properties, /citizenship, /contact)"
+                                value={item.href ?? ""}
+                                onChange={(e) =>
+                                  handleUpdateAnnouncement(idx, {
+                                    href: e.target.value.trim() || undefined,
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Add Single Announcement Row */}
+                    <div className="rounded-lg border bg-muted/20 p-3.5 space-y-2.5">
+                      <p className="text-xs font-semibold text-foreground">
+                        Add Single Announcement
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input
+                          type="text"
+                          className={`${field} sm:col-span-6 text-xs`}
+                          placeholder="Announcement headline..."
+                          value={newAnnouncementText}
+                          onChange={(e) => setNewAnnouncementText(e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          className={`${field} sm:col-span-4 text-xs`}
+                          placeholder="Optional link (e.g. /properties)"
+                          value={newAnnouncementHref}
+                          onChange={(e) => setNewAnnouncementHref(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddAnnouncement}
+                          className={`${btnPrimary} sm:col-span-2 justify-center`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

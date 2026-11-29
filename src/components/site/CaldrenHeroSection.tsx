@@ -92,11 +92,6 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   const glazeRef = useRef<HTMLDivElement>(null);
   const pinWrapRef = useRef<HTMLDivElement>(null);
 
-  // GSAP quickTo setters for 3D tilt tracking
-  const qRotateXRef = useRef<((val: number) => void) | null>(null);
-  const qRotateYRef = useRef<((val: number) => void) | null>(null);
-  const qTranslateZRef = useRef<((val: number) => void) | null>(null);
-
   const rawTitle = featuredProperty?.marketing_title?.trim();
   const pinTitle = rawTitle
     ? rawTitle.length > 22
@@ -112,13 +107,22 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
       }`
     : `Beşiktaş, Istanbul · $420,000`;
 
+  const DEFAULT_HERO_HEADLINE = "Find your place in Istanbul. Invest in what comes next.";
+  const DEFAULT_HERO_SUBTITLE =
+    "Discover exceptional homes and investment opportunities across Türkiye, with trusted guidance at every step.";
+
   const rawHeadline =
     (typeof settings?.websiteDesign?.["heroHeadline"] === "string"
       ? (settings.websiteDesign["heroHeadline"] as string)
       : "") || settings?.heroHeadline;
-  const defaultHeadlines = new Set([
+  const legacyDefaultHeadlines = new Set([
+    "Curated Offers & Developments in Istanbul.",
+    DEFAULT_HERO_HEADLINE,
+  ]);
+  const allDefaultHeadlines = new Set([
     "Curated Offers & Developments in Istanbul.",
     "Exceptional spaces, thoughtfully presented.",
+    DEFAULT_HERO_HEADLINE,
   ]);
   const localizedHeadlineWords = [
     t.heroShowcase.headlineWord1,
@@ -127,24 +131,33 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
     t.heroShowcase.headlineWord4,
   ].filter(Boolean);
   const headlineWords =
-    activeLocale !== "en" && (!rawHeadline || defaultHeadlines.has(rawHeadline.trim()))
+    activeLocale !== "en" && (!rawHeadline || allDefaultHeadlines.has(rawHeadline.trim()))
       ? localizedHeadlineWords
-      : rawHeadline && rawHeadline.trim()
+      : rawHeadline && rawHeadline.trim() && !legacyDefaultHeadlines.has(rawHeadline.trim())
         ? rawHeadline.trim().split(/\s+/)
-        : localizedHeadlineWords;
+        : DEFAULT_HERO_HEADLINE.split(/\s+/);
+  const hasSentenceBreak = headlineWords.some(
+    (word, idx) => word.endsWith(".") && idx < headlineWords.length - 1,
+  );
 
   const rawHeroSubtitle =
     (typeof settings?.websiteDesign?.["heroSubtitle"] === "string"
       ? (settings.websiteDesign["heroSubtitle"] as string)
       : "") || settings?.heroSubtitle;
-  const defaultSubtitles = new Set([
+  const legacyDefaultSubtitles = new Set([
+    "Source-backed investment opportunities across central and Asian-side Istanbul. Every property is subject to preliminary title deed, zoning, and legal clearance before acquisition.",
     "Residences, penthouses and new developments selected for architecture, address and light.",
     "Residences, penthouses and new developments across Istanbul and the Turkish coast, selected for architecture, location and long-term value.",
+    DEFAULT_HERO_SUBTITLE,
   ]);
   const heroSubtitle =
-    activeLocale !== "en" && (!rawHeroSubtitle || defaultSubtitles.has(rawHeroSubtitle.trim()))
-      ? t.heroShowcase.subtitle
-      : rawHeroSubtitle || t.heroShowcase.subtitle;
+    activeLocale !== "en" && (!rawHeroSubtitle || legacyDefaultSubtitles.has(rawHeroSubtitle.trim()))
+      ? t.home?.heroSubtitle || t.heroShowcase.subtitle
+      : rawHeroSubtitle &&
+          rawHeroSubtitle.trim() &&
+          !legacyDefaultSubtitles.has(rawHeroSubtitle.trim())
+        ? rawHeroSubtitle.trim()
+        : DEFAULT_HERO_SUBTITLE;
 
   const heroMainImage =
     (typeof settings?.websiteDesign?.["heroMain"] === "string" &&
@@ -153,37 +166,6 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
       : "") ||
     resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.towerSkyline) ||
     "/images/hero-building-avrasya.png";
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    if (!skylineRef.current) return;
-    const rect = skylineRef.current.getBoundingClientRect();
-    const tilt = calculateHero3DTilt(e.clientX, e.clientY, rect);
-
-    qRotateXRef.current?.(tilt.rotateX);
-    qRotateYRef.current?.(tilt.rotateY);
-    qTranslateZRef.current?.(tilt.translateZ);
-
-    if (glazeRef.current) {
-      glazeRef.current.style.setProperty("--sheen-x", `${tilt.sheenX}%`);
-      glazeRef.current.style.setProperty("--sheen-y", `${tilt.sheenY}%`);
-    }
-  };
-
-  const handlePointerLeave = () => {
-    qRotateXRef.current?.(0);
-    qRotateYRef.current?.(0);
-    qTranslateZRef.current?.(0);
-    if (glazeRef.current) {
-      glazeRef.current.style.setProperty("--sheen-x", "50%");
-      glazeRef.current.style.setProperty("--sheen-y", "50%");
-    }
-  };
 
   const handleViewingSubmit = async (payload: {
     name: string;
@@ -232,22 +214,35 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
       // 1. Entrance Timeline
       const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
 
-      // Headline words entrance
+      // Headline words & supporting copy subtle entrance
       if (headlineRef.current) {
         const words = headlineRef.current.querySelectorAll("[data-hero-word]");
         if (words.length) {
-          gsap.set(words, { y: 24, opacity: 0, filter: "blur(6px)" });
+          gsap.set(words, { y: 18, opacity: 0 });
           tl.to(
             words,
             {
               y: 0,
               opacity: 1,
-              filter: "blur(0px)",
-              duration: 1.1,
-              stagger: 0.08,
+              duration: 0.95,
+              stagger: 0.055,
               ease: "power3.out",
             },
-            0.28,
+            0.18,
+          );
+        }
+        const supportingCopy = headlineRef.current.querySelector("[data-hero-supporting-copy]");
+        if (supportingCopy) {
+          gsap.set(supportingCopy, { y: 12, opacity: 0 });
+          tl.to(
+            supportingCopy,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.9,
+              ease: "power3.out",
+            },
+            0.48,
           );
         }
       }
@@ -378,11 +373,11 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
           });
         }
 
-        // Headline sits behind the building (z-[2]) and drifts down gently behind the ascending roofline
+        // Gentle headline scroll fade without overlapping CTA row below
         if (headlineRef.current) {
           gsap.to(headlineRef.current, {
-            y: isMobile ? 35 : 85,
-            opacity: 0.4,
+            y: isMobile ? 16 : 24,
+            opacity: 0.35,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -393,7 +388,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
           });
         }
 
-        // Side controls fade out smoothly as scrolling commences
+        // CTAs and side controls fade out smoothly on scroll
         const sideNodes = [
           mobileCtaRef.current,
           showreelRef.current,
@@ -409,7 +404,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             { opacity: 1, y: 0 },
             {
               opacity: 0,
-              y: -24,
+              y: 12,
               immediateRender: false,
               ease: "none",
               scrollTrigger: {
@@ -463,29 +458,37 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             background: "#FFFFFF",
           }}
         >
-          {/* Giant Display Headline */}
+          {/* Editorial Display Headline & Supporting Copy */}
           <div
             ref={headlineRef}
             data-framer-name="Headline"
-            className="relative z-[2] mx-auto mt-2 max-w-[1120px] px-4 text-center sm:mt-4 sm:px-8 lg:mt-[16px] lg:px-[40px]"
+            className="relative z-[2] mx-auto mt-2 max-w-[960px] px-4 text-center sm:mt-4 sm:px-8 lg:mt-[18px] lg:px-[40px]"
           >
             <h1
               className={`font-normal text-[#163038] ${
                 ["bn", "ar", "fa", "zh"].includes(activeLocale)
-                  ? "text-[32px] leading-[1.28] tracking-normal sm:text-[52px] sm:leading-[1.24] lg:text-[74px]"
-                  : "text-[36px] leading-[1.02] tracking-[-0.035em] sm:text-[62px] sm:leading-[0.98] lg:text-[96px]"
+                  ? "text-[28px] leading-[1.28] tracking-normal sm:text-[42px] sm:leading-[1.24] lg:text-[54px]"
+                  : "text-[31px] leading-[1.1] tracking-[-0.025em] sm:text-[46px] sm:leading-[1.06] lg:text-[60px] xl:text-[66px]"
               }`}
+              style={
+                !["bn", "ar", "fa", "zh"].includes(activeLocale)
+                  ? { fontFamily: '"Cormorant Garamond", "Instrument Serif", Georgia, serif' }
+                  : undefined
+              }
             >
               {headlineWords.map((word, idx) => {
+                const isSentenceEnd = word.endsWith(".") && idx < headlineWords.length - 1;
+                const isSentenceBreak = hasSentenceBreak ? isSentenceEnd : idx === 1;
                 const useLatinSerifItalic =
-                  idx === 1 && !["bn", "ar", "fa", "zh"].includes(activeLocale);
+                  !["bn", "ar", "fa", "zh"].includes(activeLocale) &&
+                  (hasSentenceBreak ? isSentenceEnd : idx === 1);
                 return (
                   <React.Fragment key={idx}>
                     <span
                       data-hero-word
                       className={`inline-block ${
                         useLatinSerifItalic
-                          ? "italic font-normal tracking-[-0.02em] text-[#163038]"
+                          ? "italic font-normal tracking-[-0.015em] text-[#163038]"
                           : ""
                       }`}
                       style={
@@ -500,18 +503,25 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                       {word}
                     </span>
                     {idx < headlineWords.length - 1 ? " " : null}
-                    {idx === 1 ? <br /> : null}
+                    {isSentenceBreak ? <br /> : null}
                   </React.Fragment>
                 );
               })}
             </h1>
+
+            <p
+              data-hero-supporting-copy
+              className="mx-auto mt-4 max-w-[650px] text-[14.5px] font-normal leading-[1.6] text-[#4A5D62] sm:mt-5 sm:text-[16px] lg:text-[17px]"
+            >
+              {heroSubtitle}
+            </p>
           </div>
 
-          {/* Interactive Mobile Overview Strip: Explore Properties + Watch Showreel + Featured Pin */}
+          {/* Interactive Mobile Overview Strip: Explore Properties + Book a Consultation + Watch Showreel + Featured Pin */}
           <div
             ref={mobileCtaRef}
             data-mobile-solitary-cta
-            className="relative z-20 mt-3 sm:mt-4 flex flex-col items-center gap-3 px-4 lg:hidden"
+            className="relative z-20 mt-5 sm:mt-6 flex flex-col items-center gap-3 px-4 lg:hidden"
           >
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <Link
@@ -536,6 +546,17 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                 </span>
               </Link>
 
+              <Link
+                to="/contact"
+                className="inline-flex h-[42px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-4 text-[12.5px] font-medium text-[#163038] no-underline shadow-xs transition-all duration-300 hover:border-[#163038] hover:bg-[#F9F8F5] active:scale-[0.98]"
+              >
+                {activeLocale === "en"
+                  ? "Book a Consultation"
+                  : t.nav.bookConsultation || "Book a Consultation"}
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 data-mobile-showreel-trigger
@@ -544,9 +565,9 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   setModalOpen(true);
                 }}
                 aria-haspopup="dialog"
-                className="group inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/95 py-1 pr-3.5 pl-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#163038] shadow-xs backdrop-blur-md transition-all active:scale-[0.98]"
+                className="group inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/95 py-1 pr-3 pl-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#163038] shadow-xs backdrop-blur-md transition-all active:scale-[0.98]"
               >
-                <span className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#163038] text-white">
+                <span className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#163038] text-white">
                   <img
                     src={resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.showreelThumb)}
                     alt=""
@@ -555,8 +576,8 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   />
                   <span className="absolute inset-0 flex items-center justify-center bg-[#163038]/35 text-white">
                     <svg
-                      width="12"
-                      height="12"
+                      width="10"
+                      height="10"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -568,83 +589,41 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                 </span>
                 <span>{t.heroShowcase.showreelLabel}</span>
               </button>
-            </div>
 
-            {/* Compact Interactive Property Pin Callout for Mobile */}
-            <button
-              type="button"
-              onClick={() => {
-                setModalMode("viewing");
-                setModalOpen(true);
-              }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/90 px-3 py-1 text-left shadow-xs backdrop-blur-md transition-all hover:border-[#C5A059]"
-            >
-              <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2DD4BF]" />
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#163038]">
-                {pinTitle}
-              </span>
-              <span className="text-[10px] text-[#5C6F73]">&middot; {pinSubtitle}</span>
-            </button>
+              {/* Compact Interactive Property Pin Callout for Mobile */}
+              <button
+                type="button"
+                onClick={() => {
+                  setModalMode("viewing");
+                  setModalOpen(true);
+                }}
+                className="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-[#DEE0DD] bg-white/90 px-3 py-1 text-left shadow-xs backdrop-blur-md transition-all hover:border-[#C5A059]"
+              >
+                <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2DD4BF] opacity-75" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#163038]">
+                  {pinTitle}
+                </span>
+                <span className="text-[10px] text-[#5C6F73] hidden sm:inline">
+                  &middot; {pinSubtitle}
+                </span>
+              </button>
+            </div>
           </div>
 
-          {/* Desktop Spatial Elements Flanking the Centered Building (Hidden on mobile to eliminate clutter) */}
-          <div className="relative z-[3] hidden lg:block">
-            {/* 1. Watch Showreel Trigger (Left Column) */}
-            <button
-              ref={showreelRef}
-              type="button"
-              onClick={() => {
-                setModalMode("showreel");
-                setModalOpen(true);
-              }}
-              aria-haspopup="dialog"
-              data-framer-name="Showreel"
-              className="group inline-flex cursor-pointer items-center gap-[16px] border-0 bg-transparent p-0 text-[11px] font-medium uppercase tracking-[0.18em] text-[#163038] lg:absolute lg:top-[225px] lg:left-[48px] xl:left-[80px] 2xl:left-[110px] lg:z-[3]"
-            >
-              <span>{t.heroShowcase.watchLabel}</span>
-              <span className="relative block h-[54px] w-[54px] shrink-0">
-                <span
-                  ref={pulseRingRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-[6px] rounded-full bg-[#C5A059]/25"
-                />
-                <span className="relative block h-full w-full overflow-hidden rounded-full shadow-[0_10px_26px_rgba(22,48,56,0.18)] transition-transform duration-500 ease-out group-hover:scale-[1.06]">
-                  <img
-                    src={resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.showreelThumb)}
-                    alt={PLACEHOLDER_IMAGES.hero.showreelThumb.alt}
-                    className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-[#163038]/25 text-white">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polygon points="8 5 19 12 8 19 8 5" fill="none" />
-                    </svg>
-                  </span>
-                </span>
-              </span>
-              <span>{t.heroShowcase.showreelLabel}</span>
-            </button>
-
-            {/* 2. Left Column Desktop Explore Properties Pill */}
+          {/* Desktop Primary & Secondary CTAs + Restrained Architectural Accents */}
+          <div className="relative z-[30] hidden lg:block pointer-events-auto">
+            {/* 1. Centered Primary & Secondary CTA Pair */}
             <div
               ref={introRef}
               data-framer-name="Intro"
-              className="flex max-w-[260px] flex-col items-start gap-[18px] text-left lg:absolute lg:top-[335px] lg:left-[48px] xl:left-[80px] 2xl:left-[110px] lg:z-[3]"
+              className="mx-auto mt-6 mb-2 flex flex-wrap items-center justify-center gap-3.5 px-6"
             >
               <Link
                 to="/properties"
-                className="group inline-flex h-[46px] items-center gap-[14px] rounded-full bg-[#163038] py-[6px] pr-[6px] pl-[20px] text-[13px] font-medium text-white no-underline shadow-md transition-all duration-300 hover:bg-[#10785F] hover:shadow-lg"
+                className="group inline-flex h-[46px] items-center gap-[14px] rounded-full bg-[#163038] py-[6px] pr-[6px] pl-[22px] text-[13px] font-medium text-white no-underline shadow-md transition-all duration-300 hover:bg-[#10785F] hover:shadow-lg"
               >
                 <span>{t.heroShowcase.exploreProperties}</span>
                 <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-[#163038] transition-transform duration-300 group-hover:translate-x-0.5">
@@ -663,18 +642,72 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   </svg>
                 </span>
               </Link>
+
+              <Link
+                to="/contact"
+                className="inline-flex h-[46px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-6 text-[13px] font-medium text-[#163038] no-underline shadow-xs transition-all duration-300 hover:border-[#163038] hover:bg-[#F9F8F5] hover:shadow-sm"
+              >
+                {activeLocale === "en"
+                  ? "Book a Consultation"
+                  : t.nav.bookConsultation || "Book a Consultation"}
+              </Link>
             </div>
 
-            {/* 3. Flock of Birds in Sky (Right Column) */}
+            {/* 2. Subtle Secondary Watch Showreel Trigger (Left Open Sky) */}
+            <button
+              ref={showreelRef}
+              type="button"
+              onClick={() => {
+                setModalMode("showreel");
+                setModalOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-label={t.heroShowcase.openShowreelAria}
+              data-framer-name="Showreel"
+              className="group pointer-events-auto inline-flex cursor-pointer items-center gap-[14px] border-0 bg-transparent p-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#163038] transition-opacity hover:opacity-85 lg:absolute lg:top-[132px] lg:left-[48px] xl:left-[76px] 2xl:left-[104px] lg:z-[30]"
+            >
+              <span>{t.heroShowcase.watchLabel}</span>
+              <span className="relative block h-[50px] w-[50px] shrink-0">
+                <span
+                  ref={pulseRingRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-[5px] rounded-full bg-[#C5A059]/25"
+                />
+                <span className="relative block h-full w-full overflow-hidden rounded-full shadow-[0_8px_22px_rgba(22,48,56,0.18)] transition-transform duration-500 ease-out group-hover:scale-[1.06]">
+                  <img
+                    src={resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.showreelThumb)}
+                    alt={PLACEHOLDER_IMAGES.hero.showreelThumb.alt}
+                    className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-[#163038]/25 text-white">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polygon points="8 5 19 12 8 19 8 5" fill="none" />
+                    </svg>
+                  </span>
+                </span>
+              </span>
+              <span>{t.heroShowcase.showreelLabel}</span>
+            </button>
+
+            {/* 3. Subtle Flock of Birds in Clear Upper-Left Sky */}
             <div
               ref={birdsRef}
               data-framer-name="Birds"
               aria-hidden="true"
-              className="pointer-events-none lg:absolute lg:top-[160px] lg:right-[150px] xl:right-[200px] lg:z-[1] lg:block lg:h-[80px] lg:w-[190px]"
+              className="pointer-events-none lg:absolute lg:top-[82px] lg:left-[26%] xl:left-[29%] lg:z-[11] lg:block lg:h-[70px] lg:w-[170px]"
             >
               <svg
-                width="190"
-                height="80"
+                width="170"
+                height="70"
                 viewBox="0 0 209 87"
                 fill="none"
                 className="h-full w-full"
@@ -682,24 +715,24 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                 <path
                   d="M12 44C15 41 18 41 20.5 44C23 41 26 41 29 44M38 35C40.5 32.5 43 32.5 45 35C47 32.5 49.5 32.5 52 35M64 47C66.5 44.5 69 44.5 71 47C73 44.5 75.5 44.5 78 47M88 31C90.5 28.5 93 28.5 95 31C97 28.5 99.5 28.5 102 31M108 42C110.5 39.5 113 39.5 115 42C117 39.5 119.5 39.5 122 42M134 27C136.5 24.5 139 24.5 141 27C143 24.5 145.5 24.5 148 27M156 39C158.5 36.5 161 36.5 163 39C165 36.5 167.5 36.5 170 39M178 46C180 44 182 44 183.5 46C185 44 187 44 189 46"
                   stroke="#163038"
-                  strokeOpacity="0.65"
+                  strokeOpacity="0.55"
                   strokeWidth="1.35"
                   strokeLinecap="round"
                 />
               </svg>
             </div>
 
-            {/* 4. Keep Scrolling Mouse Indicator (Right Column) */}
+            {/* 4. Keep Scrolling Mouse Indicator (Frosted Pill in Upper-Right Margin) */}
             <button
               ref={keepScrollingRef}
               type="button"
               onClick={scrollToNextSection}
               aria-label={t.heroShowcase.keepScrolling}
               data-framer-name="Keep Scrolling"
-              className="inline-flex cursor-pointer items-center gap-[10px] border-0 bg-transparent p-0 text-[11px] font-medium uppercase tracking-[0.18em] text-[#163038] transition-opacity hover:opacity-75 lg:absolute lg:top-[180px] lg:right-[48px] xl:right-[80px] 2xl:right-[110px] lg:z-[3]"
+              className="inline-flex cursor-pointer items-center gap-[8px] rounded-full border border-[#DEE0DD]/80 bg-white/90 px-3.5 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#163038] shadow-xs backdrop-blur-md transition-all hover:border-[#C5A059] hover:bg-white lg:absolute lg:top-[108px] lg:right-[48px] xl:right-[76px] 2xl:right-[104px] lg:z-[12]"
             >
               <span>{t.heroShowcase.keepScrolling}</span>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
                   d="M10 18.3333C13.4417 18.3333 16.25 15.525 16.25 12.0833V7.91667C16.25 4.475 13.4417 1.66667 10 1.66667C6.55833 1.66667 3.75 4.475 3.75 7.91667V12.0833C3.75 15.525 6.55833 18.3333 10 18.3333Z"
                   stroke="#163038"
@@ -728,11 +761,11 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
               </svg>
             </button>
 
-            {/* 5. Featured Interactive Pin Callout (Positioned neatly between Keep Scrolling & Discover Block) */}
+            {/* 5. Featured Interactive Pin Callout */}
             <div
               ref={pinWrapRef}
               data-framer-name="Pin Wrap"
-              className="pointer-events-auto flex items-center lg:absolute lg:top-[245px] lg:right-[48px] xl:right-[80px] 2xl:right-[110px] lg:z-[3]"
+              className="pointer-events-auto flex items-center lg:absolute lg:top-[160px] lg:right-[48px] xl:right-[76px] 2xl:right-[104px] lg:z-[12]"
             >
               <div data-framer-name="Featured Pin" className="flex items-center group">
                 <span className="relative flex h-[14px] w-[14px] items-center justify-center">
@@ -741,7 +774,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                 </span>
                 <span
                   data-framer-name="Line"
-                  className="block h-[1px] w-[36px] xl:w-[48px] shrink-0"
+                  className="block h-[1px] w-[32px] xl:w-[44px] shrink-0"
                   style={{
                     background:
                       "linear-gradient(90deg, #2DD4BF 0%, rgba(197, 160, 89, 0.6) 60%, rgba(22, 48, 56, 0.2) 100%)",
@@ -765,41 +798,26 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
               </div>
             </div>
 
-            {/* 6. Right Column Discover Block (Neatly positioned with plenty of spacing) */}
-            <div
-              ref={discoverRef}
-              data-framer-name="Discover"
-              className="flex max-w-[240px] flex-col items-start gap-[12px] text-start lg:absolute lg:top-[375px] lg:right-[48px] xl:right-[80px] 2xl:right-[110px] lg:z-[3]"
-            >
-              <p className="text-[11px] font-normal uppercase leading-[1.55] tracking-[0.06em] text-[#163038]">
-                {t.heroShowcase.discoverLead}
-              </p>
-              <Link
-                to="/about"
-                className="group inline-flex items-center gap-[8px] text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#163038] no-underline transition-colors hover:text-[#C5A059]"
-              >
-                <span className="text-[13px] leading-none transition-transform duration-300 group-hover:rotate-90">
-                  +
-                </span>
-                <span>{t.heroShowcase.discoverCta}</span>
-              </Link>
+            {/* 6. Hidden Semantic Discover Link (left overlay text removed over hero trees) */}
+            <div ref={discoverRef} data-framer-name="Discover" className="sr-only pointer-events-none">
+              <Link to="/about">{t.heroShowcase.discoverCta}</Link>
             </div>
           </div>
 
-          {/* Central Grounded Luxury Building Asset — Caldren Scroll Interaction Only */}
+          {/* Central Grounded Luxury Building Asset — Stable Edge-to-Edge Presentation & Gentle Scroll Parallax */}
           <div
             ref={towerWrapRef}
             data-framer-name="Building Presentation"
             data-3d-stage
-            className="relative z-[10] m-0 -mt-8 sm:-mt-14 lg:-mt-20 w-full max-w-none overflow-hidden flex items-end justify-center pointer-events-auto select-none"
+            className="pointer-events-none relative z-[10] m-0 mt-4 sm:mt-6 lg:mt-2 w-full max-w-none overflow-hidden flex items-end justify-center select-none"
           >
-            {/* 3D Volumetric Tilting Container with Multi-Plane Depth */}
+            {/* Multi-Plane Container (Static on hover — zero mouse-driven 3D tilt or edge gaps) */}
             <div
               ref={skylineRef}
               data-framer-name="Skyline"
               data-3d-volumetric-container
               data-transform-style="preserve-3d"
-              className="relative z-[2] w-full flex justify-center will-change-transform [transform-style:preserve-3d]"
+              className="relative z-[2] w-full flex justify-center [transform-style:preserve-3d]"
               style={{
                 transformStyle: "preserve-3d",
                 transformOrigin: "50% 100%",

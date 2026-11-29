@@ -28,7 +28,7 @@ const DEFAULT_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     number: "01",
     title: "The Oakline Residence",
     description:
-      "A thoughtfully designed modern residence combining refined architecture, durable materials, and comfortable living spaces for everyday life.",
+      "A thoughtfully selected modern residence offering bright interiors, clean title status, and comfortable living spaces for everyday life.",
     imageSrc: resolvePlaceholderSrc(PLACEHOLDER_IMAGES.projectsShowcase[0]!),
     imageAlt: PLACEHOLDER_IMAGES.projectsShowcase[0]!.alt,
     badge: "Exclusive Portfolio",
@@ -39,7 +39,7 @@ const DEFAULT_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     number: "02",
     title: "Northgate Business Center",
     description:
-      "A contemporary commercial development built with efficient planning, functional spaces, and a strong focus on quality and long-term performance.",
+      "Contemporary commercial spaces in a prime corporate corridor, selected for strong tenant demand and long-term rental performance.",
     imageSrc: resolvePlaceholderSrc(PLACEHOLDER_IMAGES.projectsShowcase[1]!),
     imageAlt: PLACEHOLDER_IMAGES.projectsShowcase[1]!.alt,
     badge: "Commercial Flagship",
@@ -50,7 +50,7 @@ const DEFAULT_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     number: "03",
     title: "Riverside Heights",
     description:
-      "A modern multi-story development designed to bring together practical living, elegant architecture, and carefully crafted shared spaces.",
+      "A well-located residential address offering practical layouts, refined shared amenities, and straightforward access to central districts.",
     imageSrc: resolvePlaceholderSrc(PLACEHOLDER_IMAGES.projectsShowcase[2]!),
     imageAlt: PLACEHOLDER_IMAGES.projectsShowcase[2]!.alt,
     badge: "Sovereign Penthouse",
@@ -61,10 +61,10 @@ const DEFAULT_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     number: "04",
     title: "Grandstone Pavilion",
     description:
-      "A distinctive public space built around modern design, structural excellence, and a welcoming environment created for lasting community use.",
+      "A sought-after residential community offering landscaped grounds, family-friendly facilities, and convenient city connectivity.",
     imageSrc: resolvePlaceholderSrc(PLACEHOLDER_IMAGES.projectsShowcase[3]!),
     imageAlt: PLACEHOLDER_IMAGES.projectsShowcase[3]!.alt,
-    badge: "Architectural Landmark",
+    badge: "Prime Landmark",
     location: "Historical Peninsula · Istanbul",
     href: "/properties",
   },
@@ -348,7 +348,7 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           data-framer-name="Section Tag"
           className="inline-flex items-center justify-center rounded-[99px] bg-[#C5A059] px-[16px] py-[6px] shadow-sm"
         >
-          <span className="text-[13px] font-medium leading-[1.35] text-white">
+          <span className="text-[12px] font-medium uppercase tracking-[0.14em] leading-[1.35] text-white">
             {t.projectsShowcase.eyebrow}
           </span>
         </div>
@@ -359,9 +359,13 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           className="flex w-full flex-col items-center justify-center gap-[16px]"
         >
           <h2 className="max-w-[780px] text-[28px] font-normal leading-[1.1] tracking-[0em] text-white sm:text-[36px] lg:text-[44px]">
-            {renderHeaderWords(collectionHeading || t.projectsShowcase.heading)}
+            {renderHeaderWords(
+              collectionHeading && collectionHeading.trim() !== "Built with Purpose. Made to Last."
+                ? collectionHeading
+                : t.projectsShowcase.heading,
+            )}
           </h2>
-          <p className="max-w-[564px] text-[14px] font-normal leading-[1.45] text-white/85 sm:text-[15px]">
+          <p className="max-w-[600px] text-[14px] font-normal leading-[1.55] text-white/85 sm:text-[15.5px]">
             {renderHeaderWords(t.projectsShowcase.subtitle)}
           </p>
         </div>

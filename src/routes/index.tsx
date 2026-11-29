@@ -19,6 +19,7 @@ import { ServicesProcessTimeline } from "@/components/site/ServicesProcessTimeli
 import { BildoraProjectsShowcase } from "@/components/site/BildoraProjectsShowcase";
 import { RegionShowcase } from "@/components/site/RegionShowcase";
 import { PartnersSection } from "@/components/site/PartnersSection";
+import { ResidencePermitOptionsSection } from "@/components/site/ResidencePermitOptionsSection";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -130,6 +131,9 @@ function HomeCollection({
       <ManagedPage slug="home" secondary>
         {null}
       </ManagedPage>
+
+      {/* RESIDENCE PERMIT INVESTMENT OPTIONS ($150,000 for 3 Years | $200,000 for 5 Years) */}
+      <ResidencePermitOptionsSection variant="homepage" />
 
       {/* HIGHLIGHTED SERVICE SECTION (Transferred from Services Page: Turkish Citizenship in Just 4 steps) */}
       <ServicesProcessTimeline

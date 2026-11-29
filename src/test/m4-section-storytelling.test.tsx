@@ -31,9 +31,9 @@ vi.mock("@/admin/store", () => ({
   useSiteSettings: () => ({
     companyName: "Avrasya Properties",
     websiteDesign: {
-      aboutHeading: "Architectural Distinction & Enduring Heritage",
+      aboutHeading: "Your property journey in Türkiye, guided with confidence.",
       aboutDescription:
-        "Every Avrasya residence represents an uncompromising synthesis of architectural mastery, micro-location precision, and sovereign longevity.",
+        "We help international buyers discover the right properties in Istanbul and across Türkiye, offering local expertise, clear advice, and personal guidance at every step.",
       aboutStatement:
         "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time.",
     },
@@ -94,9 +94,9 @@ describe("Milestone M4: Visual Storytelling, Section Animations & Interactive Ga
       const Wrapper = createWrapper();
       const { container } = render(<BildoraAboutSection />, { wrapper: Wrapper });
 
-      expect(screen.getByText("About Us")).toBeDefined();
+      expect(screen.getByText("REAL ESTATE & INVESTMENT ADVISORY")).toBeDefined();
       const heading = container.querySelector("[data-about-heading]");
-      expect(heading?.textContent).toContain("Architectural Distinction");
+      expect(heading?.textContent).toContain("Your property journey in Türkiye");
 
       expect(screen.getByText(/Years of Experience/i)).toBeDefined();
       expect(screen.getByText(/Projects Completed/i)).toBeDefined();
@@ -276,9 +276,9 @@ describe("Milestone M4: Visual Storytelling, Section Animations & Interactive Ga
       const Wrapper = createWrapper();
       const { container } = render(<BildoraProjectsShowcase />, { wrapper: Wrapper });
 
-      expect(screen.getByText("Our Projects")).toBeDefined();
+      expect(screen.getByText("PROPERTY COLLECTION")).toBeDefined();
       const heading = container.querySelector("h2");
-      expect(heading?.textContent).toContain("Built with Purpose");
+      expect(heading?.textContent).toContain("Find a property that fits");
 
       const cards = container.querySelectorAll("[data-project-card]");
       expect(cards.length).toBe(4);

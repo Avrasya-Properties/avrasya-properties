@@ -32,14 +32,6 @@ export const Route = createFileRoute("/contact")({
 export function ContactPage() {
   const { t } = useTranslation();
   const contact = useLiveContact();
-  const [selectedTopic, setSelectedTopic] = useState("citizenship");
-
-  const topics = [
-    { id: "citizenship", label: t.contact.topicCitizenship },
-    { id: "residential", label: t.contact.topicResidential },
-    { id: "commercial", label: t.contact.topicCommercial },
-    { id: "management", label: t.contact.topicManagement },
-  ];
 
   return (
     <>
@@ -68,35 +60,7 @@ export function ContactPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t.enquiry.subtitle}</p>
             </div>
 
-            <div className="mb-6">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-2">
-                {t.contact.topicTitle}
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {topics.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedTopic(item.id)}
-                    className={`rounded-lg border p-3 text-left text-xs font-medium transition-all ${
-                      selectedTopic === item.id
-                        ? "border-brass bg-brass/10 text-brass ring-1 ring-brass"
-                        : "border-border bg-background hover:bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <Enquiry
-              key={selectedTopic}
-              defaultTopic={
-                topics.find((item) => item.id === selectedTopic)?.label ||
-                t.enquiryExtra.defaultTopicFallback
-              }
-            />
+            <Enquiry defaultTopic={t.enquiryExtra.defaultTopicFallback} />
           </div>
 
           {/* Direct Office & Desk Info */}

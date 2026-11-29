@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "@/hooks/useLanguage";
 import {
+  ArrowRight,
   Award,
   Building2,
   Calendar,
@@ -17,7 +18,8 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { CtaBand, Margin, PageIntro } from "@/components/site/Chrome";
+import { Margin, PageIntro } from "@/components/site/Chrome";
+import { ResidencePermitOptionsSection } from "@/components/site/ResidencePermitOptionsSection";
 import { LazyPassportCanvas } from "@/components/3d";
 import { meta } from "@/components/site/TextPage";
 
@@ -375,10 +377,24 @@ export function CitizenshipPage() {
                   {t.citizenship.startCbiConsultation}
                 </Link>
               </div>
+              <div className="mt-3 text-center">
+                <Link
+                  to="/calculator"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brass hover:underline"
+                >
+                  <span>Open Full Investment Calculator</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Distinct Section: Other Investment-Based Residence Permit Options ($150,000 / 3-Year & $200,000 / 5-Year) */}
+      <div id="residence-permit-options">
+        <ResidencePermitOptionsSection variant="citizenship" />
+      </div>
 
       {/* Six-Stage Legal Process Roadmap */}
       <section className="border-t bg-ink text-on-dark py-20">
@@ -453,13 +469,14 @@ export function CitizenshipPage() {
 
       {/* Strict Compliance Disclaimer */}
       <Margin label={t.servicesUi.importantNotice}>
-        <div className="rounded-xl border-l-4 border-brass bg-card p-6 text-sm leading-relaxed text-muted-foreground">
-          <p className="font-semibold text-foreground mb-1">{t.servicesUi.legalRepHeading}</p>
+        <div className="rounded-xl border-l-4 border-brass bg-card p-6 text-sm leading-relaxed text-muted-foreground space-y-2">
+          <p className="font-semibold text-foreground">{t.servicesUi.legalRepHeading}</p>
           <p>{t.servicesUi.regulatoryNotice}</p>
+          <p className="text-xs text-muted-foreground">
+            Eligibility, investment requirements, residence permit duration, and citizenship or residency approval are subject to applicable Turkish laws and regulations. Requirements may change, and approval is not guaranteed.
+          </p>
         </div>
       </Margin>
-
-      <CtaBand />
     </>
   );
 }

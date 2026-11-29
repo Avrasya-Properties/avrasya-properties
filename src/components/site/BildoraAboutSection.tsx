@@ -17,11 +17,20 @@ export interface BildoraAboutSectionProps {
   metrics?: Array<{ label: string; value: string }>;
 }
 
-const DEFAULT_HEADING = "Architectural Distinction & Enduring Heritage";
+const DEFAULT_HEADING = "Your property journey in Türkiye, guided with confidence.";
+const LEGACY_HEADING = "Architectural Distinction & Enduring Heritage";
 const DEFAULT_DESCRIPTION =
-  "Every Avrasya residence represents an uncompromising synthesis of architectural mastery, micro-location precision, and sovereign longevity across the Istanbul skyline.";
-const STATEMENT_TEXT =
+  "We help international buyers discover the right properties in Istanbul and across Türkiye, offering local expertise, clear advice, and personal guidance at every step.";
+const LEGACY_DESCRIPTION_PREFIX =
+  "Every Avrasya residence represents an uncompromising synthesis";
+const STATEMENT_TEXT = "A place to invest. A place to call home.";
+const LEGACY_STATEMENT_1 =
   "With decades of experience, we specialize in turning ideas into well-designed structures that stand the test of time.";
+const LEGACY_STATEMENT_2_PREFIX = "Across the Bosphorus, real estate is not merely shelter";
+const DEFAULT_LIFESTYLE_SUBTEXT =
+  "Whether you're looking for a family home, a new beginning, or a long-term investment, Türkiye offers opportunities to make your next move meaningful. We help you find the right property for your plans and lifestyle.";
+const DEFAULT_PORTFOLIO_SUBTEXT =
+  "Discover residential communities, family-friendly surroundings, and homes designed for comfortable everyday living.";
 
 /**
  * Exact 7-column angles from Bildora's `.framer-wt1bfw`:
@@ -89,34 +98,36 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
     typeof settings?.websiteDesign?.["aboutHeading"] === "string"
       ? (settings.websiteDesign["aboutHeading"] as string)
       : "";
-  const isDefaultHeading = !cmsHeading || cmsHeading.trim() === DEFAULT_HEADING;
+  const isDefaultHeading =
+    !cmsHeading ||
+    cmsHeading.trim() === DEFAULT_HEADING ||
+    cmsHeading.trim() === LEGACY_HEADING;
   const headingText =
-    propHeading ||
-    (locale !== "en" && isDefaultHeading
-      ? t.aboutSection.heading
-      : cmsHeading || t.aboutSection.heading);
+    propHeading || (isDefaultHeading ? t.aboutSection.heading : cmsHeading);
 
   const cmsDescription =
     typeof settings?.websiteDesign?.["aboutDescription"] === "string"
       ? (settings.websiteDesign["aboutDescription"] as string)
       : "";
-  const isDefaultDescription = !cmsDescription || cmsDescription.trim() === DEFAULT_DESCRIPTION;
+  const isDefaultDescription =
+    !cmsDescription ||
+    cmsDescription.trim() === DEFAULT_DESCRIPTION ||
+    cmsDescription.trim().startsWith(LEGACY_DESCRIPTION_PREFIX);
   const descriptionText =
     propDescription ||
-    (locale !== "en" && isDefaultDescription
-      ? t.aboutSection.description
-      : cmsDescription || t.aboutSection.description);
+    (isDefaultDescription ? t.aboutSection.description : cmsDescription);
 
   const cmsStatement =
     typeof settings?.websiteDesign?.["aboutStatement"] === "string"
       ? (settings.websiteDesign["aboutStatement"] as string)
       : "";
-  const isDefaultStatement = !cmsStatement || cmsStatement.trim() === STATEMENT_TEXT;
+  const isDefaultStatement =
+    !cmsStatement ||
+    cmsStatement.trim() === STATEMENT_TEXT ||
+    cmsStatement.trim() === LEGACY_STATEMENT_1 ||
+    cmsStatement.trim().startsWith(LEGACY_STATEMENT_2_PREFIX);
   const statementText: string =
-    propStatement ||
-    (locale !== "en" && isDefaultStatement
-      ? t.aboutSection.statement
-      : cmsStatement || t.aboutSection.statement);
+    propStatement || (isDefaultStatement ? t.aboutSection.statement : cmsStatement);
 
   const baseMetrics = (t.aboutSection.metrics.length > 0 ? t.aboutSection.metrics : METRICS).map(
     (m, idx) => {
@@ -442,7 +453,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
   };
 
   const chars = Array.from(statementText);
-  const featuredImageSrc = resolvePlaceholderSrc(PLACEHOLDER_IMAGES.aboutArcGallery[0]!);
+  const featuredImageSrc = "/images/family-lifestyle-turkiye.jpg";
 
   return (
     <section
@@ -490,12 +501,12 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
             {descriptionText}
           </p>
 
-          {/* 44px Scroll-Scrubbed Statement (.framer-k1cqkg-container) */}
-          <div className="mx-auto mt-4 flex w-full max-w-[1094px] justify-center">
+          {/* Family Lifestyle & Property Ownership Headline + Supporting Paragraph */}
+          <div className="mx-auto mt-4 flex w-full max-w-[960px] flex-col items-center justify-center">
             <div
               ref={statementRef}
               aria-label={statementText}
-              className="w-full text-center text-[24px] font-normal leading-[1.2] tracking-[0em] sm:text-[30px] lg:text-[40px]"
+              className="w-full text-center font-serif text-[28px] font-normal leading-[1.15] tracking-[-0.02em] sm:text-[36px] lg:text-[44px]"
               style={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
             >
               {chars.map((ch, idx) => (
@@ -514,10 +525,13 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
                 </span>
               ))}
             </div>
+            <p className="mx-auto mt-4 max-w-[700px] text-center text-[15px] font-normal leading-[1.65] text-[#5C6F73] sm:text-[16.5px]">
+              {DEFAULT_LIFESTYLE_SUBTEXT}
+            </p>
           </div>
         </div>
 
-        {/* Featured Architectural Imagery Spotlight with Polygon Clipping Mask (animateSlide) */}
+        {/* Featured Family Lifestyle Spotlight with Polygon Clipping Mask (animateSlide) */}
         <div className="w-full max-w-[1200px] px-4 sm:px-8">
           <div
             ref={maskContainerRef}
@@ -530,10 +544,10 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
               src={featuredImageSrc}
               alt={t.aboutSection.portfolioHeading}
               loading="lazy"
-              className="h-full w-full object-cover object-center select-none"
+              className="h-full w-full object-cover object-[center_35%] select-none"
             />
-            {/* Scrim Overlay & Distinction Badge */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent flex items-end p-6 sm:p-10 pointer-events-none">
+            {/* Scrim Overlay & Lifestyle Caption */}
+            <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/25 to-transparent p-6 sm:p-10">
               <div className="space-y-1.5 text-start text-white">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C5A059]">
                   {t.aboutSection.portfolioBadge}
@@ -541,6 +555,9 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
                 <h3 className="text-[20px] font-light font-serif sm:text-[26px] lg:text-[32px]">
                   {t.aboutSection.portfolioHeading}
                 </h3>
+                <p className="max-w-[540px] text-[13.5px] font-normal leading-[1.55] text-white/85 sm:text-[15px]">
+                  {DEFAULT_PORTFOLIO_SUBTEXT}
+                </p>
               </div>
             </div>
           </div>

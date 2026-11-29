@@ -408,11 +408,11 @@ NET ANNUAL YIELD: ${netYieldPct}%
                           {t.calculator.estimatedMonthlyNetRent}
                         </p>
                         <p className="font-display text-2xl font-semibold text-foreground mt-1">
-                          ${monthlyGrossRentUsd.toLocaleString()}
+                          ${monthlyNetCashFlowUsd.toLocaleString()}
                         </p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {formatCurr(monthlyGrossRentUsd)}
-                          {t.calculatorExtra.moShort}
+                          {formatCurr(monthlyNetCashFlowUsd)}
+                          {t.calculatorExtra.moShort} (after expenses)
                         </p>
                       </div>
 
@@ -424,8 +424,8 @@ NET ANNUAL YIELD: ${netYieldPct}%
                           ${annualGrossRentUsd.toLocaleString()}
                         </p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {formatCurr(annualGrossRentUsd)}
-                          {t.calculatorExtra.yrShort}
+                          ${monthlyGrossRentUsd.toLocaleString()}
+                          {t.calculatorExtra.moShort} gross
                         </p>
                       </div>
                     </div>
@@ -904,6 +904,49 @@ NET ANNUAL YIELD: ${netYieldPct}%
             </div>
           </div>
         )}
+
+        {/* Investment & Residency Threshold Reference + Required Disclaimer */}
+        <div className="mt-12 grid gap-4 rounded-xl border border-border/80 bg-card p-6 md:grid-cols-3">
+          <div className="rounded-lg border border-border/70 bg-background/60 p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-brass">
+              Residence Permit Option 1
+            </span>
+            <p className="mt-1 font-display text-xl font-bold text-foreground">
+              $150,000 USD — 3 Years
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Qualifying real estate purchase (primary route) or eligible bank deposit investment for a 3-year residence permit option.
+            </p>
+          </div>
+          <div className="rounded-lg border border-border/70 bg-background/60 p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-brass">
+              Residence Permit Option 2
+            </span>
+            <p className="mt-1 font-display text-xl font-bold text-foreground">
+              $200,000 USD — 5 Years
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Qualifying real estate purchase (primary route) or eligible bank deposit investment for a 5-year residence permit option.
+            </p>
+          </div>
+          <div className="rounded-lg border border-brass/40 bg-brass/5 p-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-brass">
+              Turkish Citizenship Option
+            </span>
+            <p className="mt-1 font-display text-xl font-bold text-foreground">
+              $400,000 USD — Citizenship
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Qualifying real estate held for 3 years under Turkish Citizenship by Investment regulations. Separate from residence permit options.
+            </p>
+          </div>
+          <div className="md:col-span-3 border-t border-border/60 pt-4 text-xs leading-relaxed text-muted-foreground flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
+            <p className="m-0">
+              These calculations are estimates for informational purposes only. Actual costs, rental income, taxes, and returns may vary depending on the property, location, market conditions, and individual circumstances. Eligibility, investment requirements, residence permit duration, and approval are subject to applicable Turkish laws and regulations. Requirements may change, and approval is not guaranteed.
+            </p>
+          </div>
+        </div>
 
         {/* Global Bottom Advisory Callout */}
         <div className="mt-16 rounded-xs border border-border/80 bg-primary p-8 md:p-12 text-on-dark shadow-xl relative overflow-hidden">
