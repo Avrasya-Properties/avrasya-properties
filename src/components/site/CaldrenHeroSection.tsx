@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import { CaldrenViewingModal } from "@/components/framer/CaldrenViewingModal";
-import type { SiteSettings } from "@/admin/demo";
+import { DEFAULT_SITE_SETTINGS, useSiteSettings, type SiteSettings } from "@/admin/demo";
 import { recordPublicEnquiry } from "@/admin/store";
 import type { PropertyRecord } from "@/data/properties";
 import { useTranslation } from "@/hooks/useLanguage";
@@ -68,6 +68,8 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   t: propT,
   featuredProperty,
 }) => {
+  const storeSettings = useSiteSettings();
+  const activeSettings = settings ?? storeSettings;
   const { t: hookT, locale: hookLocale } = useTranslation();
   const t =
     propT && typeof propT === "object" && "heroShowcase" in propT && propT.heroShowcase
@@ -89,12 +91,20 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   const skylineRef = useRef<HTMLDivElement>(null);
   const glazeRef = useRef<HTMLDivElement>(null);
 
+  const heroMainTitle =
+    typeof activeSettings?.websiteDesign?.["heroMainTitle"] === "string" &&
+    activeSettings.websiteDesign["heroMainTitle"].trim().length > 0
+      ? activeSettings.websiteDesign["heroMainTitle"].trim()
+      : "";
+
   const rawTitle = featuredProperty?.marketing_title?.trim();
-  const pinTitle = rawTitle
-    ? rawTitle.length > 22
-      ? "AVRASYA RESIDENCES"
-      : rawTitle.toUpperCase()
-    : "AURELIA RESIDENCES";
+  const pinTitle = heroMainTitle
+    ? heroMainTitle.toUpperCase()
+    : rawTitle
+      ? rawTitle.length > 22
+        ? "AVRASYA RESIDENCES"
+        : rawTitle.toUpperCase()
+      : "AURELIA RESIDENCES";
 
   const pinSubtitle = featuredProperty
     ? `${featuredProperty.location_label || featuredProperty.city} · ${
@@ -108,10 +118,22 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   const DEFAULT_HERO_SUBTITLE =
     "Discover exceptional homes and investment opportunities across Türkiye, with trusted guidance at every step.";
 
+  const DEFAULT_EYEBROWS = new Set(["Istanbul Portfolio Collection", "Istanbul · Türkiye"]);
+  const rawEyebrow =
+    (typeof activeSettings?.websiteDesign?.["eyebrowText"] === "string"
+      ? activeSettings.websiteDesign["eyebrowText"].trim()
+      : "") ||
+    (typeof activeSettings?.eyebrowText === "string" ? activeSettings.eyebrowText.trim() : "");
+  const isCustomEyebrow = Boolean(rawEyebrow && !DEFAULT_EYEBROWS.has(rawEyebrow));
+  const topBarText =
+    activeLocale !== "en" && !isCustomEyebrow
+      ? t.heroShowcase.topBar
+      : rawEyebrow || t.heroShowcase.topBar;
+
   const rawHeadline =
-    (typeof settings?.websiteDesign?.["heroHeadline"] === "string"
-      ? (settings.websiteDesign["heroHeadline"] as string)
-      : "") || settings?.heroHeadline;
+    (typeof activeSettings?.websiteDesign?.["heroHeadline"] === "string"
+      ? (activeSettings.websiteDesign["heroHeadline"] as string)
+      : "") || activeSettings?.heroHeadline;
   const legacyDefaultHeadlines = new Set([
     "Curated Offers & Developments in Istanbul.",
     DEFAULT_HERO_HEADLINE,
@@ -138,9 +160,9 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
   );
 
   const rawHeroSubtitle =
-    (typeof settings?.websiteDesign?.["heroSubtitle"] === "string"
-      ? (settings.websiteDesign["heroSubtitle"] as string)
-      : "") || settings?.heroSubtitle;
+    (typeof activeSettings?.websiteDesign?.["heroSubtitle"] === "string"
+      ? (activeSettings.websiteDesign["heroSubtitle"] as string)
+      : "") || activeSettings?.heroSubtitle;
   const legacyDefaultSubtitles = new Set([
     "Source-backed investment opportunities across central and Asian-side Istanbul. Every property is subject to preliminary title deed, zoning, and legal clearance before acquisition.",
     "Residences, penthouses and new developments selected for architecture, address and light.",
@@ -157,9 +179,9 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         : DEFAULT_HERO_SUBTITLE;
 
   const heroMainImage =
-    (typeof settings?.websiteDesign?.["heroMain"] === "string" &&
-    settings.websiteDesign["heroMain"].trim().length > 0
-      ? (settings.websiteDesign["heroMain"] as string)
+    (typeof activeSettings?.websiteDesign?.["heroMain"] === "string" &&
+    activeSettings.websiteDesign["heroMain"].trim().length > 0
+      ? (activeSettings.websiteDesign["heroMain"] as string)
       : "") ||
     resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.towerSkyline) ||
     "/images/hero-building-avrasya.png";
@@ -403,7 +425,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         className="relative z-[2] flex h-[44px] sm:h-[48px] w-full items-center justify-center px-4 text-center"
       >
         <p className="text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.22em] text-white/85">
-          {t.heroShowcase.topBar}
+          {topBarText}
         </p>
       </div>
 
@@ -484,7 +506,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <Link
                 to="/properties"
-                className="group inline-flex h-[42px] items-center gap-[10px] rounded-full bg-[#163038] py-[5px] pr-[5px] pl-[16px] text-[12.5px] font-medium text-white no-underline shadow-md transition-all duration-300 hover:bg-[#10785F] active:scale-[0.98]"
+                className="group inline-flex h-[42px] items-center gap-[10px] rounded-full bg-[#163038] py-[5px] pr-[5px] pl-[16px] text-[12.5px] font-medium text-white no-underline shadow-md transition-transform duration-200 hover:bg-[#10785F] active:scale-[0.98]"
               >
                 <span>{t.heroShowcase.exploreProperties}</span>
                 <span className="flex h-[32px] w-[32px] items-center justify-center rounded-full bg-white text-[#163038] transition-transform duration-300 group-hover:translate-x-0.5">
@@ -506,7 +528,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
 
               <Link
                 to="/contact"
-                className="inline-flex h-[42px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-4 text-[12.5px] font-medium text-[#163038] no-underline shadow-xs transition-all duration-300 hover:border-[#163038] hover:bg-[#F9F8F5] active:scale-[0.98]"
+                className="inline-flex h-[42px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-4 text-[12.5px] font-medium text-[#163038] no-underline shadow-xs transition-transform duration-200 hover:border-[#163038] hover:bg-[#F9F8F5] active:scale-[0.98]"
               >
                 {activeLocale === "en"
                   ? "Book a Consultation"
@@ -581,7 +603,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             >
               <Link
                 to="/properties"
-                className="group inline-flex h-[46px] items-center gap-[14px] rounded-full bg-[#163038] py-[6px] pr-[6px] pl-[22px] text-[13px] font-medium text-white no-underline shadow-md transition-all duration-300 hover:bg-[#10785F] hover:shadow-lg"
+                className="group inline-flex h-[46px] items-center gap-[14px] rounded-full bg-[#163038] py-[6px] pr-[6px] pl-[22px] text-[13px] font-medium text-white no-underline shadow-md transition-transform duration-200 hover:bg-[#10785F] hover:shadow-lg"
               >
                 <span>{t.heroShowcase.exploreProperties}</span>
                 <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white text-[#163038] transition-transform duration-300 group-hover:translate-x-0.5">
@@ -603,7 +625,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
 
               <Link
                 to="/contact"
-                className="inline-flex h-[46px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-6 text-[13px] font-medium text-[#163038] no-underline shadow-xs transition-all duration-300 hover:border-[#163038] hover:bg-[#F9F8F5] hover:shadow-sm"
+                className="inline-flex h-[46px] items-center justify-center rounded-full border border-[#163038]/25 bg-white px-6 text-[13px] font-medium text-[#163038] no-underline shadow-xs transition-transform duration-200 hover:border-[#163038] hover:bg-[#F9F8F5] hover:shadow-sm"
               >
                 {activeLocale === "en"
                   ? "Book a Consultation"
@@ -738,7 +760,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
               >
                 <img
                   src={heroMainImage}
-                  alt={PLACEHOLDER_IMAGES.hero.towerSkyline.alt}
+                  alt={heroMainTitle || PLACEHOLDER_IMAGES.hero.towerSkyline.alt}
                   className="block h-auto w-full min-w-full object-cover object-bottom select-none pointer-events-none"
                   loading="eager"
                   fetchPriority="high"
@@ -773,8 +795,8 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             ? `${featuredProperty.location_label || featuredProperty.city} · Türkiye`
             : "Beşiktaş · Istanbul, Türkiye"
         }
-        agentEmail={settings?.email ?? ""}
-        agentPhone={settings?.phone ?? ""}
+        agentEmail={activeSettings?.email ?? ""}
+        agentPhone={activeSettings?.phone ?? ""}
         onSubmitInquiry={handleViewingSubmit}
       />
     </section>

@@ -1,6 +1,7 @@
 import { ManagedPage } from "@/components/site/ManagedPage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useFaqs } from "@/data/live";
 import { useTranslation } from "@/hooks/useLanguage";
 import {
   ArrowRight,
@@ -68,7 +69,25 @@ export function CitizenshipPage() {
     { title: t.citizenship.req4Title, desc: t.citizenship.req4Desc },
   ];
 
-  const faqs = t.services.faqs.map((f) => [f.q, f.a] as [string, string]);
+  const faqQuery = useFaqs();
+  const liveCitizenshipFaqs = (faqQuery.data ?? [])
+    .filter((f) => {
+      if (!f.question || !f.answer) return false;
+      const cat = (f.category ?? "").toLowerCase();
+      return (
+        !cat ||
+        cat.includes("citizen") ||
+        cat.includes("cbi") ||
+        cat.includes("residen") ||
+        cat.includes("legal")
+      );
+    })
+    .map((f) => [f.question, f.answer] as [string, string]);
+
+  const faqs =
+    locale === "en" && liveCitizenshipFaqs.length > 0
+      ? liveCitizenshipFaqs
+      : t.services.faqs.map((f) => [f.q, f.a] as [string, string]);
 
   const steps = [
     {

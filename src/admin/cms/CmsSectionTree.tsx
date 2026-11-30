@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   ArrowUp,
   ArrowDown,
@@ -6,12 +7,8 @@ import {
   EyeOff,
   Plus,
   Trash2,
-  GripVertical,
   Layers,
   Sparkles,
-  Check,
-  X,
-  FileText,
 } from "lucide-react";
 import {
   Dialog,
@@ -21,22 +18,30 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { CmsSection } from "./types";
-import { moveSectionUp, moveSectionDown } from "./types";
+import {
+  SECTION_PRESETS,
+  describeSectionSlot,
+  moveSectionDown,
+  moveSectionUp,
+  slugifySectionKey,
+} from "./types";
 
 interface CmsSectionTreeProps {
   sections: CmsSection[];
   activeSectionId: string | null;
+  pageTitle?: string | undefined;
   onSelectSection: (id: string) => void;
   onReorder: (sections: CmsSection[]) => void;
   onToggleVisibility: (id: string) => void;
   onAddSection: (key: string, title: string) => void;
   onDeleteSection: (id: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function CmsSectionTree({
   sections,
   activeSectionId,
+  pageTitle,
   onSelectSection,
   onReorder,
   onToggleVisibility,
@@ -47,22 +52,42 @@ export function CmsSectionTree({
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [newKey, setNewKey] = useState("");
   const [newTitle, setNewTitle] = useState("");
+  const [keyManuallyEdited, setKeyManuallyEdited] = useState(false);
 
   const sortedSections = [...sections].sort((a, b) => a.sort_order - b.sort_order);
 
+  const handleTitleInput = (val: string) => {
+    setNewTitle(val);
+    if (!keyManuallyEdited) {
+      setNewKey(slugifySectionKey(val));
+    }
+  };
+
+  const handlePickPreset = (preset: (typeof SECTION_PRESETS)[number]) => {
+    setNewTitle(preset.defaultTitle);
+    const existingKeys = new Set(sections.map((s) => s.section_key));
+    let candidateKey = preset.key;
+    let suffix = 2;
+    while (existingKeys.has(candidateKey)) {
+      candidateKey = `${preset.key}-${suffix}`;
+      suffix += 1;
+    }
+    setNewKey(candidateKey);
+    setKeyManuallyEdited(false);
+  };
+
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newKey.trim() || !newTitle.trim()) {
-      alert("Section key and title are required.");
+    const cleanTitle = newTitle.trim();
+    const cleanKey = slugifySectionKey(newKey || cleanTitle);
+    if (!cleanKey || !cleanTitle) {
+      toast.error("Please enter a section title and identifier.");
       return;
     }
-    const cleanKey = newKey
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "-");
-    onAddSection(cleanKey, newTitle.trim());
+    onAddSection(cleanKey, cleanTitle);
     setNewKey("");
     setNewTitle("");
+    setKeyManuallyEdited(false);
     setAddModalOpen(false);
   };
 
@@ -108,20 +133,21 @@ export function CmsSectionTree({
           sortedSections.map((sec, index) => {
             const isActive = activeSectionId === sec.id;
             const cardCount = sec.content_json.repeatable_items?.length || 0;
+            const slotDescription = describeSectionSlot(sec.section_key, sec.sort_order, pageTitle);
 
             return (
               <div
                 key={sec.id}
                 onClick={() => onSelectSection(sec.id)}
-                className={`group relative flex cursor-pointer items-center justify-between rounded-lg border p-2.5 transition-all ${
+                className={`group relative flex cursor-pointer items-start justify-between gap-2 rounded-lg border p-2.5 transition-all ${
                   isActive
                     ? "border-brass bg-brass/10 shadow-xs"
                     : "border-border bg-card hover:border-brass/40"
                 } ${!sec.is_visible ? "opacity-60 bg-muted/30" : ""}`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-start gap-2.5 min-w-0">
                   {/* Order Number Badge */}
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-mono font-bold text-muted-foreground">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-mono font-bold text-muted-foreground">
                     #{sec.sort_order}
                   </span>
 
@@ -137,7 +163,10 @@ export function CmsSectionTree({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground line-clamp-2">
+                      {slotDescription}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted-foreground/80">
                       <span className="font-mono">{sec.section_key}</span>
                       {cardCount > 0 && <span>· {cardCount} cards</span>}
                     </div>
@@ -152,8 +181,9 @@ export function CmsSectionTree({
                   {/* Visibility Toggle */}
                   <button
                     type="button"
+                    disabled={disabled}
                     onClick={() => onToggleVisibility(sec.id)}
-                    className={`rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground ${
+                    className={`rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 ${
                       !sec.is_visible ? "text-amber-500" : ""
                     }`}
                     title={sec.is_visible ? "Hide section" : "Show section"}
@@ -192,7 +222,7 @@ export function CmsSectionTree({
                     type="button"
                     disabled={disabled}
                     onClick={() => onDeleteSection(sec.id)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"
                     title="Delete section"
                   >
                     <Trash2 className="size-3.5" />
@@ -206,7 +236,7 @@ export function CmsSectionTree({
 
       {/* Add Section Modal */}
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <form onSubmit={handleAddSubmit}>
             <DialogHeader>
               <DialogTitle className="text-sm font-semibold">Add New Page Section</DialogTitle>
@@ -214,17 +244,25 @@ export function CmsSectionTree({
 
             <div className="space-y-4 py-4">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1">
-                  Section Key / Identifier (e.g. hero, highlights, testimonials) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newKey}
-                  onChange={(e) => setNewKey(e.target.value)}
-                  placeholder="e.g. highlights"
-                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:border-brass focus:outline-none"
-                />
+                <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-2">
+                  <Sparkles className="size-3.5 text-brass" />
+                  <span>Quick-Pick Section Presets</span>
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {SECTION_PRESETS.map((preset) => (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => handlePickPreset(preset)}
+                      className="rounded-lg border border-border bg-muted/20 p-2 text-left transition-colors hover:border-brass hover:bg-brass/5"
+                    >
+                      <div className="text-xs font-semibold text-foreground">{preset.label}</div>
+                      <div className="mt-0.5 text-[10px] text-muted-foreground line-clamp-2">
+                        {preset.description}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
@@ -235,9 +273,26 @@ export function CmsSectionTree({
                   type="text"
                   required
                   value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
+                  onChange={(e) => handleTitleInput(e.target.value)}
                   placeholder="e.g. Architectural Excellence & Investment Highlights"
                   className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:border-brass focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  Section Identifier (auto-generated from title) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newKey}
+                  onChange={(e) => {
+                    setKeyManuallyEdited(true);
+                    setNewKey(e.target.value);
+                  }}
+                  placeholder="e.g. highlights"
+                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs font-mono text-foreground focus:border-brass focus:outline-none"
                 />
               </div>
             </div>

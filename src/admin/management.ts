@@ -2,6 +2,7 @@ import { websiteChanged } from "@/lib/website-sync";
 import { DEMO_MODE, supabase } from "@/lib/supabase";
 import { fetchRows, refresh, rpc } from "./remote";
 import type { Row } from "./mappers";
+import { PUBLIC_PAGES } from "./cms/types";
 export type Field = {
   key: string;
   label: string;
@@ -240,6 +241,8 @@ export const MODULES = [
           "about",
           "services",
           "citizenship",
+          "locations",
+          "properties",
           "why-turkiye",
           "investment-in-turkiye",
           "investment-catalog",
@@ -754,6 +757,50 @@ const DEFAULT_DEMO_DATA: Record<string, Row[]> = {
         "Connect directly with Bar-certified real estate advisors and portfolio specialists at our Üsküdar and Şişli offices.",
       published_status: "Published",
     },
+    {
+      id: "cp-8",
+      slug: "locations",
+      title: "Istanbul Locations & Districts",
+      meta_description:
+        "Explore European and Asian Istanbul districts, Bosphorus corridors, and emerging investment zones.",
+      published_status: "Published",
+    },
+    {
+      id: "cp-9",
+      slug: "properties",
+      title: "Property Portfolio",
+      meta_description:
+        "Browse verified Istanbul residences, villas, and citizenship-eligible investment opportunities.",
+      published_status: "Published",
+    },
+    {
+      id: "cp-10",
+      slug: "privacy-policy",
+      title: "Privacy Policy",
+      meta_description: "Privacy policy and KVKK data protection disclosures for Avrasya Properties.",
+      published_status: "Published",
+    },
+    {
+      id: "cp-11",
+      slug: "terms",
+      title: "Terms & Conditions",
+      meta_description: "Terms of use and advisory disclosures for Avrasya Properties.",
+      published_status: "Published",
+    },
+    {
+      id: "cp-12",
+      slug: "cookie-policy",
+      title: "Cookie Policy",
+      meta_description: "Cookie usage and browser storage notice for Avrasya Properties.",
+      published_status: "Published",
+    },
+    {
+      id: "cp-13",
+      slug: "investment-disclaimer",
+      title: "Investment Disclaimer",
+      meta_description: "Regulatory and real estate investment disclaimer for Avrasya Properties.",
+      published_status: "Published",
+    },
   ],
   content_sections: [
     {
@@ -994,15 +1041,57 @@ const DEFAULT_DEMO_DATA: Record<string, Row[]> = {
   ],
 };
 
+function ensureSeededContentPages(store: Record<string, Row[]>): Record<string, Row[]> {
+  const existingPages = Array.isArray(store["content_pages"]) ? [...store["content_pages"]] : [];
+  const existingSlugs = new Set(existingPages.map((p) => String(p["slug"] ?? "")));
+  const defaultsBySlug = new Map(
+    (DEFAULT_DEMO_DATA["content_pages"] || []).map((p) => [String(p["slug"] ?? ""), p]),
+  );
+
+  for (const page of PUBLIC_PAGES) {
+    const slug = String(page.slug);
+    if (!existingSlugs.has(slug)) {
+      const seeded = defaultsBySlug.get(slug);
+      existingPages.push(
+        seeded
+          ? { ...seeded }
+          : {
+              id: `cp-${slug}`,
+              slug,
+              title: page.title,
+              meta_description: `${page.title} — Avrasya Properties.`,
+              published_status: "Published",
+            },
+      );
+      existingSlugs.add(slug);
+    }
+  }
+
+  for (const requiredSlug of ["locations", "properties"]) {
+    if (!existingSlugs.has(requiredSlug)) {
+      const seeded = defaultsBySlug.get(requiredSlug);
+      if (seeded) {
+        existingPages.push({ ...seeded });
+        existingSlugs.add(requiredSlug);
+      }
+    }
+  }
+
+  store["content_pages"] = existingPages;
+  return store;
+}
+
 function getDemoStore(): Record<string, Row[]> {
-  if (typeof window === "undefined") return DEFAULT_DEMO_DATA;
+  if (typeof window === "undefined") {
+    return ensureSeededContentPages(JSON.parse(JSON.stringify(DEFAULT_DEMO_DATA)) as Record<string, Row[]>);
+  }
   try {
     const raw = localStorage.getItem(DEMO_STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return ensureSeededContentPages(JSON.parse(raw) as Record<string, Row[]>);
   } catch {
     /* intentionally ignored */
   }
-  return DEFAULT_DEMO_DATA;
+  return ensureSeededContentPages(JSON.parse(JSON.stringify(DEFAULT_DEMO_DATA)) as Record<string, Row[]>);
 }
 
 function saveDemoStore(store: Record<string, Row[]>) {
@@ -1018,7 +1107,17 @@ function saveDemoStore(store: Record<string, Row[]>) {
 export async function managedRows(table: string): Promise<Row[]> {
   if (DEMO_MODE) {
     const store = getDemoStore();
-    return store[table] || [];
+    const rows = store[table] || [];
+    if (table === "content_sections") {
+      return rows.map((r) => {
+        const content = (r["content_json"] || {}) as Row;
+        return {
+          ...r,
+          is_visible: content["is_visible"] !== false && r["is_visible"] !== false,
+        };
+      });
+    }
+    return rows;
   }
   if (
     !MODULES.some((m) => m.table === table) &&
@@ -1034,7 +1133,22 @@ export async function saveManaged(table: string, data: Row, original: Row | null
   const payload: Row = {};
   for (const field of module.fields) {
     if (!field.key.startsWith("_") && field.key in data) payload[field.key] = data[field.key];
-    if (field.required && !String(data[field.key] ?? "").trim())
+    if (
+      table === "services" &&
+      field.key === "slug" &&
+      !String(data["slug"] ?? "").trim() &&
+      String(data["title"] ?? "").trim()
+    ) {
+      const autoSlug = String(data["title"])
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      if (autoSlug) {
+        payload["slug"] = autoSlug;
+        continue;
+      }
+    }
+    if (field.required && !String(payload[field.key] ?? data[field.key] ?? "").trim())
       throw new Error(field.label + " is required");
   }
   for (const field of module.fields)
@@ -1087,10 +1201,11 @@ export async function saveManaged(table: string, data: Row, original: Row | null
     if (data["_include_enquiry"] !== undefined) {
       contentObj["enquiry"] = data["_include_enquiry"] === true;
     }
-    if (data["is_visible"] !== undefined) {
-      contentObj["is_visible"] = data["is_visible"] !== false;
-      payload["is_visible"] = data["is_visible"] !== false;
-    }
+    contentObj["is_visible"] =
+      data["is_visible"] !== undefined
+        ? data["is_visible"] !== false
+        : contentObj["is_visible"] !== false;
+    delete payload["is_visible"];
     payload["content_json"] = contentObj;
   }
   if (table === "services" && typeof data["process_steps"] === "string") {
@@ -1107,24 +1222,31 @@ export async function saveManaged(table: string, data: Row, original: Row | null
   if (DEMO_MODE) {
     const store = getDemoStore();
     const rows = [...(store[table] || [])];
+    let savedRow: Row;
     if (original) {
       const idx = rows.findIndex((r) => r["id"] === original["id"]);
+      savedRow = { ...original, ...payload, updated_at: new Date().toISOString() };
+      if (table === "content_sections") delete savedRow["is_visible"];
       if (idx !== -1) {
-        rows[idx] = { ...original, ...payload, updated_at: new Date().toISOString() };
+        rows[idx] = savedRow;
+      } else {
+        rows.unshift(savedRow);
       }
     } else {
       const id = `${table.slice(0, 3)}-${crypto.randomUUID()}`;
-      rows.unshift({
+      savedRow = {
         id,
         ...payload,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      });
+      };
+      if (table === "content_sections") delete savedRow["is_visible"];
+      rows.unshift(savedRow);
     }
     store[table] = rows;
     saveDemoStore(store);
     websiteChanged();
-    return;
+    return { id: String(savedRow["id"] ?? ""), row: savedRow };
   }
 
   if (table === "staff_profiles" && !original) {
@@ -1171,10 +1293,12 @@ export async function saveManaged(table: string, data: Row, original: Row | null
       .eq("offer_id", original["offer_id"])
       .eq("amenity_id", original["amenity_id"]);
   if (original && original["updated_at"]) query = query.eq("updated_at", original["updated_at"]);
-  const { error } = await query.select().single();
+  const { data: savedRow, error } = await query.select().single();
   if (error) throw error;
   await refresh();
   websiteChanged();
+  const rowObj = ((savedRow ?? payload) as Row);
+  return { id: String(rowObj["id"] ?? original?.["id"] ?? ""), row: rowObj };
 }
 export async function linkUnit(offerId: string, unitId: string, version: number) {
   await rpc("link_physical_unit", { p_offer: offerId, p_unit: unitId, p_version: version });
@@ -1215,6 +1339,8 @@ export const PAGE_NAMES: Record<string, string> = {
   about: "About us",
   services: "Services",
   citizenship: "Citizenship",
+  locations: "Locations",
+  properties: "Properties",
   "why-turkiye": "Why Türkiye",
   "investment-in-turkiye": "Investing in Türkiye",
   "investment-catalog": "Property brochure",

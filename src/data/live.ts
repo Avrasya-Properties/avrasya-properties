@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { DEMO_MODE, publicSupabase } from "@/lib/supabase";
 import { properties as source, type PropertyRecord } from "./properties";
-import { DEFAULT_SITE_SETTINGS, type Property } from "@/admin/demo";
+import { DEFAULT_SITE_SETTINGS, type Property, type SiteSettings } from "@/admin/demo";
 import { listingPreview } from "@/admin/listing-preview";
 import { decodeSettings, type Row } from "@/admin/mappers";
 const record = z
@@ -41,16 +41,17 @@ export async function loadCatalogue(): Promise<PropertyRecord[]> {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed?.properties)) {
             const demoProps = parsed.properties as Property[];
-            const map = new Map(demoProps.map((p) => [p.slug, p]));
-            const sourceSlugs = new Set(source.map((item) => item.slug));
-            const mapped = source
-              .filter((item) => {
-                const dp = map.get(item.slug);
-                return dp ? dp.publication === "Published" : true;
-              })
-              .map((item) => {
-                const dp = map.get(item.slug);
-                if (!dp) return item;
+            const deletedIds = new Set<string>(
+              Array.isArray(parsed?.deletedPropertyIds)
+                ? (parsed.deletedPropertyIds as string[])
+                : [],
+            );
+            const sourceBySlug = new Map(source.map((item) => [item.slug, item]));
+            return demoProps
+              .filter((dp) => Boolean(dp) && dp.publication === "Published" && !deletedIds.has(dp.id))
+              .map((dp) => {
+                const item = sourceBySlug.get(dp.slug);
+                if (!item) return listingPreview(dp);
                 const preview = listingPreview(dp, { source_record: item });
                 return {
                   ...item,
@@ -59,19 +60,16 @@ export async function loadCatalogue(): Promise<PropertyRecord[]> {
                     ...item.price,
                     ...preview.price,
                     amount: dp.amount !== undefined ? dp.amount : item.price.amount,
-                    currency: (dp.currency as any) || item.price.currency,
+                    currency: dp.currency ?? item.price.currency,
                   },
                   areas: preview.areas.length > 0 ? preview.areas : item.areas,
                   details: {
                     ...item.details,
                     ...preview.details,
+                    featured: dp.featured === true,
                   },
                 };
               });
-            const extra = demoProps
-              .filter((dp) => dp.publication === "Published" && !sourceSlugs.has(dp.slug))
-              .map((dp) => listingPreview(dp));
-            return [...mapped, ...extra];
           }
         }
       } catch {
@@ -107,14 +105,14 @@ export function useCatalogue() {
   });
   return { ...q, properties: q.data || [] };
 }
-export async function loadPublicSettings() {
+export async function loadPublicSettings(): Promise<SiteSettings> {
   if (DEMO_MODE) {
     if (typeof window !== "undefined") {
       try {
         const raw = localStorage.getItem("avrasya-admin-db-v4");
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed?.siteSettings) return parsed.siteSettings;
+          if (parsed?.siteSettings) return parsed.siteSettings as SiteSettings;
         }
       } catch {
         /* intentionally ignored */
@@ -134,8 +132,8 @@ export function usePublicSettings() {
   const q = useQuery({
     queryKey: ["site-settings"],
     queryFn: loadPublicSettings,
-    enabled: !DEMO_MODE,
-    staleTime: 15000,
+    enabled: true,
+    staleTime: DEMO_MODE ? 0 : 15000,
     refetchOnWindowFocus: true,
     refetchInterval: 30000,
   });
@@ -159,17 +157,28 @@ export function useManagedPage(slug: string) {
               const parsed = JSON.parse(raw);
               const page = (parsed?.content_pages || []).find((p: any) => p.slug === slug);
               if (page) {
-                const sections = (parsed?.content_sections || []).filter(
-                  (s: any) => s.page_id === page.id,
-                );
+                const sections = (parsed?.content_sections || [])
+                  .filter((s: any) => s.page_id === page.id)
+                  .sort((a: any, b: any) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
                 return {
                   published: page.published_status === "Published",
                   title: page.title,
                   meta_description: page.meta_description,
-                  sections: sections.map((s: any) => ({
-                    title: s.title,
-                    content_json: s.content_json,
-                  })),
+                  sections: sections.map((s: any) => {
+                    const isVisible =
+                      s.content_json?.is_visible !== false && s.is_visible !== false;
+                    return {
+                      id: s.id,
+                      section_key: s.section_key,
+                      sort_order: s.sort_order,
+                      is_visible: isVisible,
+                      title: s.title,
+                      content_json: {
+                        ...(s.content_json || {}),
+                        is_visible: isVisible,
+                      },
+                    };
+                  }),
                 };
               }
             }
@@ -188,7 +197,7 @@ export function useManagedPage(slug: string) {
         sections?: { title: string | null; content_json: Record<string, unknown> }[];
       } | null;
     },
-    staleTime: 15000,
+    staleTime: DEMO_MODE ? 0 : 15000,
     refetchInterval: 30000,
   });
 }
@@ -254,7 +263,9 @@ export async function getPublishedServices(): Promise<ManagedService[]> {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed?.services)) {
-            return parsed.services.filter((s: any) => s.is_published !== false);
+            return (parsed.services as ManagedService[])
+              .filter((s) => s.is_published !== false)
+              .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
           }
         }
       } catch {
@@ -339,8 +350,15 @@ export function useFaqs() {
             const raw = localStorage.getItem("avrasya_admin_manage_demo_v2");
             if (raw) {
               const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed?.faqs))
-                return parsed.faqs.filter((f: any) => f.is_published !== false);
+              if (Array.isArray(parsed?.faqs)) {
+                return (
+                  parsed.faqs as Array<
+                    ManagedFaq & { is_published?: boolean; sort_order?: number }
+                  >
+                )
+                  .filter((f) => f.is_published !== false)
+                  .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+              }
             }
           } catch {
             /* intentionally ignored */

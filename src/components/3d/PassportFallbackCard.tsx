@@ -183,7 +183,9 @@ export function PassportFallbackCard({ className, interactive = true }: Passport
 
             {/* Middle Titles: Small-Caps Bold Sans-Serif */}
             <div className="mt-3 sm:mt-4 flex flex-col items-center">
+              <span className="sr-only">{t.servicesUi.passportCoverTop}</span>
               <span
+                aria-hidden="true"
                 className="block font-sans font-bold tracking-[0.03em] text-[15px] sm:text-[17px] text-[#F5D871] leading-tight whitespace-nowrap"
                 style={{
                   textShadow: "0 1px 2px rgba(28,0,8,0.6)",
@@ -192,6 +194,7 @@ export function PassportFallbackCard({ className, interactive = true }: Passport
                 {renderSmallCaps(t.servicesUi.passportCoverTop)}
               </span>
               <span
+                aria-hidden="true"
                 className="block font-sans font-bold tracking-[0.03em] text-[12.5px] sm:text-[14px] text-[#EFC85A] mt-1 leading-tight whitespace-nowrap"
                 style={{
                   textShadow: "0 1px 2px rgba(28,0,8,0.6)",

@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Building2,
-  Check,
   Download,
   Globe2,
   RefreshCw,
   Save,
-  Settings2,
   ShieldCheck,
   Upload,
   AlertTriangle,
@@ -35,8 +33,6 @@ import { PageHead, btnGhost, btnPrimary, field } from "@/admin/Shell";
 import { SecuritySettings } from "@/admin/SecuritySettings";
 import { DESIGN_FIELDS } from "@/admin/website-design";
 import { uploadImage } from "@/admin/store";
-import { RegionsEditor } from "@/admin/RegionsEditor";
-import { allDistricts, normalizeRegions } from "@/data/regions";
 import { websiteChanged } from "@/lib/website-sync";
 import { UnsavedChangesDialog } from "@/admin/cms/UnsavedChangesGuard";
 import {
@@ -70,26 +66,21 @@ export const Route = createFileRoute("/admin/settings")({
   component: AdminSettingsPage,
 });
 
-const TABS = [
-  "Company details",
-  "Homepage",
-  "Partners & References",
+export const ADMIN_SETTINGS_TABS = [
+  "Company & Contact",
+  "Homepage & Branding",
   "Navigation & Footer",
-  "SEO & Search",
-  "Website appearance",
-  "Regions",
-  "Search filters",
-  "Exchange rates",
-  "Sign-in and recovery",
-  "Export data",
+  "Partners",
+  "SEO & Filters",
+  "Currency & Citizenship",
+  "Security & Data",
 ] as const;
 
 export function AdminSettingsPage() {
   const db = useDB();
   const user = useSession();
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Company details");
+  const [tab, setTab] = useState<(typeof ADMIN_SETTINGS_TABS)[number]>("Company & Contact");
   const [form, setForm] = useState<SiteSettings>({ ...db.siteSettings });
-  const [newDistrict, setNewDistrict] = useState("");
   const [newLayout, setNewLayout] = useState("");
   const [newBudget, setNewBudget] = useState({ label: "", min: 0, max: 0 });
   const [importJson, setImportJson] = useState("");
@@ -176,10 +167,15 @@ export function AdminSettingsPage() {
     is_visible: true,
   };
   const setHeaderCta = (patch: Partial<HeaderCtaSettings>) => {
+    const next = { ...headerCta, ...patch };
     setDirty(true);
     setForm((prev) => ({
       ...prev,
-      headerCta: { ...headerCta, ...patch },
+      headerCta: next,
+      websiteDesign: {
+        ...prev.websiteDesign,
+        header_cta: JSON.stringify(next),
+      },
     }));
   };
 
@@ -437,6 +433,7 @@ export function AdminSettingsPage() {
             form.websiteDesign?.["footerNote"] ||
             "",
           partners: JSON.stringify(form.partners || partners),
+          header_cta: JSON.stringify(form.headerCta || headerCta),
         },
       };
       await updateSiteSettings(payload, revision.current);
@@ -527,25 +524,33 @@ export function AdminSettingsPage() {
         {!editable && " Your role has read-only access."}
       </p>
       <div className="flex flex-wrap gap-2">
-        {(
-          [
-            ["content_pages", "Website pages"],
-            ["content_sections", "Page sections"],
-            ["services", "Services"],
-            ["faqs", "Questions and answers"],
-            ["catalog_documents", "Brochures"],
-          ] as const
-        ).map(([section, label]) => (
-          <a key={section} href={"/admin/manage?section=" + section} className={btnGhost}>
-            {label}
-          </a>
-        ))}
+        <a href="/admin/cms" className={btnGhost}>
+          Page Builder
+        </a>
+        <a href="/admin/regions" className={btnGhost}>
+          Cities &amp; Regions
+        </a>
+        {!DEMO_ENABLED &&
+          (
+            [
+              ["content_pages", "Website pages"],
+              ["content_sections", "Page sections"],
+              ["services", "Services"],
+              ["faqs", "Questions and answers"],
+              ["catalog_documents", "Brochures"],
+            ] as const
+          ).map(([section, label]) => (
+            <a key={section} href={"/admin/manage?section=" + section} className={btnGhost}>
+              {label}
+            </a>
+          ))}
       </div>
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 border-b">
-        {TABS.map((t) => (
+        {ADMIN_SETTINGS_TABS.map((t) => (
           <button
             key={t}
+            type="button"
             onClick={() => setTab(t)}
             className={`shrink-0 whitespace-nowrap px-3.5 py-2 text-sm font-medium transition-colors ${
               tab === t
@@ -558,67 +563,9 @@ export function AdminSettingsPage() {
         ))}
       </div>
 
-      {tab === "Sign-in and recovery" &&
-        (isAdmin && !DEMO_ENABLED ? (
-          <SecuritySettings />
-        ) : (
-          <p>Sign-in settings are available to the live account owner.</p>
-        ))}
       <fieldset id="cms-fields" disabled={!editable} className="min-w-0">
-        {tab === "Website appearance" && (
-          <div className="max-w-4xl space-y-5 rounded border bg-card p-5">
-            <h2 className="font-semibold">Website images and footer</h2>
-            <p className="text-sm text-muted-foreground">
-              Use image links or upload JPEG, PNG or WebP files under 5 MB. Leave an image link
-              empty to use the original branding. Save website settings to apply your changes.
-            </p>
-            {DESIGN_FIELDS.map((design) => (
-              <label key={design.key} className="block text-sm">
-                {design.label}
-                <input
-                  className={field}
-                  value={form.websiteDesign?.[design.key] || ""}
-                  onChange={(e) =>
-                    setField("websiteDesign", {
-                      ...form.websiteDesign,
-                      [design.key]: e.target.value,
-                    })
-                  }
-                />
-                {"image" in design && design.image && (
-                  <>
-                    <input
-                      aria-label={"Upload " + design.label.toLowerCase()}
-                      className="mt-2 block max-w-full text-xs"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        try {
-                          const url = await uploadImage(file);
-                          setField("websiteDesign", { ...form.websiteDesign, [design.key]: url });
-                          toast.success("Image uploaded. Save settings to apply it.");
-                        } catch (error) {
-                          toast.error((error as Error).message);
-                        }
-                      }}
-                    />
-                    {form.websiteDesign?.[design.key] && (
-                      <img
-                        src={form.websiteDesign[design.key]}
-                        alt={design.label}
-                        className="mt-3 max-h-36 max-w-full rounded border bg-muted object-contain"
-                      />
-                    )}
-                  </>
-                )}
-              </label>
-            ))}
-          </div>
-        )}
-        {/* TAB 1: Company details */}
-        {tab === "Company details" && (
+        {/* TAB 1: Company & Contact */}
+        {tab === "Company & Contact" && (
           <div className="max-w-4xl space-y-6">
             <div className="rounded-xl border bg-card p-6">
               <h2 className="text-base font-semibold text-foreground flex items-center gap-2 mb-4">
@@ -780,8 +727,8 @@ export function AdminSettingsPage() {
           </div>
         )}
 
-        {/* TAB 2: Homepage */}
-        {tab === "Homepage" && (
+        {/* TAB 2: Homepage & Branding */}
+        {tab === "Homepage & Branding" && (
           <div className="max-w-4xl space-y-6">
             <div className="rounded-xl border bg-card p-6">
               <h2 className="text-base font-semibold text-foreground mb-4">
@@ -829,41 +776,6 @@ export function AdminSettingsPage() {
                     value={form.heroSubtitle}
                     onChange={(e) => setField("heroSubtitle", e.target.value)}
                   />
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border bg-card p-6">
-              <h2 className="text-base font-semibold text-foreground mb-4">
-                Citizenship investment amount
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 items-center">
-                <div>
-                  <label
-                    htmlFor="cms-cbiThresholdUsd"
-                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1"
-                  >
-                    Turkish CBI Minimum Threshold (USD)
-                  </label>
-                  <input
-                    id="cms-cbiThresholdUsd"
-                    type="number"
-                    className={field}
-                    value={form.cbiThresholdUsd}
-                    onChange={(e) => setField("cbiThresholdUsd", Number(e.target.value) || 400000)}
-                  />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Reference value only. Confirm current programme requirements with the client’s
-                    legal advisor before publication.
-                  </p>
-                </div>
-                <div className="rounded-lg border bg-muted/40 p-4">
-                  <p className="text-xs font-semibold text-foreground">Current Rule Active:</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    The configured reference is <b>${form.cbiThresholdUsd.toLocaleString()}</b>. A
-                    listing price alone does not verify citizenship eligibility; record a separate
-                    legal review.
-                  </p>
                 </div>
               </div>
             </div>
@@ -1100,11 +1012,66 @@ export function AdminSettingsPage() {
                 )}
               </div>
             </div>
+
+            <div className="rounded-xl border bg-card p-6 space-y-5">
+              <div>
+                <h2 className="text-base font-semibold text-foreground">
+                  Website images, logos &amp; branding copy
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Use image links or upload JPEG, PNG or WebP files under 5 MB. Leave an image link
+                  empty to use the original branding. Save website settings to apply your changes.
+                </p>
+              </div>
+              {DESIGN_FIELDS.map((design) => (
+                <label key={design.key} className="block text-sm">
+                  {design.label}
+                  <input
+                    className={field}
+                    value={form.websiteDesign?.[design.key] || ""}
+                    onChange={(e) =>
+                      setField("websiteDesign", {
+                        ...form.websiteDesign,
+                        [design.key]: e.target.value,
+                      })
+                    }
+                  />
+                  {"image" in design && design.image && (
+                    <>
+                      <input
+                        aria-label={"Upload " + design.label.toLowerCase()}
+                        className="mt-2 block max-w-full text-xs"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const url = await uploadImage(file);
+                            setField("websiteDesign", { ...form.websiteDesign, [design.key]: url });
+                            toast.success("Image uploaded. Save settings to apply it.");
+                          } catch (error) {
+                            toast.error((error as Error).message);
+                          }
+                        }}
+                      />
+                      {form.websiteDesign?.[design.key] && (
+                        <img
+                          src={form.websiteDesign[design.key]}
+                          alt={design.label}
+                          className="mt-3 max-h-36 max-w-full rounded border bg-muted object-contain"
+                        />
+                      )}
+                    </>
+                  )}
+                </label>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* TAB: Partners & References */}
-        {tab === "Partners & References" && (
+        {/* TAB: Partners */}
+        {tab === "Partners" && (
           <div className="max-w-4xl space-y-6">
             {/* Active Partners List Card */}
             <div className="rounded-xl border bg-card p-6 shadow-xs">
@@ -1795,9 +1762,29 @@ export function AdminSettingsPage() {
           </div>
         )}
 
-        {/* TAB: SEO & Search */}
-        {tab === "SEO & Search" && (
+        {/* TAB: SEO & Filters */}
+        {tab === "SEO & Filters" && (
           <div className="max-w-4xl space-y-6">
+            {/* Card: Regions & Locations Redirect */}
+            <div className="rounded-xl border bg-card p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+                    <MapPin className="h-4 w-4 text-brass" />
+                    <span>Regions &amp; Districts</span>
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Cities, districts, hero banners, and regional SEO are managed in the dedicated
+                    Regions editor ({form.regions?.length || 0} regions,{" "}
+                    {form.districts?.length || 0} districts).
+                  </p>
+                </div>
+                <a href="/admin/regions" className={btnPrimary + " whitespace-nowrap"}>
+                  Manage Regions &amp; Locations -&gt;
+                </a>
+              </div>
+            </div>
+
             {/* Card: Google Search Preview */}
             <div className="rounded-xl border bg-card p-6 shadow-xs">
               <div className="flex items-start justify-between gap-4 mb-4">
@@ -2059,47 +2046,7 @@ export function AdminSettingsPage() {
                 </div>
               </div>
             </div>
-          </div>
-        )}
 
-        {/* Regions: cities/areas with their own districts, pages and filters */}
-        {tab === "Regions" && (
-          <RegionsEditor
-            regions={
-              form.regions && form.regions.length
-                ? form.regions
-                : normalizeRegions([], form.districts)
-            }
-            disabled={!editable}
-            onChange={(next) => {
-              setDirty(true);
-              setForm((prev) => ({ ...prev, regions: next, districts: allDistricts(next) }));
-            }}
-          />
-        )}
-
-        {/* TAB 3: Search filters (Regions, Apartment Layouts, Budgets) */}
-        {tab === "Search filters" && (
-          <div className="max-w-4xl space-y-6">
-            {/* Districts are managed per region now */}
-            <div className="rounded-xl border bg-card p-6">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-                <MapPin className="h-4 w-4 text-brass" />
-                <span>Regions and districts</span>
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Districts now belong to a region ({form.regions?.length || 0} configured,{" "}
-                {form.districts?.length || 0} districts in total). Add or edit them in the Regions
-                tab.
-              </p>
-              <button
-                type="button"
-                onClick={() => setTab("Regions")}
-                className={btnGhost + " mt-3"}
-              >
-                Open Regions
-              </button>
-            </div>
             {/* Card 2: Apartment Layouts */}
             <div className="rounded-xl border bg-card p-6">
               <div className="flex items-start justify-between gap-4 mb-4">
@@ -2347,9 +2294,44 @@ export function AdminSettingsPage() {
           </div>
         )}
 
-        {/* TAB 3: Exchange rates */}
-        {tab === "Exchange rates" && (
+        {/* TAB: Currency & Citizenship */}
+        {tab === "Currency & Citizenship" && (
           <div className="max-w-4xl space-y-6">
+            <div className="rounded-xl border bg-card p-6">
+              <h2 className="text-base font-semibold text-foreground mb-4">
+                Citizenship investment amount
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 items-center">
+                <div>
+                  <label
+                    htmlFor="cms-cbiThresholdUsd"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1"
+                  >
+                    Turkish CBI Minimum Threshold (USD)
+                  </label>
+                  <input
+                    id="cms-cbiThresholdUsd"
+                    type="number"
+                    className={field}
+                    value={form.cbiThresholdUsd}
+                    onChange={(e) => setField("cbiThresholdUsd", Number(e.target.value) || 400000)}
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Reference value only. Confirm current programme requirements with the client’s
+                    legal advisor before publication.
+                  </p>
+                </div>
+                <div className="rounded-lg border bg-muted/40 p-4">
+                  <p className="text-xs font-semibold text-foreground">Current Rule Active:</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    The configured reference is <b>${form.cbiThresholdUsd.toLocaleString()}</b>. A
+                    listing price alone does not verify citizenship eligibility; record a separate
+                    legal review.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="rounded-xl border bg-card p-6">
               <h2 className="text-base font-semibold text-foreground mb-4">Exchange rates</h2>
               <div className="space-y-4">
@@ -2422,9 +2404,22 @@ export function AdminSettingsPage() {
           </div>
         )}
       </fieldset>
-      {/* TAB 4: Export data */}
-      {tab === "Export data" && (
+      {/* TAB: Security & Data */}
+      {tab === "Security & Data" && (
         <div className="max-w-4xl space-y-6">
+          <div className="rounded-xl border bg-card p-6">
+            <h2 className="text-base font-semibold text-foreground mb-3">
+              Sign-in &amp; Account Recovery
+            </h2>
+            {isAdmin && !DEMO_ENABLED ? (
+              <SecuritySettings />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Sign-in settings are available to the live account owner.
+              </p>
+            )}
+          </div>
+
           <div className="rounded-xl border bg-card p-6">
             <h2 className="text-base font-semibold text-foreground mb-4">Download your records</h2>
             <p className="text-sm text-muted-foreground mb-4">

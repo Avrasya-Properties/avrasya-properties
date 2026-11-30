@@ -12,6 +12,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { Magnetic } from "./Motion";
 import { useSiteSettings } from "@/admin/store";
+import { sanitizeSafeUrl } from "@/lib/security";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import { PageIdentityLineArt } from "./PageIdentityLineArt";
 import { AnnouncementTicker } from "./AnnouncementTicker";
@@ -30,8 +31,8 @@ export function Logo({
   const { isDark } = useTheme();
   const isLight = variant === "light" || (variant === "auto" && isDark);
   const settings = useSiteSettings();
-  const configuredLight = settings.websiteDesign?.["logoLight"];
-  const configuredDark = settings.websiteDesign?.["logoDark"];
+  const configuredLight = settings?.websiteDesign?.["logoLight"];
+  const configuredDark = settings?.websiteDesign?.["logoDark"];
   const lightLogoSrc =
     configuredLight &&
     configuredLight !== "/images/avrasya-logo.svg" &&
@@ -44,6 +45,8 @@ export function Logo({
   return (
     <img
       src={isLight ? lightLogoSrc : darkLogoSrc}
+      data-theme-logo-light={variant === "auto" ? lightLogoSrc : undefined}
+      data-theme-logo-dark={variant === "auto" ? darkLogoSrc : undefined}
       alt="Avrasya Properties Group"
       className={`w-auto shrink-0 select-none object-contain ${className}`}
     />
@@ -82,10 +85,10 @@ export function Header() {
   };
 
   const dynamicNavItems = useMemo(() => {
-    let rawItems = settings.navigationItems;
-    if (!rawItems && typeof settings.websiteDesign?.navigation === "string") {
+    let rawItems = settings?.navigationItems;
+    if (!rawItems && typeof settings?.websiteDesign?.["navigation"] === "string") {
       try {
-        const parsed = JSON.parse(settings.websiteDesign.navigation);
+        const parsed = JSON.parse(settings.websiteDesign["navigation"]);
         if (Array.isArray(parsed)) rawItems = parsed;
       } catch {
         /* intentionally ignored */
@@ -110,10 +113,10 @@ export function Header() {
       { to: "/calculator", label: t.nav.calculator },
       { to: "/about", label: t.nav.about },
     ];
-  }, [settings.navigationItems, settings.websiteDesign?.navigation, t, locale]);
+  }, [settings?.navigationItems, settings?.websiteDesign?.["navigation"], t, locale]);
 
   const ctaConfig = useMemo(() => {
-    const rawCta = settings.headerCta;
+    const rawCta = settings?.headerCta;
     if (rawCta) {
       const trimmed = rawCta.label?.trim() || "";
       const localizedLabel =
@@ -177,7 +180,7 @@ export function Header() {
       <AnnouncementTicker settings={settings} />
       <header
         data-ink-live
-        className="sticky top-0 z-[1001] border-b border-[#DEE0DD] bg-[#F7F6F2]/95 transition-all duration-300"
+        className="sticky top-0 z-[1001] border-b border-[#DEE0DD] bg-[#F7F6F2]/95"
         style={{ fontFamily: "var(--font-sans)" }}
       >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 xl:gap-3">
@@ -208,7 +211,7 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   data-nav-link
-                  className={`group relative overflow-hidden rounded-full px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap no-underline transition-colors duration-250 ease-out 2xl:px-3 2xl:text-[13px] ${
+                  className={`group relative overflow-hidden rounded-full px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap no-underline 2xl:px-3 2xl:text-[13px] ${
                     active
                       ? "bg-[#163038] text-white shadow-xs"
                       : "text-[#163038] hover:bg-[#163038]/8"
@@ -230,7 +233,7 @@ export function Header() {
                 aria-label={t.nav.displayCurrency}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="cursor-pointer appearance-none rounded-full border border-[#163038]/15 bg-transparent py-1.5 pe-5 ps-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#163038] transition-colors hover:border-[#163038] focus:outline-none"
+                className="cursor-pointer appearance-none rounded-full border border-[#163038]/15 bg-transparent py-1.5 pe-5 ps-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#163038] hover:border-[#163038] focus:outline-none"
               >
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -246,7 +249,7 @@ export function Header() {
               to="/properties"
               search={{ savedOnly: true }}
               title={t.nav.viewShortlist}
-              className="relative flex items-center gap-1 rounded-full border border-[#163038]/15 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] whitespace-nowrap text-[#163038] no-underline transition-colors hover:border-[#163038]"
+              className="relative flex items-center gap-1 rounded-full border border-[#163038]/15 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] whitespace-nowrap text-[#163038] no-underline hover:border-[#163038]"
             >
               <Heart
                 className={`h-3.5 w-3.5 shrink-0 ${
@@ -262,7 +265,7 @@ export function Header() {
             {ctaConfig.is_visible !== false && (
               <Link
                 to={ctaConfig.href || "/contact"}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#163038] bg-[#163038] px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap text-white no-underline shadow-xs transition-colors hover:bg-[#10785F]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#163038] bg-[#163038] px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap text-white no-underline shadow-xs hover:bg-[#10785F]"
               >
                 <span>{ctaConfig.label || t.nav.contact}</span>
                 <span aria-hidden="true" className="rtl:rotate-180">
@@ -431,19 +434,28 @@ export function Footer() {
   const settings = useSiteSettings();
 
   const footerSettings = useMemo(() => {
-    let raw = settings.footerSettings;
-    if (!raw && typeof settings.websiteDesign?.footer === "string") {
+    let raw = settings?.footerSettings;
+    if (!raw && typeof settings?.websiteDesign?.["footer"] === "string") {
       try {
-        const parsed = JSON.parse(settings.websiteDesign.footer);
+        const parsed = JSON.parse(settings.websiteDesign["footer"]);
         if (parsed && typeof parsed === "object") raw = parsed;
       } catch {
         /* intentionally ignored */
       }
     }
     return raw;
-  }, [settings.footerSettings, settings.websiteDesign?.footer]);
+  }, [settings?.footerSettings, settings?.websiteDesign?.["footer"]]);
 
-  const rawFooterNote = footerSettings?.note || settings.websiteDesign?.["footerNote"];
+  const designFooterNote =
+    typeof settings?.websiteDesign?.["footerNote"] === "string"
+      ? settings.websiteDesign["footerNote"].trim()
+      : "";
+  const settingsFooterNote =
+    typeof footerSettings?.note === "string" ? footerSettings.note.trim() : "";
+  const rawFooterNote =
+    designFooterNote && designFooterNote !== "Built to last. Delivered with precision."
+      ? designFooterNote
+      : settingsFooterNote || designFooterNote;
   const isDefaultFooterNote =
     !rawFooterNote ||
     rawFooterNote.replace(/\s+/g, " ").trim() === "Built to last. Delivered with precision.";
@@ -451,6 +463,15 @@ export function Footer() {
     locale !== "en" && isDefaultFooterNote
       ? t.chrome.footerTagline
       : rawFooterNote || t.chrome.footerTagline;
+
+  const rawFooterImage =
+    typeof settings?.websiteDesign?.["footerImage"] === "string"
+      ? settings.websiteDesign["footerImage"].trim()
+      : "";
+  const footerImageSrc =
+    rawFooterImage && (rawFooterImage.startsWith("data:image/") || sanitizeSafeUrl(rawFooterImage))
+      ? rawFooterImage
+      : "";
 
   const rawCopyright = footerSettings?.copyrightText;
   const isDefaultCopyright =
@@ -782,6 +803,15 @@ export function Footer() {
             <p className="text-[14.5px] font-normal leading-[1.5] text-white/85 whitespace-pre-line">
               {footerNote}
             </p>
+            {footerImageSrc && (
+              <img
+                src={footerImageSrc}
+                alt={contact.company}
+                data-footer-image
+                className="mt-1 h-24 w-full max-w-[220px] rounded-lg border border-white/10 object-cover"
+                loading="lazy"
+              />
+            )}
           </div>
 
           {/* Right Columns: Dynamic Navigation Columns + Contact Info Column (.framer-vchq4r) */}

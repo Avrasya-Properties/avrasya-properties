@@ -287,7 +287,33 @@ export function encode(collection: Collection, item: Row): Row {
   }
   return row;
 }
+const SEO_DESIGN_KEYS = [
+  "seo_site_title",
+  "seo_meta_description",
+  "seo_site_url",
+  "seo_og_image",
+  "seo_keywords",
+  "seo_google_verification",
+  "seo_indexing_enabled",
+] as const;
+
+function parseJsonValue<T>(value: unknown): T | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return undefined;
+  }
+}
+
 export function decodeSettings(row: Row): SiteSettings {
+  const rawDesign =
+    row["website_design"] &&
+    typeof row["website_design"] === "object" &&
+    !Array.isArray(row["website_design"])
+      ? { ...(row["website_design"] as Record<string, unknown>) }
+      : {};
+
   const s = Object.fromEntries(
     Object.entries(SETTINGS).map(([key, column]) => [
       key,
@@ -324,63 +350,103 @@ export function decodeSettings(row: Row): SiteSettings {
   );
   s.amenityCatalog = array(s.amenityCatalog, DEFAULT_SITE_SETTINGS.amenityCatalog ?? []);
   s.budgetRanges = array(s.budgetRanges, DEFAULT_SITE_SETTINGS.budgetRanges);
-  s.websiteDesign =
-    s.websiteDesign && typeof s.websiteDesign === "object" && !Array.isArray(s.websiteDesign)
-      ? s.websiteDesign
-      : {};
-  if (
-    (!s.navigationItems || s.navigationItems.length === 0) &&
-    typeof s.websiteDesign?.["navigation"] === "string"
-  ) {
-    try {
-      const nav: unknown = JSON.parse(s.websiteDesign["navigation"]!);
-      if (Array.isArray(nav)) s.navigationItems = nav;
-    } catch {
-      /* intentionally ignored */
-    }
+
+  const colNav = row["navigation_items"];
+  if (colNav !== undefined && colNav !== null) {
+    const parsed = Array.isArray(colNav) ? colNav : parseJsonValue<unknown>(colNav);
+    s.navigationItems = Array.isArray(parsed)
+      ? (parsed as SiteSettings["navigationItems"])
+      : DEFAULT_SITE_SETTINGS.navigationItems;
+  } else {
+    const designNav = parseJsonValue<unknown>(rawDesign["navigation"]);
+    s.navigationItems = Array.isArray(designNav)
+      ? (designNav as SiteSettings["navigationItems"])
+      : DEFAULT_SITE_SETTINGS.navigationItems;
   }
-  if (!s.navigationItems || s.navigationItems.length === 0) {
-    s.navigationItems = DEFAULT_SITE_SETTINGS.navigationItems;
+
+  const colFooter = row["footer_settings"];
+  if (colFooter !== undefined && colFooter !== null) {
+    const parsed =
+      typeof colFooter === "object" && !Array.isArray(colFooter)
+        ? colFooter
+        : parseJsonValue<unknown>(colFooter);
+    s.footerSettings =
+      parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as SiteSettings["footerSettings"])
+        : DEFAULT_SITE_SETTINGS.footerSettings;
+  } else {
+    const designFooter = parseJsonValue<unknown>(rawDesign["footer"]);
+    s.footerSettings =
+      designFooter && typeof designFooter === "object" && !Array.isArray(designFooter)
+        ? (designFooter as SiteSettings["footerSettings"])
+        : DEFAULT_SITE_SETTINGS.footerSettings;
   }
-  if (
-    (!s.footerSettings || !s.footerSettings.columns) &&
-    typeof s.websiteDesign?.["footer"] === "string"
-  ) {
-    try {
-      const ftr: unknown = JSON.parse(s.websiteDesign["footer"]!);
-      if (ftr && typeof ftr === "object") s.footerSettings = ftr as typeof s.footerSettings;
-    } catch {
-      /* intentionally ignored */
-    }
+
+  const colPartners = row["partners"];
+  if (colPartners !== undefined && colPartners !== null) {
+    const parsed = Array.isArray(colPartners) ? colPartners : parseJsonValue<unknown>(colPartners);
+    s.partners = Array.isArray(parsed)
+      ? (parsed as SiteSettings["partners"])
+      : DEFAULT_SITE_SETTINGS.partners;
+  } else {
+    const designPartners = parseJsonValue<unknown>(rawDesign["partners"]);
+    s.partners = Array.isArray(designPartners)
+      ? (designPartners as SiteSettings["partners"])
+      : DEFAULT_SITE_SETTINGS.partners;
   }
-  if (!s.footerSettings) {
-    s.footerSettings = DEFAULT_SITE_SETTINGS.footerSettings;
+
+  const colHeaderCta = row["header_cta"];
+  if (colHeaderCta !== undefined && colHeaderCta !== null) {
+    const parsed =
+      typeof colHeaderCta === "object" && !Array.isArray(colHeaderCta)
+        ? colHeaderCta
+        : parseJsonValue<unknown>(colHeaderCta);
+    s.headerCta =
+      parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as SiteSettings["headerCta"])
+        : DEFAULT_SITE_SETTINGS.headerCta;
+  } else {
+    const designCta = parseJsonValue<unknown>(rawDesign["header_cta"]);
+    s.headerCta =
+      designCta && typeof designCta === "object" && !Array.isArray(designCta)
+        ? (designCta as SiteSettings["headerCta"])
+        : DEFAULT_SITE_SETTINGS.headerCta;
   }
-  if (
-    (!s.partners || s.partners.length === 0) &&
-    typeof s.websiteDesign?.["partners"] === "string"
-  ) {
-    try {
-      const p: unknown = JSON.parse(s.websiteDesign["partners"]!);
-      if (Array.isArray(p)) s.partners = p;
-    } catch {
-      /* intentionally ignored */
-    }
+
+  const decodeStringSetting = (col: string, designKey: string, fallback: string): string => {
+    const colVal = row[col];
+    if (colVal !== undefined && colVal !== null) return String(colVal);
+    const designVal = rawDesign[designKey];
+    if (typeof designVal === "string") return designVal;
+    return fallback;
+  };
+  s.siteTitle = decodeStringSetting("site_title", "seo_site_title", DEFAULT_SITE_SETTINGS.siteTitle);
+  s.metaDescription = decodeStringSetting(
+    "meta_description",
+    "seo_meta_description",
+    DEFAULT_SITE_SETTINGS.metaDescription,
+  );
+  s.siteUrl = decodeStringSetting("site_url", "seo_site_url", DEFAULT_SITE_SETTINGS.siteUrl);
+  s.ogImage = decodeStringSetting("og_image", "seo_og_image", DEFAULT_SITE_SETTINGS.ogImage);
+  s.keywords = decodeStringSetting("keywords", "seo_keywords", DEFAULT_SITE_SETTINGS.keywords);
+  s.googleVerification = decodeStringSetting(
+    "google_verification",
+    "seo_google_verification",
+    DEFAULT_SITE_SETTINGS.googleVerification,
+  );
+  if (row["indexing_enabled"] !== undefined && row["indexing_enabled"] !== null) {
+    s.indexingEnabled = Boolean(row["indexing_enabled"]);
+  } else if (rawDesign["seo_indexing_enabled"] !== undefined) {
+    s.indexingEnabled =
+      rawDesign["seo_indexing_enabled"] === true || rawDesign["seo_indexing_enabled"] === "true";
+  } else {
+    s.indexingEnabled = DEFAULT_SITE_SETTINGS.indexingEnabled;
   }
-  if (!s.partners || s.partners.length === 0) {
-    s.partners = DEFAULT_SITE_SETTINGS.partners;
+
+  for (const key of SEO_DESIGN_KEYS) {
+    delete rawDesign[key];
   }
-  if ((!s.headerCta || !s.headerCta.href) && typeof s.websiteDesign?.["header_cta"] === "string") {
-    try {
-      const cta: unknown = JSON.parse(s.websiteDesign["header_cta"]!);
-      if (cta && typeof cta === "object") s.headerCta = cta as typeof s.headerCta;
-    } catch {
-      /* intentionally ignored */
-    }
-  }
-  if (!s.headerCta) {
-    s.headerCta = DEFAULT_SITE_SETTINGS.headerCta;
-  }
+  s.websiteDesign = rawDesign as Record<string, string>;
   return s;
 }
 export function encodeSettings(settings: Partial<SiteSettings>): Row {
@@ -402,7 +468,7 @@ export function encodeSettings(settings: Partial<SiteSettings>): Row {
         : {};
 
   let designModified = false;
-  const design = { ...existingDesign };
+  const design: Record<string, unknown> = { ...existingDesign };
 
   if (settings.navigationItems !== undefined) {
     design["navigation"] = JSON.stringify(settings.navigationItems);
@@ -418,6 +484,34 @@ export function encodeSettings(settings: Partial<SiteSettings>): Row {
   }
   if (settings.partners !== undefined) {
     design["partners"] = JSON.stringify(settings.partners);
+    designModified = true;
+  }
+  if (settings.siteTitle !== undefined) {
+    design["seo_site_title"] = settings.siteTitle;
+    designModified = true;
+  }
+  if (settings.metaDescription !== undefined) {
+    design["seo_meta_description"] = settings.metaDescription;
+    designModified = true;
+  }
+  if (settings.siteUrl !== undefined) {
+    design["seo_site_url"] = settings.siteUrl;
+    designModified = true;
+  }
+  if (settings.ogImage !== undefined) {
+    design["seo_og_image"] = settings.ogImage;
+    designModified = true;
+  }
+  if (settings.keywords !== undefined) {
+    design["seo_keywords"] = settings.keywords;
+    designModified = true;
+  }
+  if (settings.googleVerification !== undefined) {
+    design["seo_google_verification"] = settings.googleVerification;
+    designModified = true;
+  }
+  if (settings.indexingEnabled !== undefined) {
+    design["seo_indexing_enabled"] = settings.indexingEnabled ? "true" : "false";
     designModified = true;
   }
 

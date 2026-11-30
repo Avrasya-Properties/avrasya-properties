@@ -1,20 +1,29 @@
 import gsap from "gsap";
-import { CAPTURE_MUTATION_DELAY, CAPTURE_RESIZE_DELAY, INK_DURATION, INK_FADE_DURATION, type InkPoint, farthestCornerDistance } from "./params";
-import { captureTheme, snapshotKey, waitForPageAssets, type PageSnapshot } from "./capture";
+import {
+  AVRASYA_RIM_TO_DARK,
+  AVRASYA_RIM_TO_LIGHT,
+  CAPTURE_MUTATION_DELAY,
+  CAPTURE_RESIZE_DELAY,
+  INK_DURATION,
+  INK_FADE_DURATION,
+  type InkPoint,
+  farthestCornerDistance,
+} from "./params";
+import { captureTheme, snapshotKey, waitForPreloaderAndAssets, type PageSnapshot } from "./capture";
 import { InkRenderer } from "./renderer";
 import { applyTheme, currentTheme, type InkTransitionController, type SiteTheme } from "./theme";
-import { animateThemeIcons, syncThemeIcons } from "./themeIcon";
-
-const BACKGROUNDS: Record<SiteTheme, string> = { light: "#f9f8f5", dark: "#0b161a" };
+import { animateThemeIcons, setThemeIconTimeScale, syncThemeIcons } from "./themeIcon";
 
 function defaultPoint(): InkPoint {
   return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 }
 
 function shouldUseCrossFade() {
-  return !window.WebGL2RenderingContext ||
+  return (
+    !window.WebGL2RenderingContext ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    new URLSearchParams(window.location.search).get("gl") === "0";
+    new URLSearchParams(window.location.search).get("gl") === "0"
+  );
 }
 
 function addCrossFade(theme: SiteTheme) {
@@ -24,6 +33,22 @@ function addCrossFade(theme: SiteTheme) {
   window.setTimeout(() => {
     root.classList.remove("theme-fade");
   }, 470);
+}
+
+function isIgnorableMutationTarget(node: Node | null): boolean {
+  if (!node) return true;
+  const el = node instanceof Element ? node : node.parentElement;
+  if (!el) return true;
+  return Boolean(
+    el.closest(".ink-canvas, [data-html2canvas-ignore], .avrasya-preloader, .marquee-track") ||
+    el.tagName === "CANVAS",
+  );
+}
+
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    window.requestAnimationFrame(() => resolve());
+  });
 }
 
 export function createInkTransitionController(): InkTransitionController {
@@ -39,8 +64,9 @@ export function createInkTransitionController(): InkTransitionController {
   try {
     renderer = new InkRenderer(canvas);
     canvas.dataset["inkStatus"] = "capturing";
-  } catch {
+  } catch (err) {
     canvas.dataset["inkStatus"] = "renderer-unavailable";
+    canvas.dataset["inkError"] = err instanceof Error ? err.message.slice(0, 180) : String(err).slice(0, 180);
     canvas.remove();
   }
 
@@ -51,10 +77,10 @@ export function createInkTransitionController(): InkTransitionController {
   let activeTween: gsap.core.Tween | null = null;
   let activeFade: gsap.core.Tween | null = null;
   let animating = false;
+  let isCapturing = false;
   let pendingRefresh = false;
   let captureTimer = 0;
   let mutationTimer = 0;
-  let captureGeneration = 0;
   let seed = Math.random();
   let rotation = Math.random() * Math.PI * 2;
   let resizeObserver: ResizeObserver | null = null;
@@ -76,7 +102,7 @@ export function createInkTransitionController(): InkTransitionController {
     syncThemeIcons(currentTheme());
     if (pendingRefresh) {
       pendingRefresh = false;
-      scheduleCapture(0);
+      scheduleCapture(200);
     }
   };
 
@@ -86,44 +112,78 @@ export function createInkTransitionController(): InkTransitionController {
   };
 
   const capturePair = async (requestedRevision: number) => {
-    const generation = ++captureGeneration;
-    canvas.dataset["inkStatus"] = "waiting-for-assets";
-    await waitForPageAssets();
-    canvas.dataset["inkStatus"] = "capturing-themes";
-    const [light, dark] = await Promise.all([
-      captureTheme("light", { maxTextureSize: renderer?.maxTextureSize ?? 4096, revision: requestedRevision }),
-      captureTheme("dark", { maxTextureSize: renderer?.maxTextureSize ?? 4096, revision: requestedRevision }),
-    ]);
-    if (destroyed || generation !== captureGeneration || requestedRevision !== revision) return;
-    snapshots.set("light", light);
-    snapshots.set("dark", dark);
-    canvas.dataset["inkStatus"] = "ready";
-    delete canvas.dataset["inkError"];
-    cache.set(snapshotKey(light.width, light.height, light.scale, requestedRevision), light);
-    cache.set(snapshotKey(dark.width, dark.height, dark.scale, requestedRevision), dark);
-    while (cache.size > 8) cache.delete(cache.keys().next().value as string);
+    if (destroyed || isCapturing || animating) {
+      pendingRefresh = true;
+      return;
+    }
+    isCapturing = true;
+    try {
+      canvas.dataset["inkStatus"] = "waiting-for-assets";
+      await waitForPreloaderAndAssets();
+      if (destroyed || animating) {
+        pendingRefresh = true;
+        return;
+      }
+
+      const maxTex = renderer?.maxTextureSize ?? 4096;
+      const firstTheme = currentTheme();
+      const secondTheme: SiteTheme = firstTheme === "dark" ? "light" : "dark";
+
+      canvas.dataset["inkStatus"] = `capturing-${firstTheme}`;
+      const firstSnap = await captureTheme(firstTheme, { maxTextureSize: maxTex, revision: requestedRevision });
+      if (destroyed) return;
+      snapshots.set(firstTheme, firstSnap);
+      cache.set(snapshotKey(firstSnap.width, firstSnap.height, firstSnap.scale, requestedRevision), firstSnap);
+
+      await nextPaint();
+      if (destroyed || animating) {
+        pendingRefresh = true;
+        return;
+      }
+
+      canvas.dataset["inkStatus"] = `capturing-${secondTheme}`;
+      const secondSnap = await captureTheme(secondTheme, { maxTextureSize: maxTex, revision: requestedRevision });
+      if (destroyed) return;
+      snapshots.set(secondTheme, secondSnap);
+      cache.set(snapshotKey(secondSnap.width, secondSnap.height, secondSnap.scale, requestedRevision), secondSnap);
+
+      while (cache.size > 8) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey === undefined) break;
+        cache.delete(oldestKey);
+      }
+
+      canvas.dataset["inkStatus"] = "ready";
+      delete canvas.dataset["inkError"];
+    } catch (error) {
+      canvas.dataset["inkStatus"] = "capture-failed";
+      canvas.dataset["inkError"] =
+        error instanceof Error ? error.message.slice(0, 180) : String(error).slice(0, 180);
+      if (import.meta.env.DEV) console.debug("[theme-ink] Snapshot capture failed", error);
+    } finally {
+      isCapturing = false;
+      if (pendingRefresh && !destroyed && !animating) {
+        pendingRefresh = false;
+        scheduleCapture(350);
+      }
+    }
   };
 
   const scheduleCapture = (delay = CAPTURE_RESIZE_DELAY) => {
-    // Snapshotting is only needed for the WebGL ink effect. In fallback-only
-    // environments, avoid cloning and rasterizing the entire page on startup.
+    if (destroyed) return;
     if (!renderer || shouldUseCrossFade()) {
       pendingRefresh = false;
       canvas.dataset["inkStatus"] = "crossfade-only";
       return;
     }
-    if (animating || document.documentElement.classList.contains("theme-fade")) {
+    if (isCapturing || animating || document.documentElement.classList.contains("theme-fade")) {
       pendingRefresh = true;
       return;
     }
     window.clearTimeout(captureTimer);
     captureTimer = window.setTimeout(() => {
       revision += 1;
-      void capturePair(revision).catch((error) => {
-        canvas.dataset["inkStatus"] = "capture-failed";
-        canvas.dataset["inkError"] = error instanceof Error ? error.message.slice(0, 180) : String(error).slice(0, 180);
-        if (import.meta.env.DEV) console.debug("[theme-ink] Snapshot capture failed", error);
-      });
+      void capturePair(revision);
     }, delay);
   };
 
@@ -139,9 +199,11 @@ export function createInkTransitionController(): InkTransitionController {
       const fromSnapshot = snapshots.get(fromTheme);
       const toSnapshot = snapshots.get(theme);
       const interruptedFrame = animating && renderer ? renderer.captureCurrentFrame() : null;
+
       activeTween?.kill();
       activeTween = null;
       activeFade?.kill();
+      activeFade = null;
       animating = false;
 
       if (!activeRenderer || !canAnimate() || !fromSnapshot || !toSnapshot) {
@@ -150,51 +212,56 @@ export function createInkTransitionController(): InkTransitionController {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           syncThemeIcons(theme);
         } else {
-          animateThemeIcons(theme, point, Math.min(0.45, INK_DURATION * timeScale));
+          animateThemeIcons(theme, point, Math.max(timeScale, 2.2 / 0.45));
         }
         if (pendingRefresh) {
           pendingRefresh = false;
-          scheduleCapture(0);
+          scheduleCapture(300);
         }
         return;
       }
 
       const startSnapshot = interruptedFrame ?? fromSnapshot;
-      animateThemeIcons(theme, point, INK_DURATION * timeScale);
+      animateThemeIcons(theme, point, timeScale);
       applyTheme(theme);
+
       animating = true;
       pendingRefresh = false;
       seed = Math.random();
       rotation = Math.random() * Math.PI * 2;
       activeRenderer.setSnapshots(startSnapshot, toSnapshot, Boolean(interruptedFrame));
+
       canvas.style.visibility = "visible";
       canvas.style.opacity = "1";
+
       const maxDist = farthestCornerDistance(point, window.innerWidth, window.innerHeight);
       const elapsed = { value: 0 };
+      const rimColour = theme === "dark" ? AVRASYA_RIM_TO_DARK : AVRASYA_RIM_TO_LIGHT;
+
       const draw = () => {
         if (!renderer) return;
         renderer.draw({
           point,
           linear: elapsed.value,
+          scrollX: window.scrollX,
           scrollY: window.scrollY,
-          documentWidth: Math.max(document.documentElement.clientWidth, window.innerWidth),
-          documentHeight: Math.max(document.documentElement.scrollHeight, window.innerHeight),
           seed,
           rotation,
-          rimColour: BACKGROUNDS[theme],
+          rimColour,
         });
       };
       draw();
+
       activeTween = gsap.to(elapsed, {
         value: 1,
-        duration: INK_DURATION * timeScale,
+        duration: INK_DURATION,
         ease: "none",
         onUpdate: draw,
         onComplete: () => {
           activeTween = null;
           activeFade = gsap.to(canvas, {
             opacity: 0,
-            duration: INK_FADE_DURATION * timeScale,
+            duration: INK_FADE_DURATION,
             ease: "power3.out",
             onComplete: () => {
               setCanvasVisible(false);
@@ -202,20 +269,42 @@ export function createInkTransitionController(): InkTransitionController {
               activeFade = null;
               if (pendingRefresh) {
                 pendingRefresh = false;
-                scheduleCapture(0);
+                scheduleCapture(250);
               }
             },
           });
+          activeFade.timeScale(timeScale);
         },
       });
+      activeTween.timeScale(timeScale);
+
       if (!maxDist) draw();
     },
     refresh() {
       revision += 1;
-      scheduleCapture(0);
+      scheduleCapture(120);
     },
     setTimeScale(scale) {
-      if (Number.isFinite(scale) && scale > 0) timeScale = scale;
+      if (Number.isFinite(scale) && scale > 0) {
+        timeScale = scale;
+        activeTween?.timeScale(scale);
+        activeFade?.timeScale(scale);
+        setThemeIconTimeScale(scale);
+      }
+    },
+    exportSnapshots() {
+      const light = snapshots.get("light");
+      const dark = snapshots.get("dark");
+      return {
+        light: light?.canvas.toDataURL("image/png"),
+        dark: dark?.canvas.toDataURL("image/png"),
+        lightWidth: light?.width,
+        lightHeight: light?.height,
+        darkWidth: dark?.width,
+        darkHeight: dark?.height,
+        status: canvas.dataset["inkStatus"] ?? "unknown",
+        error: canvas.dataset["inkError"],
+      };
     },
     destroy() {
       destroyed = true;
@@ -237,35 +326,56 @@ export function createInkTransitionController(): InkTransitionController {
   const onResize = () => scheduleCapture(CAPTURE_RESIZE_DELAY);
   const onAssetLoad = (event: Event) => {
     if (event.target instanceof HTMLImageElement || event.target instanceof HTMLVideoElement) {
-      scheduleCapture(0);
+      scheduleCapture(300);
     }
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key.toLowerCase() !== "t" || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (
+      event.key.toLowerCase() !== "t" ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
     const target = event.target;
-    if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true'], [role='textbox']")) return;
+    if (
+      target instanceof HTMLElement &&
+      target.closest("input, textarea, select, [contenteditable='true'], [role='textbox']")
+    ) {
+      return;
+    }
     event.preventDefault();
     const button = document.querySelector<HTMLElement>("#theme-toggle");
     const rect = button?.getBoundingClientRect();
-    void controller.toggle(rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : defaultPoint());
+    void controller.toggle(
+      rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : defaultPoint(),
+    );
   };
+
   window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("load", onAssetLoad, true);
   window.addEventListener("keydown", onKeyDown);
   canvas.addEventListener("webglcontextlost", onContextLost);
+
   if (typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => scheduleCapture(CAPTURE_RESIZE_DELAY));
     resizeObserver.observe(document.body);
   }
+
   const main = document.querySelector("main");
   if (main && typeof MutationObserver !== "undefined") {
-    mutationObserver = new MutationObserver(() => {
+    mutationObserver = new MutationObserver((records) => {
+      const hasMeaningfulChange = records.some((r) => !isIgnorableMutationTarget(r.target));
+      if (!hasMeaningfulChange) return;
       window.clearTimeout(mutationTimer);
-      mutationTimer = window.setTimeout(() => scheduleCapture(0), CAPTURE_MUTATION_DELAY);
+      mutationTimer = window.setTimeout(() => scheduleCapture(200), CAPTURE_MUTATION_DELAY);
     });
     mutationObserver.observe(main, { childList: true, subtree: true, characterData: true });
   }
 
-  scheduleCapture(0);
+  scheduleCapture(60);
   return controller;
 }

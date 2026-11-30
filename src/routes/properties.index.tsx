@@ -176,17 +176,37 @@ function PropertiesIndex() {
   }, [catalogue.properties]);
 
   const categoryOptions = useMemo((): string[] => {
-    const configured = settings.propertyCategories?.length
+    const configured = settings?.propertyCategories?.length
       ? settings.propertyCategories
       : [...PROPERTY_CATEGORIES];
     const names: string[] = (configured as readonly unknown[]).map((c) => String(c));
     return Array.from(new Set<string>(names));
-  }, [settings.propertyCategories]);
+  }, [settings?.propertyCategories]);
+
+  const layoutOptions = useMemo((): string[] => {
+    const configured = settings?.layouts?.length ? settings.layouts : [...LAYOUTS];
+    return Array.from(new Set(configured.map((l) => String(l).trim()).filter(Boolean)));
+  }, [settings?.layouts]);
 
   const list = useMemo(() => {
-    const filtered = filterProperties(search, catalogue.properties, budgets, regions);
-    if (!search.savedOnly) return filtered;
-    return filtered.filter((r) => savedIds.includes(r.slug));
+    const effectiveSearch = search.sort ? search : { ...search, sort: "featured" };
+    const filtered = filterProperties(effectiveSearch, catalogue.properties, budgets, regions);
+    const ordered =
+      !search.sort || search.sort === "featured"
+        ? [...filtered].sort((a, b) => {
+            const aFeat =
+              (a as { featured?: boolean }).featured === true || a.details?.["featured"] === true
+                ? 1
+                : 0;
+            const bFeat =
+              (b as { featured?: boolean }).featured === true || b.details?.["featured"] === true
+                ? 1
+                : 0;
+            return bFeat - aFeat;
+          })
+        : filtered;
+    if (!search.savedOnly) return ordered;
+    return ordered.filter((r) => savedIds.includes(r.slug));
   }, [search, catalogue.properties, budgets, regions, savedIds]);
 
   const setParam = <K extends keyof PropertiesSearch>(key: K, value: PropertiesSearch[K]) => {
@@ -498,7 +518,7 @@ function PropertiesIndex() {
                 className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-[14px] font-medium text-[#163038] focus:outline-none"
               >
                 <option value="">{t.properties.allLayouts}</option>
-                {LAYOUTS.map((l) => (
+                {layoutOptions.map((l) => (
                   <option key={l} value={l}>
                     {l}
                   </option>
@@ -584,6 +604,36 @@ function PropertiesIndex() {
                   }`}
                 >
                   {c}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t.propertiesExtra.labelBedrooms}>
+              <button
+                type="button"
+                onClick={() => setParam("layout", undefined)}
+                aria-pressed={!search.layout}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  !search.layout
+                    ? "border-[#163038] bg-[#163038] text-white"
+                    : "border-[#DEE0DD] bg-white text-[#5C6F73] hover:text-[#163038]"
+                }`}
+              >
+                {t.properties.allLayouts}
+              </button>
+              {layoutOptions.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setParam("layout", search.layout === l ? undefined : l)}
+                  aria-pressed={search.layout === l}
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    search.layout === l
+                      ? "border-[#163038] bg-[#163038] text-white"
+                      : "border-[#DEE0DD] bg-white text-[#5C6F73] hover:text-[#163038]"
+                  }`}
+                >
+                  {l}
                 </button>
               ))}
             </div>

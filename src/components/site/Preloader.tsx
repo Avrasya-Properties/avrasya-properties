@@ -46,6 +46,7 @@ export function Preloader() {
   return (
     <div
       aria-hidden="true"
+      data-html2canvas-ignore="true"
       className={`avrasya-preloader fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-night transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
         leaving ? "-translate-y-full" : "translate-y-0"
       }`}

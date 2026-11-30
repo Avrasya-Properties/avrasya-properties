@@ -19,6 +19,6 @@ export default defineConfig({
     },
     // Pre-bundle animation/3D dependencies up front: discovering them mid-session re-optimises the dep cache
     // and can leave two React copies loaded in dev ("Invalid hook call").
-    optimizeDeps: { include: ["gsap", "gsap/ScrollTrigger", "@gsap/react", "three"] },
+    optimizeDeps: { include: ["gsap", "gsap/ScrollTrigger", "gsap/MorphSVGPlugin", "@gsap/react", "html2canvas", "three"] },
   },
 });

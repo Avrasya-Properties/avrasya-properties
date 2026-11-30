@@ -5,11 +5,15 @@ import { applyMagneticHover } from "@/lib/animation/magnetic";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import type { PropertyRecord } from "@/data/properties";
 import { useCatalogue } from "@/data/live";
+import type { SiteSettings } from "@/admin/demo";
+import { useSiteSettings } from "@/admin/store";
 import { useTranslation } from "@/hooks/useLanguage";
 
 export interface BildoraProjectsShowcaseProps {
   properties?: PropertyRecord[];
   collectionHeading?: string | undefined;
+  collectionSubtitle?: string | undefined;
+  settings?: Partial<SiteSettings> | undefined;
 }
 
 export interface ShowcaseProject {
@@ -73,8 +77,35 @@ const DEFAULT_SHOWCASE_PROJECTS: ShowcaseProject[] = [
 export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = ({
   properties: propProperties,
   collectionHeading,
+  collectionSubtitle,
+  settings: propSettings,
 }) => {
   const { t, locale } = useTranslation();
+  const storeSettings = useSiteSettings();
+  const activeSettings = propSettings ?? storeSettings;
+  const design = activeSettings?.websiteDesign;
+  const configuredTitle =
+    collectionHeading?.trim() ||
+    (typeof design?.["homeCollectionTitle"] === "string"
+      ? design["homeCollectionTitle"].trim()
+      : "") ||
+    (typeof design?.["collectionHeading"] === "string"
+      ? design["collectionHeading"].trim()
+      : "");
+  const configuredSubtitle =
+    collectionSubtitle?.trim() ||
+    (typeof design?.["homeCollectionText"] === "string"
+      ? design["homeCollectionText"].trim()
+      : "");
+  const resolvedHeading =
+    locale === "en" &&
+    configuredTitle &&
+    configuredTitle !== "Built with Purpose. Made to Last."
+      ? configuredTitle
+      : t.projectsShowcase.heading;
+  const resolvedSubtitle =
+    locale === "en" && configuredSubtitle ? configuredSubtitle : t.projectsShowcase.subtitle;
+
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIdxRef = useRef(0);
   const swipeStartXRef = useRef<number | null>(null);
@@ -356,14 +387,10 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
           className="flex w-full flex-col items-center justify-center gap-[16px]"
         >
           <h2 className="max-w-[780px] text-[28px] font-normal leading-[1.1] tracking-[0em] text-white sm:text-[36px] lg:text-[44px]">
-            {renderHeaderWords(
-              collectionHeading && collectionHeading.trim() !== "Built with Purpose. Made to Last."
-                ? collectionHeading
-                : t.projectsShowcase.heading,
-            )}
+            {renderHeaderWords(resolvedHeading)}
           </h2>
           <p className="max-w-[600px] text-[14px] font-normal leading-[1.55] text-white/85 sm:text-[15.5px]">
-            {renderHeaderWords(t.projectsShowcase.subtitle)}
+            {renderHeaderWords(resolvedSubtitle)}
           </p>
         </div>
       </div>

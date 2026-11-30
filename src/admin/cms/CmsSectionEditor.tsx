@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Type,
-  AlignLeft,
   MousePointerClick,
   Image as ImageIcon,
   Layers,
@@ -9,32 +8,43 @@ import {
   EyeOff,
   Trash2,
   Plus,
-  Sparkles,
-  Link as LinkIcon,
-  HelpCircle,
   X,
+  ArrowUp,
+  ArrowDown,
+  MapPin,
 } from "lucide-react";
 import { MediaPickerModal } from "@/admin/media/MediaPickerModal";
 import { RepeatableCardsEditor } from "./RepeatableCardsEditor";
-import type { CmsSection, RepeatableCardItem } from "./types";
+import { describeSectionSlot, type CmsSection, type RepeatableCardItem } from "./types";
 
 interface CmsSectionEditorProps {
   section: CmsSection;
+  pageTitle?: string | undefined;
   onChange: (updated: CmsSection) => void;
   onDelete: (id: string) => void;
-  disabled?: boolean;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
+  canMoveUp?: boolean | undefined;
+  canMoveDown?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 export function CmsSectionEditor({
   section,
+  pageTitle,
   onChange,
   onDelete,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp = false,
+  canMoveDown = false,
   disabled = false,
 }: CmsSectionEditorProps) {
   const [activeTab, setActiveTab] = useState<"content" | "cards" | "style">("content");
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   const c = section.content_json;
+  const placementLabel = describeSectionSlot(section.section_key, section.sort_order, pageTitle);
 
   const updateContent = (patch: Partial<typeof c>) => {
     onChange({
@@ -94,13 +104,13 @@ export function CmsSectionEditor({
   return (
     <div className="flex h-full flex-col bg-background">
       {/* Editor Header */}
-      <div className="flex items-center justify-between border-b px-6 py-4 bg-card">
-        <div className="flex items-center gap-3">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-brass/15 text-brass font-bold text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4 bg-card">
+        <div className="flex items-start gap-3 min-w-0">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brass/15 text-brass font-bold text-xs">
             #{section.sort_order}
           </span>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold text-foreground">
                 {section.title || "Untitled Section"}
               </h3>
@@ -108,19 +118,43 @@ export function CmsSectionEditor({
                 {section.section_key}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Configure structured headings, body paragraphs, call-to-actions, and background
-              styling.
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="size-3 shrink-0 text-brass" />
+              <span>{placementLabel}</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          {onMoveUp && (
+            <button
+              type="button"
+              disabled={disabled || !canMoveUp}
+              onClick={onMoveUp}
+              className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 transition-colors"
+              title="Move section up"
+            >
+              <ArrowUp className="size-3.5" />
+            </button>
+          )}
+          {onMoveDown && (
+            <button
+              type="button"
+              disabled={disabled || !canMoveDown}
+              onClick={onMoveDown}
+              className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 transition-colors"
+              title="Move section down"
+            >
+              <ArrowDown className="size-3.5" />
+            </button>
+          )}
+
           {/* Quick Visibility Toggle */}
           <button
             type="button"
+            disabled={disabled}
             onClick={handleVisibilityToggle}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors disabled:opacity-40 ${
               section.is_visible
                 ? "border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
                 : "border-border bg-muted/50 text-muted-foreground"
@@ -135,7 +169,7 @@ export function CmsSectionEditor({
             type="button"
             disabled={disabled}
             onClick={() => onDelete(section.id)}
-            className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+            className="rounded-md border border-border p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30 transition-colors"
             title="Delete section"
           >
             <Trash2 className="size-3.5" />

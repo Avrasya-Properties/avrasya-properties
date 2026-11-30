@@ -259,22 +259,29 @@ function drawFrontCoverEmblems(
     ctx.shadowOffsetY = 2;
   }
 
-  // 1. Upper-Center Turkish Crescent & Star (Ay-Yıldız) with authentic wide crescent mouth & clear star gap
+  // 1. Upper-Center Turkish Crescent & Star (Ay-Yıldız) — exact 2-arc crescent path with clear star gap
   const crestY = height * 0.305;
-  const outerCenterX = cx - 54;
-  const outerR = 148;
-  const innerR = 130;
+  const outerCenterX = cx - 44;
+  const outerR = 146;
   const innerOffsetX = 42;
+  const innerCenterX = outerCenterX + innerOffsetX;
+  const innerR = 128;
+
+  const ixRel =
+    (outerR * outerR - innerR * innerR + innerOffsetX * innerOffsetX) / (2 * innerOffsetX);
+  const iy = Math.sqrt(Math.max(1, outerR * outerR - ixRel * ixRel));
+  const aOuter = Math.atan2(iy, ixRel);
+  const aInner = Math.atan2(iy, ixRel - innerOffsetX);
 
   ctx.beginPath();
-  ctx.arc(outerCenterX, crestY, outerR, 0, Math.PI * 2, false);
-  ctx.moveTo(outerCenterX + innerOffsetX + innerR, crestY);
-  ctx.arc(outerCenterX + innerOffsetX, crestY, innerR, 0, Math.PI * 2, true);
+  ctx.arc(outerCenterX, crestY, outerR, aOuter, Math.PI * 2 - aOuter, false);
+  ctx.arc(innerCenterX, crestY, innerR, -aInner, aInner, true);
+  ctx.closePath();
   ctx.fillStyle = fillStyle;
-  ctx.fill("evenodd");
+  ctx.fill();
 
   // 5-Pointed Star positioned cleanly outside the crescent opening
-  const starX = cx + 150;
+  const starX = cx + 144;
   const starY = crestY;
   const starOuterR = 64;
   const starInnerR = 25.5;

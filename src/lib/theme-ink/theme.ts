@@ -2,11 +2,23 @@ import type { InkPoint } from "./params";
 
 export type SiteTheme = "light" | "dark";
 
+export interface InkSnapshotExport {
+  light?: string | undefined;
+  dark?: string | undefined;
+  lightWidth?: number | undefined;
+  lightHeight?: number | undefined;
+  darkWidth?: number | undefined;
+  darkHeight?: number | undefined;
+  status: string;
+  error?: string | undefined;
+}
+
 export interface InkTransitionController {
   toggle(point?: InkPoint): Promise<void>;
   setTheme(theme: SiteTheme, point?: InkPoint): Promise<void>;
   refresh(): void;
   setTimeScale(scale: number): void;
+  exportSnapshots?(): InkSnapshotExport;
   destroy(): void;
 }
 

@@ -306,7 +306,7 @@ function Editor() {
                 className={field}
                 value={d.neighborhood ?? ""}
                 onChange={(e) => f("neighborhood", e.target.value)}
-                placeholder="e.g. Bebek, NiÅŸantaÅŸÄ±, Maslak, Bomonti"
+                placeholder="e.g. Bebek, Nişantaşı, Maslak, Bomonti"
               />
               <datalist id="region-neighborhoods">
                 {allNeighborhoods(regions, d.district).map((n) => (
@@ -414,7 +414,7 @@ function Editor() {
                     <option value="">No identified unit</option>
                     {units.map((unit) => (
                       <option key={String(unit["id"])} value={String(unit["id"])}>
-                        {String(unit["unit_number"])} Â· {String(unit["layout_label"] || "")}
+                        {String(unit["unit_number"])} · {String(unit["layout_label"] || "")}
                       </option>
                     ))}
                   </select>
@@ -511,9 +511,9 @@ function Editor() {
                 </div>
               </div>
             </div>
-            {inp("Gross area mÂ²", "grossM2", "number")}
-            {inp("Net area mÂ²", "netM2", "number")}
-            {inp("Area mÂ² (basis unspecified)", "areaM2", "number")}
+            {inp("Gross area m²", "grossM2", "number")}
+            {inp("Net area m²", "netM2", "number")}
+            {inp("Area m² (basis unspecified)", "areaM2", "number")}
             <label className="text-sm">
               Listing type
               <select
@@ -671,7 +671,7 @@ function Editor() {
             {inp("Original Price (before discount)", "originalPrice", "number")}
             {inp("Discounted Price", "discountedPrice", "number")}
             {inp("Rental Price (monthly)", "rentalPrice", "number")}
-            {inp("Price per mÂ²", "pricePerM2", "number")}
+            {inp("Price per m²", "pricePerM2", "number")}
             <label className="text-sm">
               Price Visibility
               <select
@@ -837,7 +837,7 @@ function Editor() {
                 value={d.currency ?? ""}
                 onChange={(e) => f("currency", (e.target.value || null) as Property["currency"])}
               >
-                <option value="">â€”</option>
+                <option value="">—</option>
                 <option>USD</option>
                 <option>TRY</option>
                 <option>EUR</option>
@@ -870,13 +870,13 @@ function Editor() {
                         { label: "Bosphorus Hero", url: "/images/properties/hero-main.jpg" },
                         { label: "Maslak Tower", url: "/images/properties/maslak-tower.jpg" },
                         {
-                          label: "FerikÃ¶y Penthouse",
+                          label: "Feriköy Penthouse",
                           url: "/images/properties/ferikoy-duplex.jpg",
                         },
-                        { label: "AtaÅŸehir Sky", url: "/images/properties/atasehir-sky.jpg" },
-                        { label: "TopkapÄ± Pearl", url: "/images/properties/topkapi-pearl.jpg" },
+                        { label: "Ataşehir Sky", url: "/images/properties/atasehir-sky.jpg" },
+                        { label: "Topkapı Pearl", url: "/images/properties/topkapi-pearl.jpg" },
                         {
-                          label: "ÅžiÅŸli Residence",
+                          label: "Şişli Residence",
                           url: "/images/properties/sisli-residence.jpg",
                         },
                         {
@@ -1106,7 +1106,7 @@ function Editor() {
         {tab === "Documents & Tours" && (
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              {inp("360Â° Virtual Tour URL", "virtualTourUrl")}
+              {inp("360° Virtual Tour URL", "virtualTourUrl")}
               {inp("Video Walkthrough URL", "videoUrl")}
               {inp("3D Architectural Model URL (GLB/GLTF)", "model3dUrl")}
             </div>
@@ -1217,13 +1217,13 @@ function Editor() {
             </p>
             {(
               [
-                ["tr", "TÃ¼rkÃ§e (TR)"],
+                ["tr", "Türkçe (TR)"],
                 ["en", "English (EN)"],
-                ["ar", "Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© (AR)"],
-                ["ru", "Ð ÑƒÑÑÐºÐ¸Ð¹ (RU)"],
-                ["zh", "ä¸­æ–‡ (ZH)"],
-                ["bn", "à¦¬à¦¾à¦‚à¦²à¦¾ (BN)"],
-                ["fa", "ÙØ§Ø±Ø³ÛŒ (FA)"],
+                ["ar", "العربية (AR)"],
+                ["ru", "Русский (RU)"],
+                ["zh", "中文 (ZH)"],
+                ["bn", "বাংলা (BN)"],
+                ["fa", "فارسی (FA)"],
               ] as const
             ).map(([langCode, langLabel]) => {
               const trObj: PropertyTranslation = d.translations?.[langCode] ?? {};
@@ -1285,7 +1285,7 @@ function Editor() {
                   className={`${field} mt-1`}
                   value={d.seo_title || ""}
                   onChange={(e) => f("seo_title", e.target.value)}
-                  placeholder={`${d.title || "Property"} â€” Avrasya Properties Istanbul`}
+                  placeholder={`${d.title || "Property"} — Avrasya Properties Istanbul`}
                 />
                 <span className="text-[11px] text-muted-foreground block mt-1">
                   {(d.seo_title || "").length} / 255 characters (recommended 50-60 characters)
@@ -1358,7 +1358,7 @@ function Editor() {
         {tab === "Checks and notes" && (
           <div className="space-y-3 text-sm">
             <p>
-              Publication: <Status v={d.publication} /> Â· Availability:{" "}
+              Publication: <Status v={d.publication} /> · Availability:{" "}
               <Status v={d.availability} />{" "}
               <span className="text-xs text-muted-foreground">(independent)</span>
             </p>

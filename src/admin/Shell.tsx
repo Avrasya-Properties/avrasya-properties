@@ -33,12 +33,37 @@ import {
   useBackendStatus,
   refreshBackend,
 } from "./store";
+import { DEMO_MODE } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 
-const NAV = [
+type NavItem = {
+  to:
+    | "/admin"
+    | "/admin/inquiries"
+    | "/admin/analytics"
+    | "/admin/activity"
+    | "/admin/properties"
+    | "/admin/projects"
+    | "/admin/regions"
+    | "/admin/media"
+    | "/admin/leads"
+    | "/admin/contacts"
+    | "/admin/deals"
+    | "/admin/calendar"
+    | "/admin/tasks"
+    | "/admin/cms"
+    | "/admin/manage"
+    | "/admin/settings";
+  label: string;
+  icon: typeof LayoutDashboard;
+  badge?: "inquiries" | undefined;
+  liveOnly?: boolean | undefined;
+};
+
+const NAV: ReadonlyArray<{ group: string; items: ReadonlyArray<NavItem> }> = [
   {
     group: "Operations",
     items: [
@@ -71,51 +96,56 @@ const NAV = [
     group: "Website and team",
     items: [
       { to: "/admin/cms", label: "Page Builder", icon: LayoutTemplate },
-      { to: "/admin/manage", label: "Website and team", icon: Layers },
+      { to: "/admin/manage", label: "Team & Database", icon: Layers, liveOnly: true },
       { to: "/admin/settings", label: "Website settings", icon: Settings2 },
     ],
   },
-] as const;
+];
 
 function Nav({ onNav }: { onNav?: () => void }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const db = useDB();
   const user = useSession();
   const newInquiriesCount = db.inquiries?.filter((i) => i.status === "New").length ?? 0;
+  const isDemoMode = DEMO_ENABLED && DEMO_MODE;
 
   return (
     <nav className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3 py-3">
       {NAV.filter(
         (g) => g.group !== "Website and team" || user?.role === "admin" || user?.role === "manager",
-      ).map((g) => (
-        <div key={g.group}>
-          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-on-dark-muted/70">
-            {g.group}
-          </p>
-          {g.items.map((it) => {
-            const active = it.to === "/admin" ? path === "/admin" : path.startsWith(it.to);
-            const showBadge = "badge" in it && it.badge === "inquiries" && newInquiriesCount > 0;
-            return (
-              <Link
-                key={it.to}
-                to={it.to}
-                onClick={onNav}
-                className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm transition-colors ${active ? "bg-brass/20 text-brass font-medium shadow-[inset_3px_0_0_var(--brass)]" : "text-on-dark-muted hover:bg-white/5 hover:text-on-dark"}`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <it.icon className={`h-4 w-4 ${active ? "text-brass" : "text-on-dark-muted"}`} />
-                  <span>{it.label}</span>
-                </div>
-                {showBadge && (
-                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold text-primary">
-                    {newInquiriesCount}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+      ).map((g) => {
+        const visibleItems = g.items.filter((it) => !(it.liveOnly && isDemoMode));
+        if (visibleItems.length === 0) return null;
+        return (
+          <div key={g.group}>
+            <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-on-dark-muted/70">
+              {g.group}
+            </p>
+            {visibleItems.map((it) => {
+              const active = it.to === "/admin" ? path === "/admin" : path.startsWith(it.to);
+              const showBadge = it.badge === "inquiries" && newInquiriesCount > 0;
+              return (
+                <Link
+                  key={it.to}
+                  to={it.to}
+                  onClick={onNav}
+                  className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm transition-colors ${active ? "bg-brass/20 text-brass font-medium shadow-[inset_3px_0_0_var(--brass)]" : "text-on-dark-muted hover:bg-white/5 hover:text-on-dark"}`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <it.icon className={`h-4 w-4 ${active ? "text-brass" : "text-on-dark-muted"}`} />
+                    <span>{it.label}</span>
+                  </div>
+                  {showBadge && (
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold text-primary">
+                      {newInquiriesCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -220,7 +250,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const unread = notes.filter((n) => !db.readNotes.includes(n.id));
 
   const sidebar = (
-    <div className="flex h-full min-h-0 flex-col bg-ink text-on-dark border-r border-white/10">
+    <div className="flex h-full min-h-0 flex-col bg-[#0F2127] text-[#F6F2E8] border-r border-white/10">
       <div className="flex h-[60px] shrink-0 items-center gap-2.5 px-4 border-b border-white/10">
         <img
           src="/images/avrasya-logo-white.svg"

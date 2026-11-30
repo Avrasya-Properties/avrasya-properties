@@ -341,7 +341,10 @@ function RootComponent() {
         <LanguageProvider>
           <SkipToContent />
           <Preloader />
-          <div className="star-bg" aria-hidden="true" />
+          <div className="star-bg" aria-hidden="true">
+            <div className="star-bg-grid" />
+            <div className="star-bg-glow" />
+          </div>
           <MotionRoot />
           <ThemeTransitionMount enabled={!isAdmin} path={path} />
           {isRouteLoading && (

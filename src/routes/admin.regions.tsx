@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { MapPin, Plus, Save, ExternalLink, Sparkles, Building2, Globe } from "lucide-react";
+import { MapPin, Save, ExternalLink, Sparkles, Building2, Globe } from "lucide-react";
 import { PageHead, btnGhost, btnPrimary } from "@/admin/Shell";
 import { RegionsEditor } from "@/admin/RegionsEditor";
 import { allDistricts, normalizeRegions, type Region } from "@/data/regions";
+import { websiteChanged } from "@/lib/website-sync";
 import {
   can,
   DEMO_ENABLED,
@@ -49,6 +50,7 @@ export function AdminRegionsPage() {
         },
         revision.current,
       );
+      websiteChanged();
       setDirty(false);
       toast.success(
         DEMO_ENABLED

@@ -218,9 +218,9 @@ export type Inquiry = {
   propertySlug?: string | undefined;
   status: "New" | "Contacted" | "In Progress" | "Completed" | "Archived" | "Qualified";
   createdAt: string;
-  notes?: string;
-  leadId?: string;
-  agentId?: string;
+  notes?: string | undefined;
+  leadId?: string | undefined;
+  agentId?: string | undefined;
 };
 
 export type BudgetRange = {
@@ -506,6 +506,129 @@ export function resolveAnnouncementsList(
   return DEFAULT_ANNOUNCEMENTS.map((item) => ({ ...item }));
 }
 
+export type HomepageSectionConfig = {
+  id: string;
+  label: string;
+  description: string;
+  visible: boolean;
+  order: number;
+};
+
+export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
+  {
+    id: "hero",
+    label: "Hero Banner",
+    description: "Main hero headline, quick enquiry & featured backdrop",
+    visible: true,
+    order: 1,
+  },
+  {
+    id: "about",
+    label: "About & Credibility",
+    description: "Advisory introduction, heritage statement & portfolio metrics",
+    visible: true,
+    order: 2,
+  },
+  {
+    id: "locations",
+    label: "Explore Locations",
+    description: "Istanbul districts, regions & European/Asian side showcase",
+    visible: true,
+    order: 3,
+  },
+  {
+    id: "projects",
+    label: "Featured Properties",
+    description: "Curated residential & investment properties showcase",
+    visible: true,
+    order: 4,
+  },
+  {
+    id: "why-turkiye",
+    label: "Why Türkiye",
+    description: "Investment fundamentals, citizenship threshold & market case",
+    visible: true,
+    order: 5,
+  },
+  {
+    id: "services",
+    label: "Advisory Services",
+    description: "End-to-end acquisition, legal due diligence & citizenship services",
+    visible: true,
+    order: 6,
+  },
+  {
+    id: "partners",
+    label: "Trusted Partners",
+    description: "Partner logos strip & institutional alliances",
+    visible: true,
+    order: 7,
+  },
+  {
+    id: "cta",
+    label: "Consultation CTA",
+    description: "Closing private advisory call-to-action banner",
+    visible: true,
+    order: 8,
+  },
+];
+
+export function resolveHomepageSections(
+  settings?: Partial<SiteSettings> | null,
+): HomepageSectionConfig[] {
+  const defaultsById = new Map(DEFAULT_HOMEPAGE_SECTIONS.map((sec) => [sec.id, sec]));
+  const raw = settings?.websiteDesign?.["homepageSections"];
+  if (typeof raw !== "string" || !raw.trim()) {
+    return DEFAULT_HOMEPAGE_SECTIONS.map((sec) => ({ ...sec }));
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return DEFAULT_HOMEPAGE_SECTIONS.map((sec) => ({ ...sec }));
+  }
+
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return DEFAULT_HOMEPAGE_SECTIONS.map((sec) => ({ ...sec }));
+  }
+
+  const seen = new Set<string>();
+  const resolved: HomepageSectionConfig[] = [];
+
+  parsed.forEach((entry, idx) => {
+    if (!entry || typeof entry !== "object") return;
+    const item = entry as Partial<HomepageSectionConfig>;
+    if (typeof item.id !== "string" || !item.id.trim() || seen.has(item.id)) return;
+    const def = defaultsById.get(item.id);
+    seen.add(item.id);
+    resolved.push({
+      id: item.id,
+      label: typeof item.label === "string" && item.label.trim() ? item.label : def?.label || item.id,
+      description:
+        typeof item.description === "string" && item.description.trim()
+          ? item.description
+          : def?.description || "",
+      visible: item.visible !== false,
+      order: typeof item.order === "number" && Number.isFinite(item.order) ? item.order : idx + 1,
+    });
+  });
+
+  if (resolved.length === 0) {
+    return DEFAULT_HOMEPAGE_SECTIONS.map((sec) => ({ ...sec }));
+  }
+
+  let maxOrder = resolved.reduce((max, sec) => Math.max(max, sec.order), 0);
+  for (const def of DEFAULT_HOMEPAGE_SECTIONS) {
+    if (!seen.has(def.id)) {
+      maxOrder += 1;
+      resolved.push({ ...def, order: maxOrder });
+    }
+  }
+
+  return resolved.sort((a, b) => a.order - b.order);
+}
+
 export type SiteSettings = {
   websiteDesign?: Record<string, string> | undefined;
   navigationItems?: NavigationItem[] | undefined;
@@ -641,6 +764,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
 export type DB = {
   properties: Property[];
+  deletedPropertyIds?: string[] | undefined;
   contacts: Contact[];
   leads: Lead[];
   tasks: Task[];
@@ -866,6 +990,7 @@ function seed(): DB {
   ];
   return {
     properties: props,
+    deletedPropertyIds: [],
     contacts,
     leads,
     inquiries,
@@ -1002,6 +1127,7 @@ function seed(): DB {
 
 const serverSnapshot: DB = {
   properties: [],
+  deletedPropertyIds: [],
   contacts: [],
   leads: [],
   tasks: [],
@@ -1040,6 +1166,7 @@ export function load(): DB {
     if (!parsed || !Array.isArray(parsed.properties))
       throw new Error("Stored workspace is invalid. Export it before restoring a valid backup.");
     if (!parsed.storageFiles) parsed.storageFiles = [];
+    if (!Array.isArray(parsed.deletedPropertyIds)) parsed.deletedPropertyIds = [];
     db = parsed;
   } else {
     db = seed();
@@ -1047,6 +1174,9 @@ export function load(): DB {
   }
   committed = copy(db);
   return db!;
+}
+export function getDB(): DB {
+  return load();
 }
 function edit(): DB {
   if (typeof window === "undefined")
@@ -1319,6 +1449,7 @@ export function remove(coll: Coll, id: string) {
   if (coll === "properties") {
     const d = edit();
     d.properties = d.properties.filter((x) => x.id !== id);
+    d.deletedPropertyIds = [...new Set([...(d.deletedPropertyIds ?? []), id])];
     log("properties", `Deleted property ${String(current["ref"] || id)}`, {
       kind: "properties",
       id,
@@ -1406,11 +1537,12 @@ export type PublicEnquiryInput = {
   name: string;
   email: string;
   phone: string;
-  topic: string;
+  topic?: string | undefined;
   budget?: string | undefined;
   message: string;
   source?: Inquiry["source"] | undefined;
   propertySlug?: string | undefined;
+  shortlist?: string[] | undefined;
   consent?: boolean;
   idempotencyKey?: string;
   website?: string;
@@ -1428,6 +1560,7 @@ export function recordPublicEnquiry(input: PublicEnquiryInput): {
   const budget = (input.budget || "").trim().slice(0, 100);
   const message = (input.message || "Consultation request").trim().slice(0, 4000);
   const source = (input.source || "Website Consultation") as Inquiry["source"];
+  const propertySlug = input.propertySlug || input.shortlist?.[0] || undefined;
 
   const inqId = "inq-" + uid();
   const contactId = "c" + uid();
@@ -1447,24 +1580,28 @@ export function recordPublicEnquiry(input: PublicEnquiryInput): {
       kind: "person",
       roles: ["buyer"],
       language: "en",
-      agentId: "usr-admin-1",
+      agentId: "",
       notes: `Captured via ${source}. Topic: ${topic}. Original budget: ${budget || "Not stated"}`,
     };
     d.contacts.unshift(contact);
   }
 
+  const matchedProp = propertySlug
+    ? d.properties.find((p) => p.slug === propertySlug || p.id === propertySlug)
+    : undefined;
+
   const lead: Lead = {
     id: leadId,
     contactId: contact.id,
     source,
-    agentId: contact.agentId || "usr-admin-1",
+    agentId: contact.agentId || "",
     districts: "",
     layout: "",
     budgetMin: null,
     budgetMax: null,
     currency: "USD",
     stage: "New",
-    shortlist: input.propertySlug ? [input.propertySlug] : [],
+    shortlist: matchedProp ? [matchedProp.id] : propertySlug ? [propertySlug] : [],
     nextFollowUp: new Date(Date.now() + 86400000).toISOString(),
   };
   d.leads.unshift(lead);
@@ -1478,11 +1615,10 @@ export function recordPublicEnquiry(input: PublicEnquiryInput): {
     budget,
     message,
     source,
-    ...(input.propertySlug ? { propertySlug: input.propertySlug } : {}),
+    ...(propertySlug ? { propertySlug } : {}),
     status: "New",
     createdAt: new Date().toISOString(),
     leadId: lead.id,
-    agentId: contact.agentId || "usr-admin-1",
     notes: `Public website brief submitted directly to Advisory Desk.`,
   };
   d.inquiries.unshift(created);

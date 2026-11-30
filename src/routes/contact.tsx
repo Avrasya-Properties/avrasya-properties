@@ -30,8 +30,15 @@ export const Route = createFileRoute("/contact")({
 });
 
 export function ContactPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const contact = useLiveContact();
+  const defaultHours = "Mon – Fri: 09:30 – 18:30 TRT | Sat: By Private Appointment";
+  const hasCustomHours =
+    Boolean(contact.advisoryHours?.trim()) && contact.advisoryHours.trim() !== defaultHours;
+  const advisoryHoursText =
+    hasCustomHours || locale === "en"
+      ? contact.advisoryHours || t.contact.hoursValue
+      : t.contact.hoursValue || contact.advisoryHours;
 
   return (
     <>
@@ -144,7 +151,7 @@ export function ContactPage() {
                       {t.contact.hoursLabel}:
                     </span>
                     <span className="text-muted-foreground">
-                      {t.contact.hoursValue || contact.advisoryHours}
+                      {advisoryHoursText}
                     </span>
                   </div>
                 </div>
