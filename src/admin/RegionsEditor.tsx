@@ -90,7 +90,7 @@ export function RegionsEditor({ regions, onChange, disabled, properties = [] }: 
     const next: Region = { ...preset, sortOrder: regions.length };
     emit([...regions, next]);
     setOpen(regions.length);
-    toast.success(`Added ${preset.name}. Save website settings to apply.`);
+    toast.success(`Added ${preset.name}. Click Save to publish changes.`);
   };
 
   const move = (index: number, dir: -1 | 1) => {
@@ -162,7 +162,7 @@ export function RegionsEditor({ regions, onChange, disabled, properties = [] }: 
     setBusy(true);
     try {
       patch(index, { heroImage: await uploadImage(file) });
-      toast.success("Image uploaded. Save website settings to publish it.");
+      toast.success("Image uploaded. Click Save to publish it.");
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -604,6 +604,15 @@ export function RegionsEditor({ regions, onChange, disabled, properties = [] }: 
                         onChange={(e) => void upload(index, e.target.files?.[0])}
                       />
                     </label>
+                    {r.heroImage && !disabled && (
+                      <button
+                        type="button"
+                        className={`${btnGhost} text-destructive hover:bg-destructive/10`}
+                        onClick={() => patch(index, { heroImage: "" })}
+                      >
+                        Clear
+                      </button>
+                    )}
                   </div>
                   {r.heroImage && (
                     <img

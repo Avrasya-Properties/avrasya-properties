@@ -155,7 +155,7 @@ export function LanguageSwitcher({ variant = "navbar", className = "" }: Languag
 
         {open && (
           <div
-            className="absolute bottom-full z-50 mb-1 min-w-[160px] overflow-hidden rounded-xs border border-white/20 bg-[#0C1E23] p-1 shadow-2xl backdrop-blur-xl animate-in fade-in duration-150"
+            className="absolute bottom-full z-50 mb-1 min-w-[160px] overflow-hidden rounded-xs border border-white/20 bg-[#0C1E23] p-1 shadow-2xl animate-in fade-in duration-150"
             style={{ [isRtl ? "right" : "left"]: 0 }}
           >
             {locales.map((loc) => {

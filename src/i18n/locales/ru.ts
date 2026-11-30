@@ -194,8 +194,8 @@ export const ru: AppTranslations = {
       "Каталог апартаментов, вилл и инвестиционных пакетов в Турции с чистыми титулами собственности, реалистичными прогнозами доходности и полной правовой прозрачностью.",
     searchPlaceholder: "Поиск по названию, району или артикулу...",
     allDistricts: "Все районы",
-    allRegions: "Все регионы",
-    filterRegion: "Регион",
+    allRegions: "Все города",
+    filterRegion: "Города",
     regionViewListings: "Смотреть объекты в этом регионе",
     regionDistrictsTitle: "Районы, с которыми мы работаем",
     regionEmpty:
@@ -1438,7 +1438,7 @@ export const ru: AppTranslations = {
     countIntroPrefix: "Каждый проверенный объект в нашей коллекции",
     residenceCountSuffix:
       "объектов недвижимости в Турции с проверенными титулами и прозрачной экономикой.",
-    labelLocation: "ЛОКАЦИЯ",
+    labelLocation: "РАЙОНЫ",
     labelPropertyType: "ТИП НЕДВИЖИМОСТИ",
     labelPrice: "ЦЕНА",
     labelBedrooms: "СПАЛЬНИ",

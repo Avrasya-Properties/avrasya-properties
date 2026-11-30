@@ -20,6 +20,9 @@ import { PageIntro } from "@/components/site/Chrome";
 import { PLACEHOLDER_IMAGES, resolvePlaceholderSrc } from "@/data/placeholders";
 import { useLiveContact } from "@/hooks/useLiveContact";
 import { useLanguage } from "@/hooks/useLanguage";
+import { DEFAULT_PARTNERS } from "@/admin/demo";
+import { useSiteSettings } from "@/admin/store";
+import { sanitizeSafeUrl } from "@/lib/security";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -182,6 +185,7 @@ const CLIENT_LANGUAGES = [
 
 export function About() {
   const contact = useLiveContact();
+  const settings = useSiteSettings();
   const { t, locale, locales } = useLanguage();
   const ap = t.aboutPageExtra;
   const localizedMetrics = METRICS.map((m, idx) => {
@@ -228,15 +232,30 @@ export function About() {
       }
       : member;
   });
-  const localizedPartners = PARTNERS.map((partner, idx) => {
+  const configuredPartners =
+    Array.isArray(settings?.partners) && settings.partners.length > 0
+      ? settings.partners
+      : DEFAULT_PARTNERS;
+  const visiblePartners = [...configuredPartners]
+    .filter((partner) => partner.is_visible !== false)
+    .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+
+  const localizedPartners = visiblePartners.map((partner, idx) => {
+    const fallbackStatic = PARTNERS.find(
+      (p) => p.name.toLowerCase() === partner.name.toLowerCase(),
+    );
+    const defaultPartner = DEFAULT_PARTNERS.find(
+      (p) => p.id === partner.id || p.name.toLowerCase() === partner.name.toLowerCase(),
+    );
     const loc = ap.partnerCategories[idx % ap.partnerCategories.length];
-    return loc
-      ? {
-        ...partner,
-        category: loc.category,
-        description: loc.description,
-      }
-      : { ...partner, description: "" };
+    return {
+      id: partner.id,
+      name: partner.name,
+      logo: partner.logo || defaultPartner?.logo || "",
+      website: sanitizeSafeUrl(partner.website || defaultPartner?.website),
+      category: loc?.category ?? fallbackStatic?.category ?? ap.partnersBadge,
+      description: loc?.description ?? "",
+    };
   });
   const languageLabels = locales.map((l) => l.nativeName);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -257,11 +276,10 @@ export function About() {
         const words = heroRef.current.querySelectorAll("[data-abt-hero-word]");
         gsap.fromTo(
           words,
-          { opacity: 0, y: 14, filter: "blur(10px)" },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.65,
             stagger: 0.03,
             ease: "power3.out",
@@ -315,11 +333,10 @@ export function About() {
 
         gsap.fromTo(
           cards,
-          { opacity: 0, y: 20, filter: "blur(8px)" },
+          { opacity: 0, y: 20 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.7,
             stagger: 0.1,
             ease: "power3.out",
@@ -441,7 +458,7 @@ export function About() {
   const renderHeroWords = (text: string) =>
     text.split(" ").map((word, idx, arr) => (
       <React.Fragment key={idx}>
-        <span data-abt-hero-word className="inline-block will-change-[transform,opacity,filter]">
+        <span data-abt-hero-word className="inline-block will-change-[transform,opacity]">
           {word}
         </span>
         {idx < arr.length - 1 ? " " : ""}
@@ -468,11 +485,11 @@ export function About() {
           }
           aside={
             <div className="flex flex-wrap items-center gap-3 md:justify-end">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90 backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90">
                 <Scale className="h-3.5 w-3.5 text-[#C5A059]" />
                 <span>{t.servicesUi.legalRepHeading}</span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90 backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wide text-white/90">
                 <Globe2 className="h-3.5 w-3.5 text-[#C5A059]" />
                 <span>{ap.officeBadgeText}</span>
               </div>
@@ -743,22 +760,48 @@ export function About() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {localizedPartners.map((partner) => (
-                <div
-                  key={partner.name}
-                  className="card-elevate flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-card p-5 transition-colors hover:border-brass/60"
-                >
-                  <Building2 className="h-5 w-5 text-brass" />
-                  <div>
-                    <h3 className="font-display m-0 text-[17px] font-semibold text-foreground">
-                      {partner.name}
-                    </h3>
-                    <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
-                      {partner.category}
-                    </p>
+              {localizedPartners.map((partner) => {
+                const cardContent = (
+                  <>
+                    {partner.logo ? (
+                      <img
+                        src={partner.logo}
+                        alt={partner.name}
+                        loading="lazy"
+                        className="h-8 w-auto max-w-[140px] object-contain object-left"
+                      />
+                    ) : (
+                      <Building2 className="h-5 w-5 text-brass" />
+                    )}
+                    <div>
+                      <h3 className="font-display m-0 text-[17px] font-semibold text-foreground">
+                        {partner.name}
+                      </h3>
+                      <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
+                        {partner.category}
+                      </p>
+                    </div>
+                  </>
+                );
+                return partner.website ? (
+                  <a
+                    key={partner.id || partner.name}
+                    href={partner.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="card-elevate flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-card p-5 no-underline transition-colors hover:border-brass/60"
+                  >
+                    {cardContent}
+                  </a>
+                ) : (
+                  <div
+                    key={partner.id || partner.name}
+                    className="card-elevate flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-card p-5 transition-colors hover:border-brass/60"
+                  >
+                    {cardContent}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

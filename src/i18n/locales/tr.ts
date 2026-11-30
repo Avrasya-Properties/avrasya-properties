@@ -193,7 +193,7 @@ export const tr: AppTranslations = {
     searchPlaceholder: "Başlık, semt veya referans no ile arayın...",
     allDistricts: "Tüm Bölgeler",
     allRegions: "Tüm Şehirler",
-    filterRegion: "Şehir / Bölge",
+    filterRegion: "Şehirler",
     regionViewListings: "Bu bölgedeki ilanları gör",
     regionDistrictsTitle: "Hizmet verdiğimiz semtler",
     regionEmpty:
@@ -1418,7 +1418,7 @@ export const tr: AppTranslations = {
     considered: "özenle seçildi.",
     countIntroPrefix: "Koleksiyonumuzdaki her doğrulanmış ilan",
     residenceCountSuffix: "tapusu doğrulanmış ve yatırım matematiği net seçkin Türkiye konutu.",
-    labelLocation: "KONUM",
+    labelLocation: "İLÇELER",
     labelPropertyType: "MÜLK TİPİ",
     labelPrice: "FİYAT",
     labelBedrooms: "ODA SAYISI",

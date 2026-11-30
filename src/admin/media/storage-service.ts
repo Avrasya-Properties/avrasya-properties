@@ -51,17 +51,20 @@ export async function loadMediaAssets(): Promise<StorageFileRecord[]> {
     return [];
   }
 
-  return (data || []).map((row: any) => ({
-    id: row.id,
-    bucket: row.bucket || "public-marketing",
-    path: row.path,
-    original_filename: row.original_filename,
-    mime_type: row.mime_type,
-    file_size: Number(row.file_size || 0),
-    folder: normalizeCategory(row.path),
-    created_at: row.created_at,
-    public_url: getPublicStorageUrl(row.path),
-  }));
+  return (data || []).map((row: Record<string, unknown>) => {
+    const path = String(row["path"] || "");
+    return {
+      id: String(row["id"] || ""),
+      bucket: String(row["bucket"] || "public-marketing"),
+      path,
+      original_filename: String(row["original_filename"] || ""),
+      mime_type: String(row["mime_type"] || ""),
+      file_size: Number(row["file_size"] || 0),
+      folder: normalizeCategory(path),
+      created_at: String(row["created_at"] || ""),
+      public_url: getPublicStorageUrl(path),
+    };
+  });
 }
 
 /**
@@ -181,6 +184,7 @@ export async function replaceMediaAsset(
       file_size: newFile.size,
       mime_type: newFile.type,
       created_at: new Date().toISOString(),
+      public_url: existingAsset.public_url || getPublicStorageUrl(existingAsset.path),
     };
 
     if (index >= 0) {

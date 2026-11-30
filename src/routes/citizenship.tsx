@@ -1,6 +1,7 @@
 import { ManagedPage } from "@/components/site/ManagedPage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useFaqs } from "@/data/live";
 import { useTranslation } from "@/hooks/useLanguage";
 import {
   ArrowRight,
@@ -68,7 +69,25 @@ export function CitizenshipPage() {
     { title: t.citizenship.req4Title, desc: t.citizenship.req4Desc },
   ];
 
-  const faqs = t.services.faqs.map((f) => [f.q, f.a] as [string, string]);
+  const faqQuery = useFaqs();
+  const liveCitizenshipFaqs = (faqQuery.data ?? [])
+    .filter((f) => {
+      if (!f.question || !f.answer) return false;
+      const cat = (f.category ?? "").toLowerCase();
+      return (
+        !cat ||
+        cat.includes("citizen") ||
+        cat.includes("cbi") ||
+        cat.includes("residen") ||
+        cat.includes("legal")
+      );
+    })
+    .map((f) => [f.question, f.answer] as [string, string]);
+
+  const faqs =
+    locale === "en" && liveCitizenshipFaqs.length > 0
+      ? liveCitizenshipFaqs
+      : t.services.faqs.map((f) => [f.q, f.a] as [string, string]);
 
   const steps = [
     {
@@ -411,7 +430,7 @@ export function CitizenshipPage() {
             {steps.map((s) => (
               <div
                 key={s.num}
-                className="card-elevate group relative rounded-xs border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all hover:border-brass/50 hover:bg-white/[0.08]"
+                className="card-elevate group relative rounded-xs border border-white/10 bg-white/5 p-6 transition-all hover:border-brass/50 hover:bg-white/[0.08]"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-2xl font-bold text-brass">{s.num}</span>

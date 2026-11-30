@@ -1,12 +1,14 @@
 export type PageSlug =
   | "home"
   | "about"
-  | "citizenship"
-  | "contact"
   | "services"
+  | "citizenship"
+  | "locations"
+  | "properties"
   | "why-turkiye"
   | "investment-in-turkiye"
   | "investment-catalog"
+  | "contact"
   | "privacy-policy"
   | "terms"
   | "cookie-policy"
@@ -65,10 +67,21 @@ export interface CmsSection {
   updated_at?: string | undefined;
 }
 
-export const PUBLIC_PAGES: Array<{ slug: PageSlug; title: string; defaultSections: string[] }> = [
+export interface PublicPageMeta {
+  slug: PageSlug;
+  title: string;
+  path: string;
+  locationDescription: string;
+  defaultSections: string[];
+}
+
+export const PUBLIC_PAGES: PublicPageMeta[] = [
   {
     slug: "home",
     title: "Homepage",
+    path: "/",
+    locationDescription:
+      "Main landing page (/) — controls custom CMS sections plus the 8-section homepage layout order.",
     defaultSections: [
       "hero",
       "about-preview",
@@ -81,29 +94,183 @@ export const PUBLIC_PAGES: Array<{ slug: PageSlug; title: string; defaultSection
   {
     slug: "about",
     title: "About Us",
+    path: "/about",
+    locationDescription:
+      "Public About page (/about) — displays company story, heritage, leadership, and advisory values.",
     defaultSections: ["hero", "heritage", "leadership", "values"],
-  },
-  {
-    slug: "citizenship",
-    title: "Citizenship by Investment",
-    defaultSections: ["hero", "overview", "statutory-criteria", "process", "faq-preview"],
-  },
-  {
-    slug: "contact",
-    title: "Contact & Advisory",
-    defaultSections: ["hero", "consultation", "offices", "direct-channels"],
   },
   {
     slug: "services",
     title: "Advisory Services",
+    path: "/services",
+    locationDescription:
+      "Public Services page (/services) — presents buyer advisory, legal due diligence, and step-by-step process.",
     defaultSections: ["hero", "portfolio-services", "legal-desk", "process-timeline"],
   },
   {
+    slug: "citizenship",
+    title: "Citizenship by Investment",
+    path: "/citizenship",
+    locationDescription:
+      "Public Citizenship page (/citizenship) — explains the $400k+ Turkish citizenship program, eligibility, and timeline.",
+    defaultSections: ["hero", "overview", "statutory-criteria", "process", "faq-preview"],
+  },
+  {
+    slug: "locations",
+    title: "Locations & Districts",
+    path: "/locations",
+    locationDescription:
+      "Public Locations page (/locations) — showcases cities, Istanbul districts, and regional investment highlights.",
+    defaultSections: ["hero", "districts-overview", "highlights"],
+  },
+  {
+    slug: "properties",
+    title: "Properties Catalogue",
+    path: "/properties",
+    locationDescription:
+      "Public Properties page (/properties) — adds editorial intro or advisory banners around the live property listings catalogue.",
+    defaultSections: ["hero", "highlights", "contact-cta"],
+  },
+  {
     slug: "why-turkiye",
-    title: "Why Türkiye & Istanbul",
+    title: "Why Türkiye",
+    path: "/why-turkiye",
+    locationDescription:
+      "Public Why Türkiye page (/why-turkiye) — highlights lifestyle, market fundamentals, and macro growth drivers.",
     defaultSections: ["hero", "lifestyle", "macro-fundamentals", "districts-overview"],
   },
+  {
+    slug: "investment-in-turkiye",
+    title: "Investment in Türkiye",
+    path: "/investment-in-turkiye",
+    locationDescription:
+      "Public Investment Guide (/investment-in-turkiye) — details Turkish real estate yield, tax rules, and acquisition strategy.",
+    defaultSections: ["hero", "overview", "metrics", "contact-cta"],
+  },
+  {
+    slug: "investment-catalog",
+    title: "Investment Catalog",
+    path: "/investment-catalog",
+    locationDescription:
+      "Public Investment Catalog page (/investment-catalog) — presents curated investment brochures and downloadable editions.",
+    defaultSections: ["hero", "highlights", "contact-cta"],
+  },
+  {
+    slug: "contact",
+    title: "Contact & Advisory",
+    path: "/contact",
+    locationDescription:
+      "Public Contact page (/contact) — shows office addresses, consultation hours, and direct inquiry channels.",
+    defaultSections: ["hero", "consultation", "offices", "direct-channels"],
+  },
+  {
+    slug: "privacy-policy",
+    title: "Privacy Policy",
+    path: "/privacy-policy",
+    locationDescription:
+      "Public Legal page (/privacy-policy) — renders privacy disclosures and data protection terms.",
+    defaultSections: ["hero", "story"],
+  },
+  {
+    slug: "terms",
+    title: "Terms & Conditions",
+    path: "/terms",
+    locationDescription:
+      "Public Legal page (/terms) — renders advisory terms of service and brokerage conditions.",
+    defaultSections: ["hero", "story"],
+  },
+  {
+    slug: "cookie-policy",
+    title: "Cookie Policy",
+    path: "/cookie-policy",
+    locationDescription:
+      "Public Legal page (/cookie-policy) — explains essential and analytical cookies used on the website.",
+    defaultSections: ["hero", "story"],
+  },
+  {
+    slug: "investment-disclaimer",
+    title: "Investment Disclaimer",
+    path: "/investment-disclaimer",
+    locationDescription:
+      "Public Legal page (/investment-disclaimer) — outlines statutory disclaimers and independent legal counsel notices.",
+    defaultSections: ["hero", "story"],
+  },
 ];
+
+export interface SectionPreset {
+  key: string;
+  label: string;
+  defaultTitle: string;
+  description: string;
+}
+
+export const SECTION_PRESETS: SectionPreset[] = [
+  {
+    key: "hero",
+    label: "Hero Banner",
+    defaultTitle: "Hero Banner",
+    description: "Large opening banner at the top of the page with headline, subtitle, and button.",
+  },
+  {
+    key: "story",
+    label: "Rich Text Story",
+    defaultTitle: "Our Story & Approach",
+    description: "Editorial text block with kicker, headline, and readable paragraphs.",
+  },
+  {
+    key: "metrics",
+    label: "Key Numbers & Metrics",
+    defaultTitle: "Key Numbers & Metrics",
+    description: "Row of highlighted statistics, figures, and performance milestones.",
+  },
+  {
+    key: "highlights",
+    label: "Feature Highlights",
+    defaultTitle: "Feature Highlights",
+    description: "Structured grid of key benefits, services, or property highlights.",
+  },
+  {
+    key: "testimonials",
+    label: "Client Testimonials",
+    defaultTitle: "Client Testimonials",
+    description: "Verified buyer quotes and client feedback cards.",
+  },
+  {
+    key: "cta",
+    label: "Call to Action Banner",
+    defaultTitle: "Schedule a Private Consultation",
+    description: "Closing banner prompting visitors to contact an advisor or open a page.",
+  },
+];
+
+export function slugifySectionKey(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function describeSectionSlot(
+  sectionKey: string,
+  sortOrder: number,
+  pageTitle?: string,
+): string {
+  const key = sectionKey.trim().toLowerCase();
+  const pageLabel = pageTitle ? ` on ${pageTitle}` : "";
+  if (key.includes("hero")) return `Top banner${pageLabel} (Position #${sortOrder})`;
+  if (key.includes("cta") || key.includes("contact"))
+    return `Action banner near the bottom${pageLabel} (Position #${sortOrder})`;
+  if (key.includes("testimonial"))
+    return `Client quotes & feedback block${pageLabel} (Position #${sortOrder})`;
+  if (key.includes("metric") || key.includes("stat") || key.includes("number"))
+    return `Key figures & metrics strip${pageLabel} (Position #${sortOrder})`;
+  if (key.includes("highlight") || key.includes("feature"))
+    return `Feature highlights grid${pageLabel} (Position #${sortOrder})`;
+  if (key.includes("story") || key.includes("heritage") || key.includes("overview"))
+    return `Editorial story block${pageLabel} (Position #${sortOrder})`;
+  return `Content block #${sortOrder}${pageLabel}`;
+}
 
 export function normalizeSection(raw: Record<string, unknown>): CmsSection {
   const contentObj =

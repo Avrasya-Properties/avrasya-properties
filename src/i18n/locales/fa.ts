@@ -193,7 +193,7 @@ export const fa: AppTranslations = {
     searchPlaceholder: "جستجو بر اساس نام پروژه، محله یا کد ملک...",
     allDistricts: "همه مناطق",
     allRegions: "همه شهرها",
-    filterRegion: "شهر / منطقه",
+    filterRegion: "شهرها",
     regionViewListings: "مشاهده املاک این منطقه",
     regionDistrictsTitle: "محله‌هایی که پوشش می‌دهیم",
     regionEmpty:
@@ -1410,7 +1410,7 @@ export const fa: AppTranslations = {
     considered: "با دقت بررسی شده.",
     countIntroPrefix: "تمام پیشنهادهای تأییدشده در کلکسیون ما",
     residenceCountSuffix: "اقامتگاه در ترکیه با سند رسمی تأییدشده و توجیه اقتصادی شفاف.",
-    labelLocation: "موقعیت",
+    labelLocation: "مناطق",
     labelPropertyType: "نوع ملک",
     labelPrice: "قیمت",
     labelBedrooms: "تعداد خواب",

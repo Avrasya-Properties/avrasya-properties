@@ -50,7 +50,9 @@ export function validateUploadFile(file: { name: string; size: number; type: str
  * Generates the instant public URL for an asset in the public-marketing bucket.
  */
 export function getPublicStorageUrl(path: string): string {
-  if (/^https?:\/\//.test(path)) return path;
+  if (/^https?:\/\//.test(path) || path.startsWith("/images/") || path.startsWith("/documents/")) {
+    return path;
+  }
   const cleanBase = SUPABASE_URL.replace(/\/+$/, "");
   const cleanPath = path.replace(/^\/+/, "");
   return `${cleanBase}/storage/v1/object/public/public-marketing/${cleanPath}`;

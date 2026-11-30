@@ -317,7 +317,7 @@ Projected Annual Net Rental: $${annualRentalUsd.toLocaleString()} USD/yr ($${mon
           </div>
 
           {/* Right Column: Detailed Statutory Cost Ledger */}
-          <div className="card-elevate rounded-xs border border-border/90 bg-card/95 backdrop-blur-md p-6 shadow-md flex flex-col justify-between">
+          <div className="card-elevate rounded-xs border border-border/90 bg-card/95 p-6 shadow-md flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between border-b border-border/70 pb-3 font-mono text-[11px] text-muted-foreground uppercase tracking-widest">
                 <span>{t.calculator.summaryTitle}</span>

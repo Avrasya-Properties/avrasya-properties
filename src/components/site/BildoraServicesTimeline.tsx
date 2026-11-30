@@ -194,11 +194,10 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
           const words = headerRef.current.querySelectorAll("[data-tl-word]");
           gsap.fromTo(
             words,
-            { opacity: 0, y: 12, filter: "blur(10px)" },
+            { opacity: 0, y: 12 },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.65,
               stagger: 0.03,
               ease: "power3.out",
@@ -314,7 +313,7 @@ export const BildoraServicesTimeline: React.FC<BildoraServicesTimelineProps> = (
   const renderBlurWords = (text: string) =>
     text.split(" ").map((word, idx, arr) => (
       <React.Fragment key={idx}>
-        <span data-tl-word className="inline-block will-change-[transform,opacity,filter]">
+        <span data-tl-word className="inline-block will-change-[transform,opacity]">
           {word}
         </span>
         {idx < arr.length - 1 ? " " : ""}

@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { MapPin, Plus, Save, ExternalLink, Sparkles, Building2, Globe } from "lucide-react";
+import { MapPin, Save, ExternalLink, Sparkles, Building2, Globe } from "lucide-react";
 import { PageHead, btnGhost, btnPrimary } from "@/admin/Shell";
 import { RegionsEditor } from "@/admin/RegionsEditor";
 import { allDistricts, normalizeRegions, type Region } from "@/data/regions";
+import { websiteChanged } from "@/lib/website-sync";
 import {
   can,
   DEMO_ENABLED,
@@ -49,6 +50,7 @@ export function AdminRegionsPage() {
         },
         revision.current,
       );
+      websiteChanged();
       setDirty(false);
       toast.success(
         DEMO_ENABLED
@@ -174,7 +176,7 @@ export function AdminRegionsPage() {
 
       {/* Bottom Sticky Action Bar when dirty */}
       {dirty && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between rounded-xl border border-brass/50 bg-secondary/95 p-4 shadow-xl backdrop-blur-md">
+        <div className="sticky bottom-4 z-20 flex items-center justify-between rounded-xl border border-brass/50 bg-secondary/95 p-4 shadow-xl">
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 rounded-full bg-brass animate-pulse" />
             <span className="text-xs font-medium text-foreground">

@@ -50,7 +50,7 @@ function RegionLanding() {
   const properties = catalogue.properties;
   const [currency] = useCurrency();
 
-  const allPublic = useMemo(() => publicRegions(settings.regions), [settings.regions]);
+  const allPublic = useMemo(() => publicRegions(settings?.regions), [settings?.regions]);
   const regionFromStore = useMemo(() => allPublic.find((r) => r.slug === slug), [allPublic, slug]);
   const presetMatch = REGION_PRESETS.find((r: { slug: string }) => r.slug === slug);
   const showcaseMatch = REGIONS_DATA.find((r: RegionData) => r.slug === slug);
@@ -71,6 +71,7 @@ function RegionLanding() {
             ? descFallback || locCard?.description || ""
             : regionFromStore.summary || showcaseMatch?.description || "",
         districts: regionFromStore.districts,
+        heroImage: regionFromStore.heroImage || presetMatch?.heroImage || "",
       };
     }
     if (showcaseMatch) {
@@ -80,6 +81,7 @@ function RegionLanding() {
         tagline: locCard?.subtitle || showcaseMatch.tagline,
         description: descFallback || locCard?.description || showcaseMatch.description,
         districts: showcaseMatch.districts ?? [],
+        heroImage: presetMatch?.heroImage || "",
       };
     }
     if (presetMatch) {
@@ -89,6 +91,7 @@ function RegionLanding() {
         tagline: locCard?.subtitle || `${presetMatch.name}, ${presetMatch.country}`,
         description: descFallback || locCard?.description || presetMatch.summary,
         districts: presetMatch.districts,
+        heroImage: presetMatch.heroImage || "",
       };
     }
     return null;
@@ -145,6 +148,10 @@ function RegionLanding() {
   const slotIdx = showcaseMatch?.slotIndex ?? 0;
   const placeholderSlot = PLACEHOLDER_IMAGES.locationsPage[slotIdx]!;
   const heroPlaceholderSrc = resolvePlaceholderSrc(placeholderSlot);
+  const heroImageSrc =
+    typeof region.heroImage === "string" && region.heroImage.trim()
+      ? region.heroImage.trim()
+      : heroPlaceholderSrc;
   const featuredProp = regionListings[0];
   const featuredUsd = featuredProp ? comparableUsd(featuredProp.price) : null;
 
@@ -215,7 +222,7 @@ function RegionLanding() {
       <section className="mx-auto flex w-full max-w-[1312px] flex-col items-center gap-10 px-5 py-16 sm:px-8 lg:flex-row lg:gap-[80px] lg:px-[64px] lg:py-[72px]">
         <div className="relative h-[460px] w-full overflow-hidden bg-[#f4f3ef] sm:h-[620px] lg:h-[760px] lg:w-[52%] lg:shrink-0">
           <img
-            src={heroPlaceholderSrc}
+            src={heroImageSrc}
             alt={placeholderSlot.alt}
             className="block h-full w-full object-cover object-center"
           />
@@ -286,7 +293,7 @@ function RegionLanding() {
             >
               <div className="h-[72px] w-[96px] shrink-0 overflow-hidden bg-[#e3e2dd]">
                 <img
-                  src={featuredProp.cover || heroPlaceholderSrc}
+                  src={featuredProp.cover || heroImageSrc}
                   alt={featuredProp.marketing_title}
                   className="block h-full w-full object-cover"
                 />

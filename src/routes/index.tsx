@@ -1,9 +1,11 @@
 import { ManagedPage } from "@/components/site/ManagedPage";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Fragment } from "react";
 import { useTranslation } from "@/hooks/useLanguage";
 import { type PropertyRecord } from "@/data/properties";
 import { meta } from "@/components/site/TextPage";
 import { useCatalogue, loadPublicSettings } from "@/data/live";
+import { resolveHomepageSections, type SiteSettings } from "@/admin/demo";
 import { useSiteSettings } from "@/admin/store";
 import {
   allDistricts,
@@ -20,6 +22,19 @@ import { BildoraProjectsShowcase } from "@/components/site/BildoraProjectsShowca
 import { RegionShowcase } from "@/components/site/RegionShowcase";
 import { PartnersSection } from "@/components/site/PartnersSection";
 import { ResidencePermitOptionsSection } from "@/components/site/ResidencePermitOptionsSection";
+
+type HomepageSectionConfig = {
+  id: string;
+  label?: string;
+  visible?: boolean;
+  order?: number;
+};
+
+function resolveHomepageSectionsSafe(
+  settings?: Partial<SiteSettings> | null,
+): HomepageSectionConfig[] {
+  return resolveHomepageSections(settings);
+}
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -75,9 +90,8 @@ function HomeCollection({
   retry: () => void;
 }) {
   const { t, locale } = useTranslation();
-  const EDITORIAL = properties.slice(0, 6);
   const settings = useSiteSettings();
-  const rawRegions = publicRegions(settings.regions);
+  const rawRegions = publicRegions(settings?.regions);
   const propertyCities = Array.from(new Set(properties.map((p) => p.city).filter(Boolean)));
   const extraRegions: Region[] = propertyCities
     .filter((cityName) => !regionForCity(cityName, rawRegions))
@@ -111,83 +125,143 @@ function HomeCollection({
   );
   const LOCATIONS = allDistricts(regions).length
     ? allDistricts(regions)
-    : settings.districts?.length
+    : settings?.districts?.length
       ? settings.districts
       : derived;
 
+  const featuredProperty =
+    properties.find(
+      (p) => (p as { featured?: boolean }).featured === true || p.details?.["featured"] === true,
+    ) ?? properties[0];
+
+  const design = settings?.websiteDesign;
+  const rawCollectionTitle =
+    (typeof design?.["homeCollectionTitle"] === "string" && design["homeCollectionTitle"].trim()) ||
+    (typeof design?.["collectionHeading"] === "string" && design["collectionHeading"].trim()) ||
+    "";
+  const rawCollectionText =
+    typeof design?.["homeCollectionText"] === "string" && design["homeCollectionText"].trim()
+      ? design["homeCollectionText"].trim()
+      : "";
+  const rawJourneyTitle =
+    typeof design?.["homeJourneyTitle"] === "string" && design["homeJourneyTitle"].trim()
+      ? design["homeJourneyTitle"].trim()
+      : "";
+
+  const resolvedCollectionHeading =
+    locale === "en" && rawCollectionTitle ? rawCollectionTitle : undefined;
+  const resolvedCollectionSubtitle =
+    locale === "en" && rawCollectionText ? rawCollectionText : undefined;
+  const resolvedJourneyTitle =
+    locale === "en" && rawJourneyTitle ? rawJourneyTitle : t.heroShowcase.highlightedServiceTitle;
+
+  const orderedSections = resolveHomepageSectionsSafe(settings);
+  const hasExplicitManaged = orderedSections.some(
+    (s) => s.id === "managed" || s.id === "cms",
+  );
+  const sectionsToRender = hasExplicitManaged
+    ? orderedSections
+    : [...orderedSections, { id: "managed", visible: true, order: 999 }];
+
+  const renderSection = (sectionId: string) => {
+    switch (sectionId) {
+      case "hero":
+        return (
+          <CaldrenHeroSection
+            settings={settings}
+            locale={locale}
+            t={t}
+            featuredProperty={featuredProperty}
+          />
+        );
+      case "about":
+        return (
+          <BildoraAboutSection
+            propertyCount={properties.length}
+            districtCount={LOCATIONS.length}
+          />
+        );
+      case "residency":
+      case "residence_permit":
+      case "residencePermit":
+      case "why-turkiye":
+        return <ResidencePermitOptionsSection variant="homepage" />;
+      case "managed":
+      case "cms":
+        return (
+          <ManagedPage slug="home" secondary>
+            {null}
+          </ManagedPage>
+        );
+      case "services":
+      case "journey":
+      case "process":
+      case "timeline":
+        return (
+          <ServicesProcessTimeline
+            sectionTitle={resolvedJourneyTitle}
+            sectionSubtitle={t.services.subtitle}
+            showActionButtons={true}
+          />
+        );
+      case "locations":
+      case "regions":
+        return <RegionShowcase regions={regions} properties={properties} />;
+      case "projects":
+      case "collection":
+      case "properties":
+        return (
+          <div data-home-collection>
+            {loading ? (
+              <div
+                role="status"
+                className="container-site py-8 text-center text-sm text-muted-foreground"
+              >
+                {t.common.loading}
+              </div>
+            ) : unavailable ? (
+              <div role="alert" className="container-site py-8 text-center">
+                <p className="text-sm text-foreground">{t.common.error}</p>
+                <button onClick={retry} className="btn btn-outline mt-3 text-xs">
+                  {t.common.retry}
+                </button>
+              </div>
+            ) : properties.length === 0 ? (
+              <div
+                data-empty-collection
+                className="container-site py-6 text-center text-xs text-muted-foreground"
+              >
+                {t.heroShowcase.emptyCollection}
+              </div>
+            ) : null}
+
+            <BildoraProjectsShowcase
+              properties={properties}
+              collectionHeading={resolvedCollectionHeading}
+              collectionSubtitle={resolvedCollectionSubtitle}
+              settings={settings}
+            />
+
+            <Link to="/calculator" className="sr-only">
+              {t.nav.calculator}
+            </Link>
+          </div>
+        );
+      case "partners":
+        return <PartnersSection partners={settings?.partners} />;
+      case "cta":
+      default:
+        return null;
+    }
+  };
+
   return (
     <div data-home-page>
-      {/* IMAGE 1 – HERO SECTION (Caldren Architectural Hero) */}
-      <CaldrenHeroSection
-        settings={settings}
-        locale={locale}
-        t={t}
-        featuredProperty={properties[0]}
-      />
-
-      {/* IMAGE 2 – AFTER HERO SECTION (Bildora About Us + 3D Cylinder Ring + 4 Metrics) */}
-      <BildoraAboutSection propertyCount={properties.length} districtCount={LOCATIONS.length} />
-
-      <ManagedPage slug="home" secondary>
-        {null}
-      </ManagedPage>
-
-      {/* RESIDENCE PERMIT INVESTMENT OPTIONS ($150,000 for 3 Years | $200,000 for 5 Years) */}
-      <ResidencePermitOptionsSection variant="homepage" />
-
-      {/* HIGHLIGHTED SERVICE SECTION (Transferred from Services Page: Turkish Citizenship in Just 4 steps) */}
-      <ServicesProcessTimeline
-        sectionTitle={t.heroShowcase.highlightedServiceTitle}
-        sectionSubtitle={t.services.subtitle}
-        showActionButtons={true}
-      />
-
-      {/* REGIONS SECTION (Restored: Istanbul, Antalya, Bodrum, Sakarya with sticky interactive photo preview) */}
-      <RegionShowcase regions={regions} properties={properties} />
-
-      {/* REFERENCE 3 – SECTION BEFORE THE FOOTER (Bildora Dark Projects Pinned Scroll Showcase) */}
-      <div data-home-collection>
-        {loading ? (
-          <div
-            role="status"
-            className="container-site py-8 text-center text-sm text-muted-foreground"
-          >
-            {t.common.loading}
-          </div>
-        ) : unavailable ? (
-          <div role="alert" className="container-site py-8 text-center">
-            <p className="text-sm text-foreground">{t.common.error}</p>
-            <button onClick={retry} className="btn btn-outline mt-3 text-xs">
-              {t.common.retry}
-            </button>
-          </div>
-        ) : properties.length === 0 ? (
-          <div
-            data-empty-collection
-            className="container-site py-6 text-center text-xs text-muted-foreground"
-          >
-            {t.heroShowcase.emptyCollection}
-          </div>
-        ) : null}
-
-        <BildoraProjectsShowcase
-          properties={properties}
-          collectionHeading={
-            locale === "en" &&
-            typeof settings.websiteDesign?.["collectionHeading"] === "string" &&
-            settings.websiteDesign["collectionHeading"].trim()
-              ? (settings.websiteDesign["collectionHeading"] as string)
-              : undefined
-          }
-        />
-
-        <Link to="/calculator" className="sr-only">
-          {t.nav.calculator}
-        </Link>
-      </div>
-
-      {/* PARTNERS & REFERENCES SECTION (White logos cycling left on primary Avrasya green background) */}
-      <PartnersSection partners={settings.partners} />
+      {sectionsToRender
+        .filter((s) => s.visible !== false)
+        .map((s) => (
+          <Fragment key={s.id}>{renderSection(s.id)}</Fragment>
+        ))}
     </div>
   );
 }

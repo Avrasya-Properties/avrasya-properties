@@ -53,9 +53,11 @@ export function MediaPickerModal({
 
   useEffect(() => {
     if (open) {
+      setCategory(initialCategory);
+      setSelectedAsset(null);
       fetchAssets();
     }
-  }, [open]);
+  }, [open, initialCategory]);
 
   const filteredAssets = useMemo(() => {
     return assets.filter((asset) => {
@@ -209,8 +211,9 @@ export function MediaPickerModal({
                               alt={asset.original_filename}
                               className="h-full w-full object-cover transition-transform group-hover:scale-105"
                               onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).src =
-                                  "/images/properties/cover.jpg";
+                                const img = e.currentTarget as HTMLImageElement;
+                                img.onerror = null;
+                                img.src = "/images/properties/cover.jpg";
                               }}
                             />
                           )}

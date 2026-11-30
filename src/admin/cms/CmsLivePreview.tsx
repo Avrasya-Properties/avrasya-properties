@@ -8,8 +8,6 @@ import {
   ShieldCheck,
   Quote,
   Star,
-  BarChart3,
-  CheckCircle2,
   ArrowRight,
   Sparkles,
   MapPin,
@@ -22,14 +20,22 @@ import {
   TrendingUp,
   Award,
   Compass,
+  CheckCircle2,
 } from "lucide-react";
-import type { CmsPage, CmsSection, RepeatableCardItem } from "./types";
+import {
+  PUBLIC_PAGES,
+  describeSectionSlot,
+  type CmsPage,
+  type CmsSection,
+  type RepeatableCardItem,
+} from "./types";
 
 interface CmsLivePreviewProps {
   page: CmsPage;
   sections: CmsSection[];
-  activeSectionId?: string | null;
-  onSelectSection?: (id: string) => void;
+  pagePath?: string | undefined;
+  activeSectionId?: string | null | undefined;
+  onSelectSection?: ((id: string) => void) | undefined;
 }
 
 const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
@@ -50,10 +56,14 @@ const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
 export function CmsLivePreview({
   page,
   sections,
+  pagePath,
   activeSectionId,
   onSelectSection,
 }: CmsLivePreviewProps) {
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
+
+  const resolvedPath =
+    pagePath ?? PUBLIC_PAGES.find((p) => p.slug === page.slug)?.path ?? "/";
 
   const visibleSections = [...sections]
     .filter((s) => s.is_visible)
@@ -69,15 +79,24 @@ export function CmsLivePreview({
   return (
     <div className="flex h-full flex-col bg-muted/30">
       {/* Top Preview Controls Bar */}
-      <div className="flex items-center justify-between border-b bg-background px-4 py-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-background px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="flex items-center gap-1.5 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass">
             <Eye className="size-3" />
             <span>Live Preview</span>
           </span>
-          <span className="text-xs font-medium text-foreground">
-            {page.title} ({visibleSections.length} sections)
+          <span className="text-xs font-medium text-foreground truncate">
+            {page.title} ({visibleSections.length} visible)
           </span>
+          <a
+            href={resolvedPath}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground hover:border-brass hover:text-brass transition-colors"
+          >
+            <span>Open Live Page</span>
+            <ExternalLink className="size-3" />
+          </a>
         </div>
 
         {/* Viewport switchers */}
@@ -196,8 +215,8 @@ export function CmsLivePreview({
                           <div
                             className={`absolute inset-0 ${
                               c.background_overlay === "light"
-                                ? "bg-white/80 backdrop-blur-xs"
-                                : "bg-[#163038]/85 backdrop-blur-xs"
+                                ? "bg-white/80"
+                                : "bg-[#163038]/85"
                             }`}
                           />
                         )}
@@ -207,9 +226,12 @@ export function CmsLivePreview({
                     <div className="relative z-10 mx-auto max-w-5xl px-6 py-16 sm:px-8">
                       {/* Active section indicator badge */}
                       {isActive && (
-                        <div className="mb-4 inline-flex items-center gap-1 rounded bg-brass px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shadow-xs">
+                        <div className="mb-4 inline-flex items-center gap-1.5 rounded bg-brass px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shadow-xs">
                           <Sparkles className="size-3" />
-                          <span>Currently Editing: {sec.section_key}</span>
+                          <span>
+                            Currently Editing: {sec.section_key} · #{sec.sort_order} ·{" "}
+                            {describeSectionSlot(sec.section_key, sec.sort_order, page.title)}
+                          </span>
                         </div>
                       )}
 
@@ -257,7 +279,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm transition-transform hover:-translate-y-0.5 ${
+                                  className={`rounded-xl border p-5 transition-transform hover:-translate-y-0.5 ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"
@@ -280,7 +302,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm flex flex-col justify-between ${
+                                  className={`rounded-xl border p-5 flex flex-col justify-between ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"
@@ -321,7 +343,7 @@ export function CmsLivePreview({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-xl border p-5 backdrop-blur-sm flex items-start gap-3.5 ${
+                                  className={`rounded-xl border p-5 flex items-start gap-3.5 ${
                                     bgImage
                                       ? "border-white/15 bg-white/5"
                                       : "border-border bg-card shadow-xs"

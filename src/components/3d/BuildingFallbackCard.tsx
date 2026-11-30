@@ -113,7 +113,7 @@ export function BuildingFallbackCard({ className, interactive = true }: Building
 
             {/* Recessed Glazing & Warm Emissive Living Area */}
             <div
-              className="w-44 sm:w-52 h-14 bg-gradient-to-r from-[#D1ECF1]/20 via-[#FFE4B5]/30 to-[#D1ECF1]/20 border-x border-[#BFA15F]/40 flex items-center justify-between px-3 relative overflow-hidden backdrop-blur-[1px]"
+              className="w-44 sm:w-52 h-14 bg-gradient-to-r from-[#D1ECF1]/20 via-[#FFE4B5]/30 to-[#D1ECF1]/20 border-x border-[#BFA15F]/40 flex items-center justify-between px-3 relative overflow-hidden"
               style={{ transform: "translateZ(8px)" }}
             >
               {/* Vertical Bronze Louvers (Brise-Soleil) */}

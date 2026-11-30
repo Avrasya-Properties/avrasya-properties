@@ -71,8 +71,8 @@ describe("Public Website Live Synchronization Suite (Tiers 1-4)", () => {
       });
 
       const loaded = await loadPublicSettings();
-      expect(loaded.websiteDesign?.aboutMetrics).toBeDefined();
-      const parsed = JSON.parse(loaded.websiteDesign!.aboutMetrics!);
+      expect(loaded.websiteDesign?.["aboutMetrics"]).toBeDefined();
+      const parsed = JSON.parse(loaded.websiteDesign!["aboutMetrics"]!);
       expect(parsed).toHaveLength(3);
       expect(parsed[0].value).toBe("$500M+");
     });

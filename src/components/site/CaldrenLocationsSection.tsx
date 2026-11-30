@@ -449,7 +449,7 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
                   type="button"
                   onClick={handlePrev}
                   aria-label={`${t.regionsShowcase.previousLocationAria} photo`}
-                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#163038]/70 text-white backdrop-blur-md shadow-md transition-colors hover:bg-[#163038] cursor-pointer"
+                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#163038]/70 text-white shadow-md transition-colors hover:bg-[#163038] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -457,14 +457,14 @@ export const CaldrenLocationsSection: React.FC<CaldrenLocationsSectionProps> = (
                   type="button"
                   onClick={handleNext}
                   aria-label={`${t.regionsShowcase.nextLocationAria} photo`}
-                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#163038]/70 text-white backdrop-blur-md shadow-md transition-colors hover:bg-[#163038] cursor-pointer"
+                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#163038]/70 text-white shadow-md transition-colors hover:bg-[#163038] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Glassmorphic Badge Overlay */}
-              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-white/30 bg-[#163038]/75 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white backdrop-blur-md shadow-sm">
+              <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-white/30 bg-[#163038]/75 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white shadow-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
                 <span>{activeRegion.tagline}</span>
               </div>

@@ -2,6 +2,8 @@ import { ManagedPage } from "@/components/site/ManagedPage";
 import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/components/site/TextPage";
 import { useCatalogue } from "@/data/live";
+import { useSiteSettings } from "@/admin/store";
+import { publicRegions } from "@/data/regions";
 import { CaldrenLocationsSection } from "@/components/site/CaldrenLocationsSection";
 
 export const Route = createFileRoute("/locations")({
@@ -20,10 +22,16 @@ export const Route = createFileRoute("/locations")({
 
 function LocationsPage() {
   const catalogue = useCatalogue();
+  const settings = useSiteSettings();
+  const regions = publicRegions(settings?.regions);
 
   return (
     <div className="min-h-screen bg-background">
-      <CaldrenLocationsSection properties={catalogue.properties} />
+      <CaldrenLocationsSection
+        properties={catalogue.properties}
+        settings={settings}
+        regions={regions}
+      />
     </div>
   );
 }

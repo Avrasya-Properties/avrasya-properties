@@ -204,11 +204,11 @@ describe("Challenger 2 Empirical Verification: Milestone M3", () => {
       );
       expect(desktopFlanking).not.toBeNull();
 
-      // Showreel, intro copy, birds, keep scrolling, discover are inside desktop container
+      // Showreel, intro CTA pair, birds, and semantic discover are inside desktop container; Keep Scrolling removed
       expect(desktopFlanking?.querySelector('[data-framer-name="Showreel"]')).not.toBeNull();
       expect(desktopFlanking?.querySelector('[data-framer-name="Intro"]')).not.toBeNull();
       expect(desktopFlanking?.querySelector('[data-framer-name="Birds"]')).not.toBeNull();
-      expect(desktopFlanking?.querySelector('[data-framer-name="Keep Scrolling"]')).not.toBeNull();
+      expect(desktopFlanking?.querySelector('[data-framer-name="Keep Scrolling"]')).toBeNull();
       expect(desktopFlanking?.querySelector('[data-framer-name="Discover"]')).not.toBeNull();
     });
 

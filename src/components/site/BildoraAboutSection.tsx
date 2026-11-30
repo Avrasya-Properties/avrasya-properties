@@ -226,11 +226,10 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
         if (!isReduced) {
           gsap.fromTo(
             badgeRef.current,
-            { opacity: 0, y: 14, filter: "blur(8px)" },
+            { opacity: 0, y: 14 },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.7,
               ease: "power3.out",
               scrollTrigger: {
@@ -241,7 +240,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
             },
           );
         } else {
-          gsap.set(badgeRef.current, { opacity: 1, y: 0, filter: "none" });
+          gsap.set(badgeRef.current, { opacity: 1, y: 0 });
         }
       }
 
@@ -351,11 +350,10 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
         if (!isReduced) {
           gsap.fromTo(
             cards,
-            { opacity: 0, y: 24, filter: "blur(10px)" },
+            { opacity: 0, y: 24 },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.75,
               stagger: 0.1,
               ease: "power3.out",
@@ -392,7 +390,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
             }
           });
         } else {
-          gsap.set(cards, { opacity: 1, y: 0, filter: "none" });
+          gsap.set(cards, { opacity: 1, y: 0 });
           numEls.forEach((el, idx) => {
             const m = resolvedMetrics[idx];
             if (m) el.textContent = m.value;

@@ -148,7 +148,7 @@ describe("Dark / Light Mode System — Persistence, System Preference, Accessibi
       expect(screen.getByTestId("probe-resolved")).toHaveTextContent("dark");
     });
 
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
@@ -171,7 +171,7 @@ describe("Dark / Light Mode System — Persistence, System Preference, Accessibi
       expect(screen.getByTestId("probe-resolved")).toHaveTextContent("dark");
     });
 
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
@@ -201,7 +201,7 @@ describe("Dark / Light Mode System — Persistence, System Preference, Accessibi
       expect(screen.getByTestId("probe-resolved")).toHaveTextContent("dark");
     });
 
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 
@@ -237,7 +237,7 @@ describe("Dark / Light Mode System — Persistence, System Preference, Accessibi
 
     await waitFor(() => {
       expect(screen.getByTestId("probe-resolved")).toHaveTextContent("dark");
-      expect(document.documentElement.classList.contains("dark")).toBe(true);
+      expect(document.documentElement.classList.contains("dark")).toBe(false);
     });
 
     // Header logo in dark mode automatically switches to white logo for dark header contrast

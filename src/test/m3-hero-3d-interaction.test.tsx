@@ -298,10 +298,10 @@ describe("Milestone M3: Authentic 3D Property Experience & Cauldron Layout Compo
       expect(birdsFlock?.closest(".hidden.lg\\:block")).toBeInTheDocument();
 
       const keepScrolling = container.querySelector('[data-framer-name="Keep Scrolling"]');
-      expect(keepScrolling?.closest(".hidden.lg\\:block")).toBeInTheDocument();
+      expect(keepScrolling).toBeNull();
 
       const pinWrap = container.querySelector('[data-framer-name="Pin Wrap"]');
-      expect(pinWrap?.closest(".hidden.lg\\:block")).toBeInTheDocument();
+      expect(pinWrap).toBeNull();
 
       const discoverBlock = container.querySelector('[data-framer-name="Discover"]');
       expect(discoverBlock?.closest(".hidden.lg\\:block")).toBeInTheDocument();
@@ -356,23 +356,22 @@ describe("Milestone M3: Authentic 3D Property Experience & Cauldron Layout Compo
       expect(dialog).toBeInTheDocument();
     });
 
-    it("smoothly triggers scroll to #after-hero-about on keep scrolling click", () => {
-      const scrollIntoViewMock = vi.fn();
-      const mockSection = document.createElement("div");
-      mockSection.id = "after-hero-about";
-      mockSection.scrollIntoView = scrollIntoViewMock;
-      document.body.appendChild(mockSection);
-
+    it("renders redesigned desktop primary and secondary CTA controls inside Intro container", () => {
       const { container } = render(
         <CaldrenHeroSection settings={dummySettings} locale="en" t={{}} />,
       );
-      const keepBtn = container.querySelector('[data-framer-name="Keep Scrolling"]');
-      expect(keepBtn).toBeInTheDocument();
+      const intro = container.querySelector('[data-framer-name="Intro"]');
+      expect(intro).toBeInTheDocument();
 
-      fireEvent.click(keepBtn!);
-      expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "smooth" });
+      const propertiesLink = intro?.querySelector('a[href="/properties"]');
+      expect(propertiesLink).toBeInTheDocument();
+      expect(propertiesLink?.textContent).toContain("Explore Properties");
 
-      document.body.removeChild(mockSection);
+      const consultLink = intro?.querySelector('a[href="/contact"]');
+      expect(consultLink).toBeInTheDocument();
+      expect(consultLink?.textContent).toContain("Book a Consultation");
+
+      expect(container.querySelector('[data-framer-name="Keep Scrolling"]')).toBeNull();
     });
   });
 });

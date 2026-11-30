@@ -117,7 +117,7 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
       aria-label={
         activeTab === "showreel" ? t.viewingModal.tabShowreel : t.viewingModal.dialogTitle
       }
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0e0e0c]/75 p-4 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0e0e0c]/75 p-4 animate-fade-in"
       onClick={resetAndClose}
     >
       <div
@@ -173,7 +173,7 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e0c] via-[#0e0e0c]/30 to-transparent" />
               <div className="relative z-10 flex items-center justify-between">
-                <span className="rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+                <span className="rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white">
                   {t.viewingModal.cinemaBadge}
                 </span>
                 <span className="text-[11px] tracking-[0.12em] text-white/75">
@@ -189,7 +189,7 @@ export const CaldrenViewingModal: React.FC<CaldrenViewingModalProps> = ({
                   onClick={() => setIsPlaying((prev) => !prev)}
                   aria-label={isPlaying ? "Pause showreel" : "Play showreel"}
                   aria-pressed={isPlaying}
-                  className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/20 text-white shadow-2xl backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-[#C5A059] hover:bg-[#C5A059]"
+                  className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/20 text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:border-[#C5A059] hover:bg-[#C5A059]"
                 >
                   {isPlaying ? (
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
