@@ -262,8 +262,6 @@ describe("Milestone M5 Empirical Challenger 1: Adversarial Verification Suite", 
         '[data-framer-name="Showreel"]',
         '[data-framer-name="Intro"]',
         '[data-framer-name="Birds"]',
-        '[data-framer-name="Keep Scrolling"]',
-        '[data-framer-name="Pin Wrap"]',
         '[data-framer-name="Discover"]',
       ];
 
@@ -272,6 +270,9 @@ describe("Milestone M5 Empirical Challenger 1: Adversarial Verification Suite", 
         expect(el, `Expected ${selector} to exist in DOM`).toBeInTheDocument();
         expect(el?.closest(".hidden.lg\\:block")).toBeInTheDocument();
       }
+
+      expect(container.querySelector('[data-framer-name="Keep Scrolling"]')).toBeNull();
+      expect(container.querySelector('[data-framer-name="Pin Wrap"]')).toBeNull();
     });
 
     it("verifies hero source code stages solitary CTA reveal at 1.75s after 3D property entrance", () => {

@@ -262,12 +262,12 @@ describe("Milestone M3 Adversarial Challenge Suite (Empirical Challenger 1)", ()
       const desktopControls = frame?.querySelector(".hidden.lg\\:block");
       expect(desktopControls).not.toBeNull();
 
-      // Flanking elements strictly enclosed inside desktop-only container
+      // Flanking elements strictly enclosed inside desktop-only container; removed overlays stay absent
       expect(desktopControls?.querySelector('[data-framer-name="Showreel"]')).not.toBeNull();
       expect(desktopControls?.querySelector('[data-framer-name="Intro"]')).not.toBeNull();
       expect(desktopControls?.querySelector('[data-framer-name="Birds"]')).not.toBeNull();
-      expect(desktopControls?.querySelector('[data-framer-name="Keep Scrolling"]')).not.toBeNull();
-      expect(desktopControls?.querySelector('[data-framer-name="Pin Wrap"]')).not.toBeNull();
+      expect(desktopControls?.querySelector('[data-framer-name="Keep Scrolling"]')).toBeNull();
+      expect(desktopControls?.querySelector('[data-framer-name="Pin Wrap"]')).toBeNull();
       expect(desktopControls?.querySelector('[data-framer-name="Discover"]')).not.toBeNull();
     });
 
