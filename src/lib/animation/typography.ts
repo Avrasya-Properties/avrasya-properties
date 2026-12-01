@@ -82,7 +82,6 @@ export function splitText(target: HTMLElement | string, options: SplitOptions = 
           charSpan.className = charsClass;
           charSpan.textContent = ch;
           charSpan.style.display = "inline-block";
-          charSpan.style.willChange = "transform, opacity";
           wordSpan.appendChild(charSpan);
           chars.push(charSpan);
         });
@@ -130,7 +129,6 @@ export function splitText(target: HTMLElement | string, options: SplitOptions = 
         const lineSpan = document.createElement("span");
         lineSpan.className = linesClass;
         lineSpan.style.display = "inline-block";
-        lineSpan.style.willChange = "transform, opacity";
 
         group.forEach((w, idx) => {
           lineSpan.appendChild(w);

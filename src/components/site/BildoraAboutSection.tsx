@@ -257,9 +257,10 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
       }
 
       // 3. Masked Vertical Line Rise on Description (animateTextP)
+      // 3. Masked Paragraph Reveal (animateTextP)
       if (descRef.current) {
         animateTextP(descRef.current, {
-          duration: 1.1,
+          duration: 0.75,
           scrollTrigger: {
             trigger: descRef.current,
             start: "top 86%",
@@ -268,7 +269,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
         });
       }
 
-      // 4. Framer Letter-by-Letter Scroll Color Reveal on Statement
+      // 4. Scroll Color Reveal on Statement (word-grouped to minimize per-frame style recalcs)
       if (statementRef.current) {
         const chars = statementRef.current.querySelectorAll<HTMLSpanElement>("[data-about-char]");
         if (chars.length) {
@@ -278,13 +279,13 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
               { color: "rgb(222, 224, 221)" },
               {
                 color: "rgb(22, 48, 56)",
-                stagger: 0.02,
+                stagger: 0.04,
                 ease: "none",
                 scrollTrigger: {
                   trigger: statementRef.current,
                   start: "top 82%",
-                  end: "top 22%",
-                  scrub: 0.25,
+                  end: "top 25%",
+                  scrub: 0.18,
                 },
               },
             );
@@ -299,7 +300,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
       // 5. Cinematic Polygon Clipping Mask Reveal (animateSlide)
       if (maskContainerRef.current && maskImageRef.current) {
         animateSlide(maskContainerRef.current, maskImageRef.current, {
-          duration: 1.4,
+          duration: 0.9,
           ease: "power3.inOut",
           scrollTrigger: {
             trigger: maskContainerRef.current,
@@ -399,11 +400,36 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
       }
     }, sectionRef);
 
-    // Continuous 3D Cylinder Rotation Loop (360deg / 40s = 9deg/sec + drag + scroll boost)
+    // Continuous 3D Cylinder Rotation Loop — paused automatically when off-screen or tab hidden
     let tickerFn: ((time: number, deltaTime: number) => void) | null = null;
+    let stageObserver: IntersectionObserver | null = null;
+    let onResizeScale: (() => void) | null = null;
     if (!isReduced) {
       const st = rotationState.current;
+      let isCarouselVisible = true;
+      const computeScale = () => {
+        const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+        return vw < 480 ? 0.56 : vw < 768 ? 0.72 : vw < 1024 ? 0.86 : 1;
+      };
+      let cylScale = computeScale();
+      onResizeScale = () => {
+        cylScale = computeScale();
+      };
+      if (typeof window !== "undefined") {
+        window.addEventListener("resize", onResizeScale, { passive: true });
+      }
+      if (typeof IntersectionObserver !== "undefined" && carouselStageRef.current) {
+        stageObserver = new IntersectionObserver(
+          ([entry]) => {
+            isCarouselVisible = Boolean(entry?.isIntersecting);
+          },
+          { rootMargin: "160px 0px" },
+        );
+        stageObserver.observe(carouselStageRef.current);
+      }
+
       tickerFn = (_time: number, deltaTime: number) => {
+        if (!isCarouselVisible || (typeof document !== "undefined" && document.hidden)) return;
         const dt = Math.min(deltaTime, 50) / 1000;
         if (!st.isDragging) {
           st.targetY += 9 * dt + st.scrollBoost;
@@ -414,8 +440,6 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
         st.currentX += (st.targetX - st.currentX) * 0.12;
 
         if (cylinderRef.current) {
-          const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
-          const cylScale = vw < 480 ? 0.56 : vw < 768 ? 0.72 : vw < 1024 ? 0.86 : 1;
           cylinderRef.current.style.transform = `scale(${cylScale}) rotateX(${st.currentX.toFixed(2)}deg) rotateY(${st.currentY.toFixed(2)}deg)`;
         }
       };
@@ -426,6 +450,10 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
     return () => {
       if (tickerFn) {
         gsap.ticker.remove(tickerFn);
+      }
+      stageObserver?.disconnect();
+      if (onResizeScale && typeof window !== "undefined") {
+        window.removeEventListener("resize", onResizeScale);
       }
       ctx.revert();
     };
@@ -450,7 +478,7 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
     rotationState.current.isDragging = false;
   };
 
-  const chars = Array.from(statementText);
+  const statementTokens = statementText.split(/(\s+)/);
   const featuredImageSrc = "/images/family-lifestyle-turkiye.jpg";
 
   return (
@@ -507,21 +535,24 @@ export const BildoraAboutSection: React.FC<BildoraAboutSectionProps> = ({
               className="w-full text-center font-serif text-[28px] font-normal leading-[1.15] tracking-[-0.02em] sm:text-[36px] lg:text-[44px]"
               style={{ whiteSpace: "pre-wrap", wordWrap: "break-word" }}
             >
-              {chars.map((ch, idx) => (
-                <span
-                  key={idx}
-                  data-about-char
-                  style={{
-                    color:
-                      idx < Math.floor(chars.length * 0.58)
-                        ? "rgb(22, 48, 56)"
-                        : "rgb(222, 224, 221)",
-                    willChange: "color",
-                  }}
-                >
-                  {ch}
-                </span>
-              ))}
+              {statementTokens.map((token, idx) =>
+                /^\s+$/.test(token) ? (
+                  token
+                ) : (
+                  <span
+                    key={idx}
+                    data-about-char
+                    style={{
+                      color:
+                        idx < Math.floor(statementTokens.length * 0.58)
+                          ? "rgb(22, 48, 56)"
+                          : "rgb(222, 224, 221)",
+                    }}
+                  >
+                    {token}
+                  </span>
+                ),
+              )}
             </div>
             <p className="mx-auto mt-4 max-w-[700px] text-center text-[15px] font-normal leading-[1.65] text-[#5C6F73] sm:text-[16.5px]">
               {DEFAULT_LIFESTYLE_SUBTEXT}

@@ -43,7 +43,7 @@ export function applyResolvedThemeToDom(resolved: ResolvedTheme, animateTransiti
     const root = document.documentElement;
     root.classList.add("theme-fade");
     applyStoredTheme(resolved, false);
-    window.setTimeout(() => root.classList.remove("theme-fade"), 470);
+    window.setTimeout(() => root.classList.remove("theme-fade"), 240);
     return;
   }
   applyStoredTheme(resolved, false);

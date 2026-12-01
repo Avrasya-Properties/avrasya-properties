@@ -427,8 +427,8 @@ export const BildoraProjectsShowcase: React.FC<BildoraProjectsShowcaseProps> = (
                 <img
                   src={item.imageSrc}
                   alt={item.imageAlt}
-                  className={`block h-full w-full object-cover object-center transition-all duration-700 ease-out ${
-                    isActive ? "scale-100 blur-0" : "scale-105 blur-[4px]"
+                  className={`block h-full w-full object-cover object-center transition-[transform,opacity] duration-500 ease-out ${
+                    isActive ? "scale-100" : "scale-[1.03]"
                   }`}
                 />
 

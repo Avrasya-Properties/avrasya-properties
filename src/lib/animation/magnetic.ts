@@ -198,14 +198,12 @@ export function applyRollingNavHover(
     const s1 = document.createElement("span");
     s1.textContent = char === " " ? "\u00A0" : char;
     s1.style.display = "inline-block";
-    s1.style.willChange = "transform";
     layerTop.appendChild(s1);
     topChars.push(s1);
 
     const s2 = document.createElement("span");
     s2.textContent = char === " " ? "\u00A0" : char;
     s2.style.display = "inline-block";
-    s2.style.willChange = "transform";
     layerBottom.appendChild(s2);
     bottomChars.push(s2);
   });

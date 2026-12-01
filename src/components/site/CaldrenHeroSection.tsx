@@ -93,7 +93,7 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
 
   const heroMainTitle =
     typeof activeSettings?.websiteDesign?.["heroMainTitle"] === "string" &&
-    activeSettings.websiteDesign["heroMainTitle"].trim().length > 0
+      activeSettings.websiteDesign["heroMainTitle"].trim().length > 0
       ? activeSettings.websiteDesign["heroMainTitle"].trim()
       : "";
 
@@ -107,11 +107,10 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
       : "AURELIA RESIDENCES";
 
   const pinSubtitle = featuredProperty
-    ? `${featuredProperty.location_label || featuredProperty.city} · ${
-        featuredProperty.price?.amount
-          ? `$${featuredProperty.price.amount.toLocaleString()}`
-          : t.common.priceOnRequest
-      }`
+    ? `${featuredProperty.location_label || featuredProperty.city} · ${featuredProperty.price?.amount
+      ? `$${featuredProperty.price.amount.toLocaleString()}`
+      : t.common.priceOnRequest
+    }`
     : `Beşiktaş, Istanbul · $420,000`;
 
   const DEFAULT_HERO_HEADLINE = "Find your place in Istanbul. Invest in what comes next.";
@@ -173,14 +172,14 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
     activeLocale !== "en" && (!rawHeroSubtitle || legacyDefaultSubtitles.has(rawHeroSubtitle.trim()))
       ? t.home?.heroSubtitle || t.heroShowcase.subtitle
       : rawHeroSubtitle &&
-          rawHeroSubtitle.trim() &&
-          !legacyDefaultSubtitles.has(rawHeroSubtitle.trim())
+        rawHeroSubtitle.trim() &&
+        !legacyDefaultSubtitles.has(rawHeroSubtitle.trim())
         ? rawHeroSubtitle.trim()
         : DEFAULT_HERO_SUBTITLE;
 
   const heroMainImage =
     (typeof activeSettings?.websiteDesign?.["heroMain"] === "string" &&
-    activeSettings.websiteDesign["heroMain"].trim().length > 0
+      activeSettings.websiteDesign["heroMain"].trim().length > 0
       ? (activeSettings.websiteDesign["heroMain"] as string)
       : "") ||
     resolvePlaceholderSrc(PLACEHOLDER_IMAGES.hero.towerSkyline) ||
@@ -234,11 +233,11 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             {
               y: 0,
               opacity: 1,
-              duration: 0.95,
-              stagger: 0.055,
+              duration: 0.65,
+              stagger: 0.035,
               ease: "power3.out",
             },
-            0.18,
+            0.06,
           );
         }
         const supportingCopy = headlineRef.current.querySelector("[data-hero-supporting-copy]");
@@ -249,10 +248,10 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             {
               y: 0,
               opacity: 1,
-              duration: 0.9,
+              duration: 0.6,
               ease: "power3.out",
             },
-            0.48,
+            0.22,
           );
         }
       }
@@ -284,11 +283,11 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
         {
           y: 0,
           opacity: 1,
-          duration: 1.1,
-          stagger: 0.08,
+          duration: 0.7,
+          stagger: 0.05,
           ease: "power3.out",
         },
-        0.42,
+        0.2,
       );
 
       // Birds flock entrance in upper sky
@@ -299,16 +298,16 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
           {
             y: 0,
             opacity: 1,
-            duration: 1.8,
+            duration: 0.9,
             ease: "power2.out",
           },
-          0.8,
+          0.35,
         );
       }
 
-      // 2. Continuous Showreel halo pulse
+      // 2. Continuous Showreel halo pulse (paused when hero scrolls offscreen)
       if (pulseRingRef.current) {
-        gsap.to(pulseRingRef.current, {
+        const pulseTween = gsap.to(pulseRingRef.current, {
           scale: 1.2,
           opacity: 0.35,
           duration: 1.6,
@@ -316,6 +315,15 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
           yoyo: true,
           ease: "sine.inOut",
         });
+        if (sectionRef.current) {
+          ScrollTrigger.create({
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            onLeave: () => pulseTween.pause(),
+            onEnterBack: () => pulseTween.play(),
+          });
+        }
       }
 
       // 3. GSAP ScrollTrigger Scrubbed Parallax & Architectural Building Ascend
@@ -445,11 +453,10 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
             className="relative z-[2] mx-auto mt-2 max-w-[960px] px-4 text-center sm:mt-4 sm:px-8 lg:mt-[18px] lg:px-[40px]"
           >
             <h1
-              className={`font-normal text-[#163038] ${
-                ["bn", "ar", "fa", "zh"].includes(activeLocale)
-                  ? "text-[28px] leading-[1.28] tracking-normal sm:text-[42px] sm:leading-[1.24] lg:text-[54px]"
-                  : "text-[31px] leading-[1.1] tracking-[-0.025em] sm:text-[46px] sm:leading-[1.06] lg:text-[60px] xl:text-[66px]"
-              }`}
+              className={`font-normal text-[#163038] ${["bn", "ar", "fa", "zh"].includes(activeLocale)
+                ? "text-[28px] leading-[1.28] tracking-normal sm:text-[42px] sm:leading-[1.24] lg:text-[54px]"
+                : "text-[31px] leading-[1.1] tracking-[-0.025em] sm:text-[46px] sm:leading-[1.06] lg:text-[60px] xl:text-[66px]"
+                }`}
               style={
                 !["bn", "ar", "fa", "zh"].includes(activeLocale)
                   ? { fontFamily: '"Cormorant Garamond", "Instrument Serif", Georgia, serif' }
@@ -466,17 +473,16 @@ export const CaldrenHeroSection: React.FC<CaldrenHeroSectionProps> = ({
                   <React.Fragment key={idx}>
                     <span
                       data-hero-word
-                      className={`inline-block ${
-                        useLatinSerifItalic
-                          ? "italic font-normal tracking-[-0.015em] text-[#163038]"
-                          : ""
-                      }`}
+                      className={`inline-block ${useLatinSerifItalic
+                        ? "italic font-normal tracking-[-0.015em] text-[#163038]"
+                        : ""
+                        }`}
                       style={
                         useLatinSerifItalic
                           ? {
-                              fontFamily:
-                                '"Cormorant Garamond", "Instrument Serif", Georgia, serif',
-                            }
+                            fontFamily:
+                              '"Cormorant Garamond", "Instrument Serif", Georgia, serif',
+                          }
                           : undefined
                       }
                     >

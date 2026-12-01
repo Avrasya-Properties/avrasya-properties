@@ -194,8 +194,9 @@ export function MotionRoot() {
     // Observe dynamically mounted elements (e.g. async CMS collections)
     const observer = new MutationObserver(() => {
       const unbound = document.querySelector("[data-reveal]:not(.is-in):not([data-reveal-bound])");
-      if (unbound) bindLateContent?.();
-      if (document.querySelector("[data-reveal]:not(.is-in)")) scheduleScrollRefresh();
+      if (!unbound) return;
+      bindLateContent?.();
+      scheduleScrollRefresh();
     });
 
     const targetNode = document.getElementById("main") || document.body;
