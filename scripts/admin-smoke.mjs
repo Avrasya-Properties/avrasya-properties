@@ -121,7 +121,9 @@ async function login(role) {
   await fill('input[type="email"]', role + "@avrasya.test");
   await fill('input[type="password"]', "AvrasyaDemo!26");
   await clickText("Sign in");
-  await page.waitForSelector('a[href="/admin/settings"]');
+  const landingSelector =
+    role === "admin" || role === "manager" ? 'a[href="/admin/settings"]' : '[aria-label="Log out"]';
+  await page.waitForSelector(landingSelector);
 }
 
 try {
@@ -316,7 +318,7 @@ try {
       )?.disabled,
   );
   assert.equal(saveDisabled, true);
-  await clickText("Export data");
+  await clickText("Security & Data");
   const backupDisabled = await page.evaluate(
     () =>
       [...document.querySelectorAll("button")].find(
@@ -361,5 +363,9 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
-  child.kill("SIGTERM");
+  if (process.platform === "win32" && child.pid) {
+    spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+  } else {
+    child.kill("SIGTERM");
+  }
 }

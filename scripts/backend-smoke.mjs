@@ -334,7 +334,9 @@ async function login(role) {
   await fill('input[type="email"]', role + "@example.test");
   await fill('input[type="password"]', "IsolatedTestPassword!26");
   await clickText("Sign in");
-  await page.waitForSelector('a[href="/admin/manage"]');
+  const landingSelector =
+    role === "admin" || role === "manager" ? 'a[href="/admin/manage"]' : '[aria-label="Log out"]';
+  await page.waitForSelector(landingSelector);
 }
 async function waitRow(table, field, value) {
   for (let i = 0; i < 50; i++) {
