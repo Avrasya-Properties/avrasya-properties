@@ -720,10 +720,34 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
 
     // Visibility Observer to pause rendering when offscreen
     let isVisible = true;
+    let animFrameId = 0;
+    const clock = new THREE.Clock();
+
+    const startLoop = () => {
+      if (!animFrameId && isVisible && !document.hidden) {
+        animFrameId = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = 0;
+      }
+    };
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       isVisible = !!entry?.isIntersecting;
+      if (isVisible) startLoop();
+      else stopLoop();
     });
     intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     // Interactivity: Drag & Perspective Tilt (Mouse + Mobile Touch)
     let isDragging = false;
@@ -771,14 +795,11 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
 
-    // Animation Render Loop
-    let animFrameId = 0;
-    const clock = new THREE.Clock();
-
     const renderLoop = () => {
-      animFrameId = requestAnimationFrame(renderLoop);
-
-      if (!isVisible || document.hidden) return;
+      if (!isVisible || document.hidden) {
+        animFrameId = 0;
+        return;
+      }
 
       const elapsedTime = clock.getElapsedTime();
 
@@ -814,13 +835,16 @@ export function PassportCanvas({ className = "", interactive = true }: PassportC
       passportRoot.rotation.y = currentRotation.y;
 
       renderer.render(scene, camera);
+      animFrameId = requestAnimationFrame(renderLoop);
     };
 
-    renderLoop();
+    renderer.render(scene, camera);
+    startLoop();
 
     // Comprehensive Unmount Teardown
     return () => {
-      cancelAnimationFrame(animFrameId);
+      stopLoop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
 

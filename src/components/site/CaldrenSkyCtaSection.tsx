@@ -74,7 +74,7 @@ export const CaldrenSkyCtaSection: React.FC<CaldrenSkyCtaSectionProps> = ({
       const parent = canvas.parentElement;
       width = parent?.clientWidth || window.innerWidth;
       height = parent?.clientHeight || 680;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -100,11 +100,7 @@ export const CaldrenSkyCtaSection: React.FC<CaldrenSkyCtaSectionProps> = ({
       });
     };
 
-    buildStars();
-
-    const startTime = performance.now();
-    const render = (now: number) => {
-      const elapsed = (now - startTime) * 0.001 * 0.8;
+    const drawFrame = (elapsed: number) => {
       ctx!.clearRect(0, 0, width, height);
 
       for (const s of stars) {
@@ -128,15 +124,70 @@ export const CaldrenSkyCtaSection: React.FC<CaldrenSkyCtaSectionProps> = ({
           ctx!.stroke();
         }
       }
+    };
 
+    buildStars();
+    drawFrame(0);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.addEventListener("resize", buildStars);
+      return () => {
+        window.removeEventListener("resize", buildStars);
+      };
+    }
+
+    let isVisible = true;
+    const startTime = performance.now();
+    const render = (now: number) => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
+      const elapsed = (now - startTime) * 0.001 * 0.8;
+      drawFrame(elapsed);
       animId = window.requestAnimationFrame(render);
     };
 
-    animId = window.requestAnimationFrame(render);
+    const startLoop = () => {
+      if (!animId && isVisible && !document.hidden) {
+        animId = window.requestAnimationFrame(render);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animId) {
+        window.cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          if (isVisible) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(canvas);
+    } else {
+      startLoop();
+    }
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", buildStars);
 
     return () => {
-      window.cancelAnimationFrame(animId);
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", buildStars);
     };
   }, []);

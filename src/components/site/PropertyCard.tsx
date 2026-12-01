@@ -97,7 +97,7 @@ export function PropertyCard({ r, index }: PropertyCardProps) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       data-framer-name="Property"
-      className="group relative flex h-[480px] w-full flex-col justify-between overflow-hidden rounded-[24px] border border-[#163038]/15 bg-[#0E2228] shadow-[0_20px_50px_rgba(14,34,40,0.18)] transition-all duration-500 will-change-transform hover:-translate-y-1 hover:border-[#C5A059]/60 hover:shadow-[0_28px_64px_rgba(14,34,40,0.32)] sm:h-[520px]"
+      className="group relative flex h-[480px] w-full flex-col justify-between overflow-hidden rounded-[24px] border border-[#163038]/15 bg-[#0E2228] shadow-[0_20px_50px_rgba(14,34,40,0.18)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#C5A059]/60 hover:shadow-[0_28px_64px_rgba(14,34,40,0.32)] sm:h-[520px]"
       style={{
         fontFamily: "var(--font-sans)",
         transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,

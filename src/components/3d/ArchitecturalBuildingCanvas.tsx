@@ -319,10 +319,35 @@ export function ArchitecturalBuildingCanvas({
     resizeObserver.observe(container);
 
     let isVisible = true;
+    let animFrameId = 0;
+    const clock = new THREE.Clock();
+
+    const startLoop = () => {
+      if (!animFrameId && isVisible && !document.hidden) {
+        clock.getDelta();
+        animFrameId = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = 0;
+      }
+    };
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       isVisible = !!entry?.isIntersecting;
+      if (isVisible) startLoop();
+      else stopLoop();
     });
     intersectionObserver.observe(container);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     // =========================================================================
     // INTERACTION: TURNTABLE & POINTER DRAG ORBIT
@@ -364,16 +389,11 @@ export function ArchitecturalBuildingCanvas({
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
 
-    // =========================================================================
-    // ANIMATION RENDER LOOP
-    // =========================================================================
-    let animFrameId = 0;
-    const clock = new THREE.Clock();
-
     const renderLoop = () => {
-      animFrameId = requestAnimationFrame(renderLoop);
-
-      if (!isVisible || document.hidden) return;
+      if (!isVisible || document.hidden) {
+        animFrameId = 0;
+        return;
+      }
 
       const delta = clock.getDelta();
 
@@ -394,13 +414,16 @@ export function ArchitecturalBuildingCanvas({
       buildingRoot.rotation.x = currentPitch + scrollTilt;
 
       renderer.render(scene, camera);
+      animFrameId = requestAnimationFrame(renderLoop);
     };
 
-    renderLoop();
+    renderer.render(scene, camera);
+    startLoop();
 
     // Comprehensive Unmount Cleanup
     return () => {
-      cancelAnimationFrame(animFrameId);
+      stopLoop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
 

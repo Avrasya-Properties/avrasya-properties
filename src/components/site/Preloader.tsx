@@ -25,7 +25,7 @@ export function Preloader() {
       /* storage can be unavailable; show the curtain anyway */
     }
     const timers: ReturnType<typeof setTimeout>[] = [];
-    timers.push(setTimeout(() => setLeaving(true), 1000));
+    timers.push(setTimeout(() => setLeaving(true), 320));
     timers.push(
       setTimeout(() => {
         setDismissed(true);
@@ -34,10 +34,10 @@ export function Preloader() {
         } catch {
           /* ignore */
         }
-      }, 1700),
+      }, 760),
     );
     // Hard safety net.
-    timers.push(setTimeout(() => setDismissed(true), 2400));
+    timers.push(setTimeout(() => setDismissed(true), 1200));
     return () => timers.forEach(clearTimeout);
   }, []);
 
@@ -47,7 +47,7 @@ export function Preloader() {
     <div
       aria-hidden="true"
       data-html2canvas-ignore="true"
-      className={`avrasya-preloader fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-night transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+      className={`avrasya-preloader fixed inset-0 z-[1100] flex flex-col items-center justify-center bg-night transition-transform duration-450 ease-[cubic-bezier(0.77,0,0.175,1)] ${
         leaving ? "-translate-y-full" : "translate-y-0"
       }`}
     >

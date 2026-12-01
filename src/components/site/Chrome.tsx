@@ -56,7 +56,6 @@ export function Logo({
 export function Header() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [currency, setCurrency] = useCurrency();
   const { count: shortlistCount } = useShortlist();
   const contact = useLiveContact();
@@ -142,13 +141,6 @@ export function Header() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 96);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Prevent background scroll and trap keyboard when mobile navigation drawer is open
   useEffect(() => {
@@ -771,16 +763,16 @@ export function Footer() {
             >
               <Link
                 to="/contact"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-[13.5px] font-medium tracking-[0.02em] text-[#163038] shadow-lg transition-all duration-300 ease-out hover:bg-[#C5A059] hover:text-white hover:-translate-y-0.5 hover:shadow-xl no-underline"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-[13.5px] font-medium tracking-[0.02em] text-[#163038] shadow-lg transition-[transform,background-color,color,box-shadow] duration-200 ease-out hover:bg-[#C5A059] hover:text-white hover:-translate-y-0.5 hover:shadow-xl no-underline"
               >
                 <span>{t.heroShowcase.skyCtaPrimary}</span>
-                <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">
+                <span className="transition-transform duration-200 ease-out group-hover:translate-x-1">
                   →
                 </span>
               </Link>
               <Link
                 to="/properties"
-                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 px-6 py-3 text-[13.5px] font-medium tracking-[0.02em] text-white transition-all duration-300 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 px-6 py-3 text-[13.5px] font-medium tracking-[0.02em] text-white transition-[transform,background-color,border-color,color] duration-200 ease-out hover:border-white hover:bg-white/15 hover:-translate-y-0.5 no-underline"
               >
                 <span>{t.heroShowcase.skyCtaSecondary}</span>
               </Link>
